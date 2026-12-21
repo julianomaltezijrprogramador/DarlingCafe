@@ -114,5 +114,5 @@ let GUIA=null;
   }
  },1500);
 
- try{const en={'Toque no Cardápio':'Tap the Menu','Toque em Fazer no Café coado':'Tap Make on Drip coffee','Toque na Loja':'Tap the Shop','Toque em Melhorias':'Tap Upgrades','Toque no Delivery':'Tap Delivery','Toque no Inventário':'Tap Inventory','Toque no Menu':'Tap the Menu','Toque na sua foto':'Tap your photo','Pular tutorial':'Skip tutorial'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
+ try{const en={'Toque no Cardápio':'Tap the Menu','Toque em Fazer no Café coado':'Tap Make on Drip coffee','Toque na Loja':'Tap the Shop','Toque em Melhorias':'Tap Upgrades','Toque no Delivery':'Tap Delivery','Toque no Inventário':'Tap Inventory','Toque no Menu':'Tap the Menu','Toque na sua foto':'Tap your photo','Pular tutorial':'Skip tutorial','Pet do café: clientes 10% mais pacientes. Só 1 por café, e os pets não somam o bônus. Vale 1 decoração.':'Café pet: customers are 10% more patient. Only 1 per café, and pet bonuses don\'t stack. Counts as 1 decoration.','Pet do café: conversa com a fila, clientes 10% mais pacientes. Só 1 por café, e os pets não somam o bônus.':'Café pet: chats with the line, customers are 10% more patient. Only 1 per café, and pet bonuses don\'t stack.'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
 })();
