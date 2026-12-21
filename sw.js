@@ -1,4 +1,4 @@
-const CACHE='darling-cafe-2026.12.21.47';
+const CACHE='darling-cafe-2026.12.21.48';
 const ARQUIVOS=["moedas.js","guia.js","convite.js","caixote.js","ritmo.js","ritmo.css","encanto.css","progresso.js","momentos.js","festa.css","festa.js","paisagens.js",
   "index.html",
   "darling-theme.css",

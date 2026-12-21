@@ -107,7 +107,7 @@ let GUIA=null;
  }
  setInterval(()=>{
   if(!S||GUIA||tutOn()||ocupado()||sheet||(typeof VISITA!=='undefined'&&VISITA)||carregando())return;
-  for(const k of ['wt','ck']){
+  for(const k of ['ck']){
    if(!STAFF[k]||S.lv<STAFF[k].lv||(S.staff&&S.staff[k])||(S.guiaEq&&S.guiaEq[k]))continue;
    guiaEquipe(k);break;
   }
