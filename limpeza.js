@@ -2,12 +2,22 @@
 (()=>{
  const temGarcom=()=>ents.some(x=>x.k==='wt'||x.k==='w');
  const menos=()=>!!(S&&S.menosFx);
+ // a garçonete "marca" no máximo 2 clientes por vez (os que está levando + os próximos da vez); o resto continua com balão
+ let mkT=-1,mk=new Set();
+ function marcados(){
+  if(mkT===T)return mk;mkT=T;mk=new Set();
+  const g=ents.filter(x=>x.k==='wt'||x.k==='w');if(!g.length)return mk;
+  let iLevando=0;for(const w of g){if(w.job&&w.job.c)iLevando++;iLevando+=(w.jobs||[]).filter(j=>j.c).length}
+  const iVagas=Math.max(0,2-iLevando);
+  ents.filter(c=>c.k==='c'&&c.st==='sit'&&!c.wa&&c.want&&c.wtOk&&custReady(c)).slice(0,iVagas).forEach(c=>mk.add(c));
+  return mk
+ }
 
  const qbOrig=queueBub;
  queueBub=function(e,bx,by,em,fade){
   if(e.st==='sit'){
    if(e.wa)return;                                   // já estão levando o pedido
-   if(e.want&&custReady(e)&&temGarcom()){if(e.pat/PAT>=.35)return;BUBS.push({e,bx,by,em,fade,sit:1,mini:1,w:e.want2?48:32,h:32,cy:by-64,cx:bx});return}
+   if(e.want&&custReady(e)&&temGarcom()&&marcados().has(e)){if(e.pat/PAT>=.35)return;BUBS.push({e,bx,by,em,fade,sit:1,mini:1,w:e.want2?48:32,h:32,cy:by-64,cx:bx});return}
    BUBS.push({e,bx,by,em,fade,sit:1,limpo:1,w:(e.want2?26:16)*2+12,h:34,cy:by-72,cx:bx});return
   }
   if(menos())return;
