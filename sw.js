@@ -1,5 +1,5 @@
-const CACHE='darling-cafe-2026.12.21.51';
-const ARQUIVOS=["moedas.js","guia.js","convite.js","caixote.js","ritmo.js","ritmo.css","encanto.css","progresso.js","momentos.js","festa.css","festa.js","paisagens.js",
+const CACHE='darling-cafe-2026.12.21.52';
+const ARQUIVOS=["ranking.js","moedas.js","guia.js","convite.js","caixote.js","ritmo.js","ritmo.css","encanto.css","progresso.js","momentos.js","festa.css","festa.js","paisagens.js",
   "index.html",
   "darling-theme.css",
   "nuvem.css",

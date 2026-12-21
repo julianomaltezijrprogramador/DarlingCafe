@@ -42,8 +42,42 @@
  function cxAbrir(){
   if(cxAtualiza()<1)return;
   if(S.caixa.n>=CX_MAX)S.caixa.t=Date.now();
-  S.caixa.n--;save();closeSheet();abrirBauPremio('caixote');
-  if(S.stats&&S.stats.chests>0){S.stats.chests--;save()}
+  S.caixa.n--;save();closeSheet();
+  cxRitual(iEstr=>{
+   CHCFG.caixote=CX_LOOT[iEstr-1];CHESTS.caixote.n='Caixote velho '+'★'.repeat(iEstr);
+   abrirBauPremio('caixote');
+   CHESTS.caixote.n='Caixote velho';CHCFG.caixote=CX_LOOT[0];
+   if(S.stats&&S.stats.chests>0){S.stats.chests--;save()}
+  });
+ }
+
+ // abrir com 4 toques: cada toque pode melhorar o caixote até 4 estrelas
+ const CX_LOOT=[{c:[10,30],m:[.12,1],cm:0,fr:[0,0,0],xp:2},{c:[30,60],m:[.3,1],cm:0,fr:[0,0,0],xp:4},{c:[60,110],m:[.6,2],cm:0,fr:[0,0,0],xp:6},{c:[150,150],m:[1,2],cm:0,fr:[0,0,0],xp:10}];
+ const CX_SOBE=[.45,.3,.18],CX_TOQ=4;
+ function cxRitual(fim){
+  let m=$('cxR');if(!m){m=document.createElement('div');m.id='cxR';document.body.appendChild(m)}
+  let iEstr=1,iToq=0,bTrava=0;
+  m.innerHTML=`<div class="cxRBox"><div class="cxRTit">Caixote velho</div><div class="cxREst" id="cxREst"></div>
+  <div class="cxRPalco"><div class="cxRBrilho"></div><div class="cxRCx" id="cxRCx">${cxSVG(190)}</div><div class="cxRMsg" id="cxRMsg"></div></div>
+  <div class="cxRTx" id="cxRTx"></div><div class="cxRPts" id="cxRPts"></div>
+  <div class="cxRDica">Cada toque pode melhorar o caixote. Com 4 estrelas vem o prêmio máximo!</div></div>`;
+  const pinta=()=>{
+   $('cxREst').innerHTML=[1,2,3,4].map(i=>`<span class="${i<=iEstr?'on':''}">★</span>`).join('');
+   $('cxRPts').innerHTML=Array.from({length:CX_TOQ},(_,i)=>`<i class="${i<iToq?'on':''}"></i>`).join('');
+   $('cxRTx').innerHTML=iToq<CX_TOQ?`Toque no caixote! <b>${CX_TOQ-iToq}</b> ${CX_TOQ-iToq>1?'toques':'toque'}`:'Abrindo...';
+   m.dataset.est=iEstr;
+  };
+  pinta();m.classList.add('on');
+  m.onclick=()=>{
+   if(bTrava||iToq>=CX_TOQ)return;iToq++;
+   const cx=$('cxRCx');cx.classList.remove('bate');void cx.offsetWidth;cx.classList.add('bate');
+   const msg=$('cxRMsg');msg.classList.remove('sobe');void msg.offsetWidth;
+   if(iEstr<4&&Math.random()<CX_SOBE[iEstr-1]){iEstr++;sfx('level');msg.textContent=iEstr>=4?'Prêmio máximo!':'Melhorou!';msg.classList.add('sobe');
+    const es=$('cxREst');es.classList.remove('pula');void es.offsetWidth;es.classList.add('pula')}
+   else{sfx('pop')}
+   pinta();
+   if(iToq>=CX_TOQ){bTrava=1;setTimeout(()=>{m.classList.remove('on');fim(iEstr)},900)}
+  };
  }
 
  // tela própria do caixote
@@ -62,7 +96,7 @@
   <button class="cxAbrir" id="cxAb" ${n?'':'disabled'}>${n?'Abrir caixote':'Enchendo...'}</button>
   <div class="cxInfo"><div>⏱️ Enche sozinho a cada 15 min, mesmo com o jogo fechado.</div><div>📦 Guarda até 2. Cheio, para de encher: volte para não desperdiçar!</div></div>
   <h4>O que pode vir</h4>
-  <div class="cxPremios"><span>🪙 10 a 30 moedas</span><span>⭐ +2 XP</span><span>📘 às vezes maestria</span></div>
+  <div class="cxPremios"><span>★ 10 a 30 moedas</span><span>★★ 30 a 60 moedas</span><span>★★★ 60 a 110 moedas + maestria</span><span>★★★★ 150 moedas + 2 maestrias + 10 XP</span></div><p class="note" style="margin:0">Ao abrir, toque 4 vezes no caixote: cada toque pode subir uma estrela.</p>
   </div>`;
   $('cxAb').onclick=()=>{sfx('pop');cxAbrir()};
  }

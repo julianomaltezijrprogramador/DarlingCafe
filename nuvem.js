@@ -122,7 +122,7 @@ async function nvEnviar(keep){
  S.coins=moedasInteiras(S.coins);
  const ag=new Date().toISOString(),id=NV.id;
  await nvApi('saves?on_conflict=id',{metodo:'POST',corpo:{id,dados:S,versao:APP_VER,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
- await nvApi('perfis?on_conflict=id',{metodo:'POST',corpo:{id,nome:(S.name||'Darling Café').slice(0,30),nivel:S.lv,estrelas:STARS||0,servidos:Math.floor(S.stats?.served||0),vitrine:nvVitrine(),atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
+ await nvApi('perfis?on_conflict=id',{metodo:'POST',corpo:{id,nome:(S.name||'Darling Café').slice(0,30),nivel:S.lv,estrelas:STARS||0,servidos:Math.floor(S.stats?.served||0),vitrine:nvVitrine(),...(typeof rkCampos==='function'?rkCampos():{}),atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
  nvUltEnvio=S.seen;try{localStorage.setItem(NV_ULT,ag)}catch(e){}
  try{const fv=typeof pfValor==='function'?pfValor():'';if(fv&&fv.length<60000&&localStorage.getItem('dc-foto-env')!==id+fv.length+fv.slice(-40)){await nvApi('fotos?on_conflict=id',{metodo:'POST',corpo:{id,foto:fv,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});localStorage.setItem('dc-foto-env',id+fv.length+fv.slice(-40))}}catch(e){}
 }
