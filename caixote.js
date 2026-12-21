@@ -86,8 +86,6 @@
  };
  if(S)renderBar();
 
- // tutorial: o visual agora é pela foto do perfil
- try{const st=TUT.find(t=>t.ui==='visual');if(st){st.t='Toque na sua foto lá em cima para abrir seu perfil: lá você muda personagem, roupas e o nome do café. Bom trabalho e bom jogo!';delete st.ui;st.sel='.pfLogo'}}catch(e){}
 
  let iAnt=-1;
  setInterval(()=>{

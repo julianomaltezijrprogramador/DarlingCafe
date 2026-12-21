@@ -60,7 +60,7 @@ P.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return
 document.addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))fecha()},true);
 setInterval(()=>{const num=id=>{const b=$(id);if(!b)return 0;const on=b.classList.contains('on')||b.style.display==='block';return on?(parseInt(b.textContent)||1):0};
  const adv=$('advB'),cal=P.querySelector('[data-m=cal]'),vis=adv&&adv.style.display!=='none';if(cal)cal.style.display=vis?'':'none';
- const v={mis:num('misN'),trof:num('trofN'),cal:vis&&adv.classList.contains('on')?1:0,amigos:num('socN'),caixote:S&&S.caixa?S.caixa.n:0,rank:0,jorn:num('jornN')};let tot=0;
+ const v={mis:num('misN'),trof:num('trofN'),cal:vis&&adv.classList.contains('on')?1:0,amigos:num('socN')+(window.cvPend?window.cvPend():0),caixote:S&&S.caixa?S.caixa.n:0,rank:0,jorn:num('jornN')};let tot=0;
  for(const k in v){const g=$('mb_'+k);if(g){g.textContent=k==='cal'?'!':v[k];g.classList.toggle('on',v[k]>0)}tot+=v[k]}
  $('menuN').classList.toggle('on',tot>0);
  let pend=0;try{pend=jornadaPendentes()}catch(e){}

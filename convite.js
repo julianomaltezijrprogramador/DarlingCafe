@@ -9,7 +9,7 @@
   {n:5,c:2000,f:5,t:'2.000 moedas + 5 fragmentos Amizade'},
   {n:10,c:5000,b:'diamante',t:'5.000 moedas + baú de diamante'},
   {n:20,c:10000,b:'diamante',b2:1,t:'10.000 moedas + 2 baús de diamante'}];
- let CV=null,cvBusy=0,cvTentou=0,cvPing='';
+ let CV=null,cvBusy=0,cvTentou=0,cvPing='',cvUlt=0;
 
  // guarda o código que veio no link e limpa o endereço
  try{const u=new URL(location.href),c=(u.searchParams.get('c')||'').trim().toUpperCase();
@@ -38,10 +38,22 @@
  async function cvCarregar(){
   if(!NV)return;
   try{if(cvPing!==cvHoje()){await nvApi('rpc/convite_ping',{metodo:'POST',corpo:{}});cvPing=cvHoje()}
-   CV=await nvApi('convites?select=*')||[]}catch(e){CV=CV||[]}
+   CV=await nvApi('convites?select=*')||[];cvUlt=Date.now()}catch(e){CV=CV||[]}
+  await cvNovos();
   cvAviso();
   if(sheet==='nuvem'&&nvAba==='amigos')renderSheet()
  }
+// avisa quem convidou quando alguém novo entra pelo link
+ async function cvNovos(){
+  if(!NV||!CV)return;const meus=CV.filter(r=>r.padrinho===NV.id).sort((a,b)=>a.criado<b.criado?-1:1),visto=S.convVistos||0;
+  if(meus.length<=visto)return;
+  const novos=meus.slice(visto);S.convVistos=meus.length;save();nvAmigos=null;
+  let nomes=[];try{const p=await nvApi('perfis?select=nome&id=in.('+novos.map(r=>r.convidado).join(',')+')');nomes=(p||[]).map(x=>x.nome)}catch(e){}
+  const quem=nomes.length?nomes.map(n=>'<b>'+nvEsc(n)+'</b>').join(', '):(novos.length>1?novos.length+' amigos':'Um amigo');
+  sfx('level');
+  cvModal('🎉',novos.length>1?'Seus convites deram certo!':'Seu convite deu certo!',`${quem} ${novos.length>1||nomes.length>1?'entraram':'entrou'} pelo seu link. Vocês já são amigos e ganham bônus de amizade por 7 dias.${cvPremioPronto()?' E tem prêmio de convite esperando por você!':''}`,'Ver em Amigos',()=>window.cvAbrirConvite());
+ }
+ window.cvPend=()=>typeof NV!=='undefined'&&NV&&CV?cvProntos()+(cvPremioPronto()?1:0):0;
  let cvAvisou='';
  function cvAviso(){if(!CV||cvAvisou===cvHoje())return;const n=cvProntos(),p=cvPremioPronto();if(n||p){cvAvisou=cvHoje();setTimeout(()=>toast(n?'💞 Bônus de amizade disponível! Veja em Amigos':'🎉 Prêmio de convite esperando em Amigos!'),2500)}}
 
@@ -59,13 +71,13 @@
   cvBusy=0
  }
  let cvAuto=0;
- setInterval(()=>{if(typeof NV==='undefined'||!S)return;if(!NV){if(!cvAuto&&localStorage.getItem(CV_KEY)&&localStorage.getItem('dc-aviso-conta')){cvAuto=1;nvConvidado(1)}return}if(localStorage.getItem(CV_KEY))cvAceitar();if(!CV&&!cvBusy){cvBusy=1;cvCarregar().finally(()=>cvBusy=0)}},3000);
+ setInterval(()=>{if(typeof NV==='undefined'||!S)return;if(!NV){if(!cvAuto&&localStorage.getItem(CV_KEY)&&localStorage.getItem('dc-aviso-conta')){cvAuto=1;nvConvidado(1)}return}if(localStorage.getItem(CV_KEY))cvAceitar();if((!CV||Date.now()-cvUlt>45000)&&!cvBusy){cvBusy=1;cvCarregar().finally(()=>cvBusy=0)}},3000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NV&&cvPing!==cvHoje())cvCarregar()});
 
- function cvModal(ic,tt,tx){
+ function cvModal(ic,tt,tx,bt,fn){
   let m=$('cvM');if(!m){m=document.createElement('div');m.id='cvM';document.body.appendChild(m)}
-  m.innerHTML=`<div class="bx"><div class="cvIc">${ic}</div><h3>${tt}</h3><p>${tx}</p><button class="ok">Oba!</button></div>`;
-  m.classList.add('on');m.querySelector('button').onclick=()=>{m.classList.remove('on');sfx('pop')}
+  m.innerHTML=`<div class="bx"><div class="cvIc">${ic}</div><h3>${tt}</h3><p>${tx}</p><button class="ok">${bt||'Oba!'}</button></div>`;
+  m.classList.add('on');m.querySelector('button').onclick=()=>{m.classList.remove('on');sfx('pop');if(fn)fn()}
  }
 
  // aviso da primeira tela para quem veio convidado
@@ -132,7 +144,7 @@
    const s=row.querySelector('.s');(s||row).after(d);
    if(st.k==='pronto'){row.classList.add('cvAtivo');const b=document.createElement('button');b.className='btn cvBonus';b.innerHTML=`💞 Pegar bônus <small>+${fmtN(g.c)} 🪙 +${g.x} XP</small>`;b.onclick=e=>{e.stopPropagation();cvPegarBonus(id,b)};d.after(b)}
   }
-  if(!CV)cvCarregar();
+  if(!CV||Date.now()-cvUlt>15000){cvUlt=Date.now();cvCarregar()}
  };
 
  // atalho no perfil

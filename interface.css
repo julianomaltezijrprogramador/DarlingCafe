@@ -110,3 +110,19 @@ img.pfAv{transform:scale(1.7) translateY(30%);object-position:50% 0}
 .pfVisTx b{color:#8B5545;font-size:15.5px}
 .pfVisTx small{color:#8a6a58;font-size:12.5px}
 .pfVisSeta{font-size:30px;color:#8B5545;font-weight:900;line-height:1}
+
+/* guia com dedinho */
+#guia{position:fixed;inset:0;z-index:600;display:none;pointer-events:none}
+#guia.on{display:block}
+#guia .gBl{position:fixed;pointer-events:auto;background:transparent}
+#guia .gLuz{position:fixed;border-radius:18px;box-shadow:0 0 0 4px #ffd23f,0 0 0 9999px rgba(40,22,14,.58);transition:left .2s,top .2s,width .2s,height .2s;animation:gPulsa 1.1s ease-in-out infinite;pointer-events:none}
+#guia .gDedo{position:fixed;font-size:44px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));animation:gToca .9s ease-in-out infinite;transform:rotate(180deg)}
+#guia .gDedo.cima{transform:none;animation-name:gTocaC}
+#guia .gBalao{position:fixed;pointer-events:none;background:#fffaf0;border:3px solid #8B5545;border-radius:16px;box-shadow:0 4px 0 #8B5545;padding:10px 14px;text-align:center;font-weight:900;font-size:16.5px;color:#8B5545;line-height:1.3}
+@keyframes gToca{0%,100%{transform:rotate(180deg) translateY(0)}50%{transform:rotate(180deg) translateY(-12px)}}
+@keyframes gTocaC{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes gPulsa{0%,100%{box-shadow:0 0 0 4px #ffd23f,0 0 0 9999px rgba(40,22,14,.58)}50%{box-shadow:0 0 0 7px #ffe58a,0 0 0 9999px rgba(40,22,14,.58)}}
+body.guiaOn #tut,body.guiaOn #tarr{display:none!important}
+
+/* moedas voando para o cofre */
+.mdVoa{position:fixed;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;z-index:590;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff6b0 0 18%,#ffd23f 40%,#e0a800 100%);border:2px solid #8a5a12;box-shadow:0 2px 4px rgba(0,0,0,.25)}
