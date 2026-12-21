@@ -26,6 +26,7 @@
   d.got=1;const [sx,sy]=naTela(d.x,d.y);
   animar(sx,sy,qtd(d.v),()=>{iSkip+=d.v;ccOrig({...d,got:0},auto)});
  }
+ window.mdVoar=d=>{d.hov=1;voar(d,false)};
  collectDrop=function(d,auto){if(!d.got&&!document.hidden&&!(typeof VISITA!=='undefined'&&VISITA))return voar(d,auto);return ccOrig.apply(this,arguments)};
 
  setInterval(()=>{

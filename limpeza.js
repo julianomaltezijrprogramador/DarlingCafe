@@ -1,0 +1,79 @@
+// Salão mais limpo: balão grande só quando o jogador precisa agir, menos textos voando e moedas juntas por mesa
+(()=>{
+ const temGarcom=()=>ents.some(x=>x.k==='wt'||x.k==='w');
+ const menos=()=>!!(S&&S.menosFx);
+
+ const qbOrig=queueBub;
+ queueBub=function(e,bx,by,em,fade){
+  if(e.st==='sit'){
+   if(e.wa)return;                                   // já estão levando o pedido
+   if(e.want&&custReady(e)&&temGarcom()){if(e.pat/PAT>=.35)return;BUBS.push({e,bx,by,em,fade,sit:1,mini:1,w:e.want2?40:26,h:26,cy:by-64,cx:bx});return}
+   BUBS.push({e,bx,by,em,fade,sit:1,limpo:1,w:(e.want2?24:14)*2+10,h:30,cy:by-72,cx:bx});return
+  }
+  if(menos())return;
+  if(em==='😍')return;                                // cliente feliz saindo não precisa de balão
+  return qbOrig.apply(this,arguments)
+ };
+
+ const dbOrig=drawBub;
+ drawBub=function(b){
+  if(b.limpo)return balaoLimpo(b);
+  if(!b.mini)return dbOrig.apply(this,arguments);
+  const e=b.e,bx=b.bx,by=b.by+b.oy,f=Math.max(0,Math.min(1,e.pat/PAT)),wob=Math.sin(T*3+e.seed)*1;
+  ctx.globalAlpha=b.fade*.92;ctx.save();ctx.translate(bx,by-64+wob);
+  if(e.want2){rr(-19,-11,38,22,11,'#fff',1.4);if(f<.35){ctx.strokeStyle=Math.sin(T*8)>0?'#e63946':'#f4a261';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-14,14);ctx.lineTo(-14+28*f,14);ctx.stroke()}dish(e.want,-8,3,.45);dish(e.want2,8,3,.45)}
+  else{E(0,0,12,12,'#fff',1.4);
+  if(f<.35){ctx.strokeStyle=Math.sin(T*8)>0?'#e63946':'#f4a261';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,14,-Math.PI/2,-Math.PI/2+Math.PI*2*f);ctx.stroke()}
+  if(e.want)dish(e.want,0,3,.5)}
+  ctx.restore();ctx.globalAlpha=1;
+  BUBHIT.push({e,x:bx,y:by-64,w:e.want2?20:14,h:14});
+ };
+
+ // balão do pedido sem enfeites: só o prato, a paciência quando está acabando e o 👆 quando dá para servir
+ function balaoLimpo(b){
+  const e=b.e,bx=b.bx,by=b.by+b.oy,f=Math.max(0,Math.min(1,e.pat/PAT)),rdy=!!(e.want&&custReady(e)),bw=e.want2?24:14;
+  ctx.globalAlpha=b.fade;
+  if(b.oy<-4){ctx.save();ctx.setLineDash([3,3]);line([[bx,b.by-56],[bx,by-56]],'rgba(74,51,32,.4)',1.2);ctx.restore()}
+  const ap=Math.min(1,(T-(e.sat||0))*4),wob=Math.sin(T*3+e.seed)*1.2;ctx.save();ctx.translate(bx,by-72+wob);ctx.scale(ap,ap);
+  if(rdy){ctx.fillStyle='rgba(126,208,138,.5)';ctx.beginPath();ctx.arc(0,-1,21+Math.sin(T*6)*2.5,0,7);ctx.fill()}
+  rr(-bw,-13,bw*2,24,9,rdy?'#e9fbe6':'#fff',1.6);P([[-4,11],[4,11],[0,16]],rdy?'#e9fbe6':'#fff',0);
+  if(e.want2){dish(e.want,-9,3,.58);dish(e.want2,9,3,.58)}else if(e.want)dish(e.want,0,3,.7);
+  else{ctx.fillStyle='#4a3320';[-5,0,5].forEach((a,i)=>{ctx.beginPath();ctx.arc(a,-1-Math.abs(Math.sin(T*5+i))*2,1.8,0,7);ctx.fill()})}
+  if(e.want&&f<.5){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(-bw+3,13,bw*2-6,3);ctx.fillStyle=f>.3?'#f4a261':(Math.sin(T*10)>0?'#e63946':'#ff6b6b');ctx.fillRect(-bw+3,13,(bw*2-6)*f,3)}
+  if(e.want&&f<.3)emoji('😠',bw+3,-12,.75);
+  const te=CT[e.ty||'normal'].e;if(te)emoji(te,-bw-3,-12,.7);
+  if(rdy&&!temGarcom())emoji('👆',-18,12+Math.sin(T*8)*2,1);
+  ctx.restore();ctx.globalAlpha=1;
+  BUBHIT.push({e,x:bx,y:by-72,w:bw+4,h:20});
+ }
+
+ // textos voando: no máximo 3 de cada vez; moedas da mesma mesa viram uma pilha só
+ const upOrig=update;
+ update=function(){
+  const r=upOrig.apply(this,arguments);
+  const iMax=menos()?1:3;if(fx.length>iMax)fx.splice(0,fx.length-iMax);
+  if(typeof SCN!=='undefined'&&SCN){
+   if(menos()){if(SCN.parts.length>15)SCN.parts.splice(0,SCN.parts.length-15);if(SCN.leaves)SCN.leaves.length=0}
+   const L=SCN.drops;
+   for(let i=0;i<L.length;i++){const a=L[i];if(a.got)continue;
+    for(let j=i+1;j<L.length;j++){const b=L[j];if(b.got)continue;if(Math.abs(a.x-b.x)<14&&Math.abs(a.y-b.y)<14){a.v+=b.v;a.t=Math.min(a.t,b.t);b.got=1}}}
+   // cliente pagou: a moeda já sobe direto para o cofre, sem ficar na mesa
+   if(typeof mdVoar==='function'&&!(typeof VISITA!=='undefined'&&VISITA)&&!document.hidden)for(const d of L)if(!d.got)mdVoar(d);
+  }
+  return r
+ };
+
+ // opção nos Ajustes
+ const rsOrig=renderSheet;
+ renderSheet=function(){
+  rsOrig.apply(this,arguments);
+  if(sheet!=='config'||!S)return;
+  const ref=document.querySelector('#shB [data-pmenu]');if(!ref||document.querySelector('#shB [data-menosfx]'))return;
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML=`<span class="e" style="font-size:28px;text-align:center">✨</span><div><div class="t">Menos efeitos</div><div class="s">${S.menosFx?'Ligado':'Desligado'} · Mostra menos balões, textos e partículas no salão. Ajuda em celular mais simples.</div></div><button class="btn ${S.menosFx?'b2':''}" data-menosfx>${S.menosFx?'Desligar':'Ligar'}</button>`;
+  ref.closest('.row').after(row);
+  row.querySelector('button').onclick=e=>{e.stopPropagation();S.menosFx=S.menosFx?0:1;save();sfx('pop');toast(S.menosFx?'✨ Menos efeitos ligado':'Efeitos normais');renderSheet()};
+ };
+
+ try{const en={'Menos efeitos':'Fewer effects','✨ Menos efeitos ligado':'✨ Fewer effects on','Efeitos normais':'Normal effects','Mostra menos balões, textos e partículas no salão. Ajuda em celular mais simples.':'Shows fewer bubbles, texts and particles in the café. Helps on simpler phones.'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
+})();
