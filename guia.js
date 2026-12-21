@@ -82,7 +82,7 @@ let GUIA=null;
  TUT.splice(0,TUT.length,...NOVO);
 
  let gPasso=-1;
- const ocupado=()=>!!document.querySelector('#lvup.on,#news.on,#cfm.on,#loot.on,#nvBoas.on,#cvM.on,#login.on')||edit;
+ const ocupado=()=>!!document.querySelector('#lvup.on,#news.on,#cfm.on,#loot.on,#nvBoas.on,#cvM.on,#login.on,#nmM.on')||edit;
  const ttOrig=tutTick;
  tutTick=function(){
   ttOrig.apply(this,arguments);

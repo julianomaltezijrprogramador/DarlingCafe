@@ -55,6 +55,7 @@ function agendaTick(dt){
  if(a.rico<=0||a.cliente<=0){
   if(queue().length>=4)return;
   const rico=a.rico<=0,n=ents.length;
+  if(rico&&typeof heliChegar==='function'&&S.lv>=3){a.rico=rnd(1800,2700);heliChegar();return}
   spawn('normal');if(ents.length===n)return;
   const e=ents[ents.length-1];e.extraCafe=rico?300:50;e.pat*=1.5;
   if(rico)a.rico=rnd(1800,2700);else a.cliente=rnd(180,300);

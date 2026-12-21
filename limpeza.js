@@ -63,7 +63,7 @@
   else{ctx.fillStyle='#4a3320';[-5,0,5].forEach((a,i)=>{ctx.beginPath();ctx.arc(a,-1-Math.abs(Math.sin(T*5+i))*2,1.8,0,7);ctx.fill()})}
   if(e.want&&f<.5){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(-bw+3,15,bw*2-6,3.5);ctx.fillStyle=f>.3?'#f4a261':(Math.sin(T*10)>0?'#e63946':'#ff6b6b');ctx.fillRect(-bw+3,15,(bw*2-6)*f,3.5)}
   if(e.want&&f<.3)emoji('😠',bw+3,-13,.9);
-  const te=CT[e.ty||'normal'].e;if(te)emoji(te,-bw-3,-13,.8);
+  const te=e.rico?'💎':CT[e.ty||'normal'].e;if(te)emoji(te,-bw-3,-13,.8);
   if(rdy&&!temGarcom())emoji('👆',-20,12+Math.sin(T*8)*2,1.1);
   ctx.restore();ctx.globalAlpha=1;
   BUBHIT.push({e,x:bx,y:by-72,w:bw+6,h:22});
