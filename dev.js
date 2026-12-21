@@ -13,7 +13,7 @@
   +card('🎁','Baús','Abrir mostra a animação de 4 toques',bt('ab:caixote','Abrir caixote')+bt('ab:bronze','Abrir bronze')+bt('ab:prata','Abrir prata')+bt('ab:ouro','Abrir ouro')+bt('ab:diamante','Abrir diamante')+bt('inv','1 de cada no inventário')+bt('cxcheio','Encher caixote (2/2)'))
   +card('🙋','Clientes especiais','Chamam na hora',bt('heli','🚁 Milionário')+bt('cl:famoso','⭐ Famoso (limusine)')+bt('cl:critico','🧐 Crítico')+bt('cl:disfarcado','🕵️ Crítico disfarçado')+bt('cl:vovo','👵 Vovó')+bt('cl:misterioso','❓ Mistério')+bt('cl:estudante','🎒 Estudante')+bt('amigo','💞 Visita de amigo')+bt('lotar','Encher o salão'))
   +card('🏅','Estrelas do café',`Agora: ${est}★ e ${S.critOk||0} de ${req} aprovações`,bt('st+','+1 estrela')+bt('ap+','+1 aprovação')+bt('rep','Simular reprovação')+bt('st0','Zerar estrelas','no'))
-  +card('🎉','Eventos e ambiente','',bt('ny',liga(S.forceNY,'Fogos: ligado','Fogos de Ano Novo'))+bt('xmas',liga(S.forceXmas,'Natal: forçado','Natal: automático'))+bt('treno','Trenó do Noel')+bt('disco','Discoteca')+bt('arraia','Arraiá')+bt('tempo',liga(S.tfast,'Dia/noite: rápido','Dia/noite: normal'))+bt('clima','Trocar clima'))
+  +card('🎉','Eventos e ambiente','',bt('pico','☕ Horário de pico')+bt('ny',liga(S.forceNY,'Fogos: ligado','Fogos de Ano Novo'))+bt('xmas',liga(S.forceXmas,'Natal: forçado','Natal: automático'))+bt('treno','Trenó do Noel')+bt('disco','Discoteca')+bt('arraia','Arraiá')+bt('tempo',liga(S.tfast,'Dia/noite: rápido','Dia/noite: normal'))+bt('clima','Trocar clima'))
   +card('🧭','Telas e guias','Para ver de novo o que o jogador novo vê',bt('tut','Rever tutorial')+bt('ck','Guia do cozinheiro')+bt('nome','Tela de nome do café')+bt('conta','Aviso de criar conta')+bt('semana','Prêmio da semana'))
   +card('⏱️','Tempo','',bt('desc','Modo descanso')+bt('fora','Simular 2h fora')+bt('cx15','Avançar caixote 15 min')+bt('meta','Completar meta da semana'));
  }
@@ -53,6 +53,7 @@
    case 'ap+':S.critOk=(S.critOk||0)+1;if(S.critOk>=critReq()&&(S.cs||0)<5){S.cs=(S.cs||0)+1;S.critOk=0;STARS=S.cs;toast('+1 estrela!')}break;
    case 'rep':closeSheet();criticReview({critNm:'Teste'},false);fecha=1;break;
    case 'st0':S.cs=0;S.critOk=0;STARS=0;break;
+   case 'pico':{closeSheet();const tm=temaPico(),a=S.agenda||(S.agenda={});a.pico=60;a.picoTema=tm;vinheta('pico');if(destaqueCafe){destaqueCafe.txt=[tm.t,tm.s];destaqueCafe.ic=tm.i}toast(tm.i+' '+tm.t+'! Mais clientes por um minuto');fecha=1;break}
    case 'ny':S.forceNY=S.forceNY?0:1;break;
    case 'xmas':S.forceXmas=!S.forceXmas;break;
    case 'treno':closeSheet();audioInit();startSleigh();fecha=1;break;

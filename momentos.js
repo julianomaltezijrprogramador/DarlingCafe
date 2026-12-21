@@ -11,7 +11,7 @@ function tocarTema(tipo){
  })
 }
 function vinheta(tipo){
- const textos={vip:['Tapete vermelho','Uma estrela chegou!'],critico:['Visita do crítico','Capriche no atendimento'],partida:['Pedido a caminho','Entrega em andamento'],volta:['Entrega concluída','Toque na moto para receber'],rico:['Milionário a bordo','Chegou de helicóptero!']};
+ const textos={vip:['Tapete vermelho','Uma estrela chegou!'],critico:['Visita do crítico','Capriche no atendimento'],partida:['Pedido a caminho','Entrega em andamento'],volta:['Entrega concluída','Toque na moto para receber'],rico:['Milionário a bordo','Chegou de helicóptero!'],pico:['Hora do café','Mais clientes chegando']};
  destaqueCafe={tipo,t:T,txt:textos[tipo]};tocarTema(tipo)
 }
 function mostrarMomento(){
@@ -19,9 +19,9 @@ function mostrarMomento(){
  const {t,tipo,txt}=destaqueCafe,u=T-t,d=tipo==='vip'?4.8:3.2;
  if(u>d){destaqueCafe=null;return}
  if(edit||sheet||SLEIGH||$('loot').classList.contains('on')||$('lvup').classList.contains('on'))return;
- const vip=tipo==='vip',crit=tipo==='critico',rico=tipo==='rico',v=movCafe()?1:Math.max(0,Math.min(u*3,(d-u)*3,1));
+ const vip=tipo==='vip',crit=tipo==='critico',rico=tipo==='rico',pico=tipo==='pico',v=movCafe()?1:Math.max(0,Math.min(u*3,(d-u)*3,1));
  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);const sc=Math.min(1,(W-120)/314,H/395),ab=document.getElementById('achB'),yT=(ab&&ab.classList.contains('on')?ab.getBoundingClientRect().bottom+8:66)+41*sc;ctx.translate(W/2-22,yT-65*(1-v));ctx.scale(sc,sc);ctx.globalAlpha=v;
- rr(-157,-41,314,82,22,vgrad(-41,41,rico?['#6b5212','#1f1608']:vip?['#681742','#281531']:crit?['#354668','#19243e']:['#17766c','#0f3f43']),2);
+ rr(-157,-41,314,82,22,vgrad(-41,41,pico?['#b5541c','#4a1f0c']:rico?['#6b5212','#1f1608']:vip?['#681742','#281531']:crit?['#354668','#19243e']:['#17766c','#0f3f43']),2);
  rr(-153,-37,306,74,19,null,0);ctx.strokeStyle='#ffda87';ctx.lineWidth=1.4;ctx.stroke();
  ctx.save();ctx.beginPath();ctx.roundRect(-152,-36,100,72,16);ctx.clip();
  if(vip){
@@ -29,6 +29,9 @@ function mostrarMomento(){
   const l=FAME.lim;
   if(l){let p=iso(LIMX()+.45,limoY()+LIML/2);ctx.save();ctx.translate(-103+(movCafe()?0:Math.max(0,1-u/2)*70),13);ctx.scale(.75,.75);ctx.translate(-p[0],-p[1]);drawLimo();ctx.restore()}
   for(let j=0;j<4;j++)star(-139+j*22,-22+j%2*9,movCafe()?4:3+3*Math.sin(u*6+j*3),'#fff4aa')
+ }else if(pico){
+  E(-106,0,29,29,'#fff0cc',1);ctx.font='36px '+EMO;ctx.textAlign='center';ctx.fillText(destaqueCafe.ic||'☕',-106,12);
+  for(let j=0;j<3;j++){const ox=-136+j*30,bo=movCafe()?0:Math.abs(Math.sin(u*6+j))*3;ctx.font='13px '+EMO;ctx.fillText('🚶',ox,30-bo)}
  }else if(rico&&typeof heliIcone==='function'){
   heliIcone(-104,6+(movCafe()?0:Math.sin(u*5)*3),.95,u);for(let j=0;j<3;j++)star(-140+j*30,26,movCafe()?3:2+2*Math.sin(u*6+j*2),'#ffe398')
  }else if(crit){

@@ -41,6 +41,15 @@ function protegerCozinha(desde){
   if(pronto<now())c.t0+=now()-Math.max(pronto,desde);
  }
 }
+// tema do horário de pico conforme a hora do dia
+function temaPico(){
+ const h=new Date().getHours(),L=h>=5&&h<10?[{i:'🌅',t:'Café da manhã',s:'Quem vai para o trabalho passa por aqui'},{i:'🚌',t:'Saída do ônibus',s:'O ponto aqui na frente lotou'}]
+  :h<14?[{i:'🏢',t:'Hora do almoço',s:'O pessoal da empresa aqui perto está vindo'},{i:'🏗️',t:'Intervalo da obra',s:'A turma da construção quer um café'}]
+  :h<18?[{i:'🎒',t:'Saída da escola',s:'Os estudantes estão chegando'},{i:'🛍️',t:'Tarde de compras',s:'Quem passeia na rua quer uma pausa'}]
+  :h<23?[{i:'🌆',t:'Fim do expediente',s:'Todo mundo saindo do trabalho veio para cá'},{i:'🎬',t:'Saída do cinema',s:'A sessão acabou e bateu a fome'}]
+  :[{i:'🌙',t:'Turma da madrugada',s:'Quem trabalha de noite precisa de café'}];
+ return L[Math.floor(Math.random()*L.length)]
+}
 function agendaLivre(){
  return !(S.agenda?.pausa>0||S.agenda?.pico>0||SLEIGH||FAME.lim||FAME.e||ents.some(e=>e.ty==='critico'||e.extraCafe));
 }
@@ -66,7 +75,7 @@ function agendaTick(dt){
   a.especial=rnd(300,480);d.order.especial=1;d.order.pay=Math.round(d.order.pay*1.25);
   d.order.who='⭐ '+d.order.who;toast('🛵 Pedido especial! Pagamento aumentado em 25%');
  }else if(a.picoEm<=0){
-  a.picoEm=rnd(720,1080);a.pico=60;toast('☕ Hora do café! Mais clientes por um minuto');
+  a.picoEm=rnd(720,1080);a.pico=60;const tm=temaPico();a.picoTema=tm;if(typeof vinheta==='function'){vinheta('pico');if(destaqueCafe){destaqueCafe.txt=[tm.t,tm.s];destaqueCafe.ic=tm.i}}toast(tm.i+' '+tm.t+'! Mais clientes por um minuto');
  }else return;
  reservarEvento();save();
 }

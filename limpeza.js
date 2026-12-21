@@ -85,6 +85,11 @@
   return r
  };
 
+ // faixa do horário de pico com o tempo que falta
+ const pp=document.createElement('div');pp.id='picoP';document.body.appendChild(pp);
+ setInterval(()=>{const a=S&&S.agenda,on=!!(a&&a.pico>0&&!(typeof VISITA!=='undefined'&&VISITA)&&!(typeof destaqueCafe!=='undefined'&&destaqueCafe)&&!sheet);
+  pp.classList.toggle('on',on);if(on){const tm=a.picoTema||{i:'☕',t:'Hora do café'};pp.innerHTML=`<span>${tm.i}</span>${tm.t}<b>${Math.ceil(a.pico)}s</b>`}},500);
+
  // opção nos Ajustes
  const rsOrig=renderSheet;
  renderSheet=function(){
