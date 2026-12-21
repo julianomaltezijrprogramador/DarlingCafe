@@ -48,10 +48,12 @@
 
  // todos os baús abrem com 4 toques; cada estrela melhora o prêmio e 4 estrelas dão o prêmio máximo do baú
  function cfgEstrela(cf,iEstr){
+  // nunca passa do melhor resultado que o baú já podia dar; 4 estrelas = esse melhor resultado garantido
   const k=(iEstr-1)/3,mx=iEstr>=4,c=cf.c,m=cf.m,fr=cf.fr||[0,0,0];
-  return{...cf,c:[Math.round(c[0]+(c[1]-c[0])*k),c[1]],m:[mx?1:Math.min(1,m[0]+(1-m[0])*k*.6),mx?Math.round(m[1]*1.5):m[1]],
-   cm:mx?Math.max(cf.cm,cf.cm>0?1:0):Math.min(1,cf.cm+(cf.cm>0?(1-cf.cm)*k*.5:0)),
-   fr:[mx?(fr[0]>0?1:0):Math.min(1,fr[0]+(fr[0]>0?(1-fr[0])*k*.5:0)),mx?fr[2]:fr[1],fr[2]],xp:Math.round((cf.xp||0)*(1+k*.5))}
+  return{...cf,c:[mx?c[1]:Math.round(c[0]+(c[1]-c[0])*k*.6),c[1]],
+   m:[mx?(m[0]>0?1:0):Math.min(1,m[0]+(1-m[0])*k*.5),m[1]],
+   cm:mx?(cf.cm>0?1:0):Math.min(1,cf.cm+(cf.cm>0?(1-cf.cm)*k*.4:0)),
+   fr:[mx?(fr[0]>0?1:0):Math.min(1,fr[0]+(fr[0]>0?(1-fr[0])*k*.4:0)),mx?fr[2]:fr[1],fr[2]]}
  }
  const abOrig=abrirBauPremio;
  abrirBauPremio=function(k){
