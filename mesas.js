@@ -9,7 +9,7 @@ function carregarMesas(){
  for(const t of Object.keys(CHAIR_OF)){
   const img=new Image();
   img.onload=()=>{tecidosMesa.set(t,img);ICONS['o'+t]=img.src};
-  img.src=''+t+'.png'
+  img.src=t+'.webp'
  }
 }
 function drawTable(o,c){const{x,y,t}=o;let top;

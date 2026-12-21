@@ -65,3 +65,10 @@ img.pfAv{transform:scale(1.7) translateY(30%);object-position:50% 0}
 @media(max-width:360px){.pfIcones{grid-template-columns:repeat(4,1fr)}}
 #disco.dcEvt,#arraia.dcEvt{display:none!important}
 #menuP button.ativo{background:linear-gradient(#f2bcbe,#E8A4A7);color:#fff}
+
+.cxRow{border:2.5px dashed #b89a78!important;background:#fbf3e8!important}
+.cxRow.cur{border-style:solid!important;border-color:#E8A4A7!important;box-shadow:0 0 0 3px rgba(232,164,167,.35)}
+.cxIc{display:grid;place-items:center}
+.cxRow.cur .cxIc svg{animation:cxPula 1.4s ease-in-out infinite}
+.cxDica{font-size:11.5px!important;opacity:.75}
+@keyframes cxPula{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-3px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}

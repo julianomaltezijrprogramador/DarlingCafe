@@ -54,3 +54,15 @@ body.visitando .hud .pill,body.visitando .hud .logo{visibility:hidden!important}
 #nvVisAc.rosa{background:linear-gradient(#e8a4a7,#c97f85);border-color:#a8676a;color:#fff;text-shadow:0 1px 0 #8f5559;box-shadow:0 3px 0 #a8676a}
 #nvVisAc:disabled{opacity:.7}
 #nvVis #nvVisAc,#nvVis #nvVolta{flex:1 1 40%}
+
+#nvBoas{position:fixed;inset:0;z-index:400;display:none;place-items:center;background:rgba(60,35,25,.5)}
+#nvBoas.on{display:grid}
+#nvBoas .bx{width:min(90vw,360px);background:linear-gradient(#fbf3e8,#F5E6D3);border:3px solid #8B5545;border-radius:24px;box-shadow:0 6px 0 #8B5545;padding:16px 18px 14px;text-align:center;animation:pop .3s}
+.nvBoasLogo{width:170px;max-width:60%;margin:-4px auto 2px;display:block}
+#nvBoas h3{margin:2px 0 8px;font-size:21px;color:#8B5545}
+#nvBoas ul{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:grid;gap:6px;font-size:14.5px;color:#6b4a3e;font-weight:700}
+#nvBoas li{background:#fffaf3;border:2px solid #ead6bf;border-radius:12px;padding:7px 10px}
+#nvBoas button{width:100%;min-height:50px;border-radius:15px;border:2.5px solid #8B5545;font:inherit;font-weight:800;font-size:16px;margin-top:8px;background:#fffaf3;color:#8B5545;cursor:pointer}
+#nvBoas button.ok{background:linear-gradient(#e8a4a7,#c97f85);border-color:#a8676a;color:#fff;text-shadow:0 1px 0 #8f5559;box-shadow:0 3px 0 #a8676a}
+#nvBoas p{margin:10px 0 0;font-size:12.5px;color:#8a6a58;line-height:1.4}
+body.nvBoasOn #lvup{visibility:hidden!important;pointer-events:none!important}
