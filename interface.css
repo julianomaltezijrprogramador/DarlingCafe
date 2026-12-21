@@ -17,7 +17,8 @@
 @media(max-width:375px){#bar.bar button{font-size:10px!important}#bar.bar button svg{width:33px!important;height:33px!important}}
 
 #zoomCol{gap:10px!important;top:calc(58px + env(safe-area-inset-top))!important}
-#zoomCol>#editB,#zoomCol>#cfgB,#jornB,#socB,#advB.dcEsc{display:none!important}
+#zoomCol .dcEsc,#socB,#misB,#trofB,#advB,#zoomCol .dcR.dcOff,#zoomCol .dcR.dcEsc{display:none!important}
+#jornB.dcR{font-size:0!important;background:radial-gradient(circle at 50% 35%,#fffaf3,var(--dcCreme))!important;border:3px solid var(--dcCafe)!important;border-radius:50%!important}
 #zoomCol .dcR,#menuB{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;width:54px!important;height:54px!important;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center!important;
  background:radial-gradient(circle at 50% 35%,#fffaf3,var(--dcCreme))!important;border:3px solid var(--dcCafe)!important;box-shadow:0 4px 0 var(--dcCafe),0 6px 10px #5e372c33!important;animation:none!important;transform:none}
 #zoomCol .dcR svg,#menuB svg{width:34px!important;height:34px!important}
@@ -28,15 +29,15 @@
 @keyframes dcBrilho{50%{box-shadow:0 4px 0 #8B5545,0 0 0 6px #E8A4A788!important}}
 #menuB.aberto{background:radial-gradient(circle at 50% 35%,#fff,#f4cfd0)!important;border-color:var(--dcRosaE)!important}
 
-#menuP{position:absolute;right:70px;padding:6px 4px 5px!important;transform:translateY(-50%) scale(.85);opacity:0;visibility:hidden;pointer-events:none;z-index:8;display:flex;gap:2px;padding:6px 6px 5px;border-radius:22px;
- background:linear-gradient(180deg,var(--dcCreme2),var(--dcCreme));border:3px solid var(--dcCafe);box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--dcCafe),0 8px 16px #5e372c33;transform-origin:right center;transition:transform .2s cubic-bezier(.2,1.5,.4,1),opacity .15s,visibility 0s .2s}
-#menuP.on{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) scale(1);transition:transform .25s cubic-bezier(.2,1.5,.4,1),opacity .15s}
-#menuP::after{content:'';position:absolute;right:-11px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:11px solid var(--dcCafe);border-right:0}
-#menuP button{position:relative;width:50px;min-height:64px;border:0;background:none;border-radius:15px;display:grid;place-items:center;gap:1px;padding:3px 0;cursor:pointer;color:var(--dcCafe);font:inherit;font-size:10.5px;font-weight:800}
-#menuP button svg{width:33px;height:33px}
+#menuP{position:absolute;right:72px;width:252px;opacity:0;visibility:hidden;pointer-events:none;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 8px;border-radius:22px;
+ background:linear-gradient(180deg,var(--dcCreme2),var(--dcCreme));border:3px solid var(--dcCafe);box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--dcCafe),0 8px 16px #5e372c33;transform-origin:top right;transform:scale(.85);transition:transform .2s cubic-bezier(.2,1.5,.4,1),opacity .15s,visibility 0s .2s}
+#menuP.on{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);transition:transform .25s cubic-bezier(.2,1.5,.4,1),opacity .15s}
+#menuP::after{content:'';position:absolute;right:-11px;top:18px;border:9px solid transparent;border-left:11px solid var(--dcCafe);border-right:0}
+#menuP button{position:relative;min-height:78px;border:0;background:#fffaf3;border-radius:16px;box-shadow:inset 0 -2px 0 #ead6bf;display:grid;place-items:center;align-content:center;gap:3px;padding:6px 2px;cursor:pointer;color:var(--dcCafe);font:inherit;font-size:12px;font-weight:800}
+#menuP button svg{width:40px;height:40px}
 #menuP button b{font-weight:800}
 #menuP button:active{background:var(--dcRosa);color:#fff;transform:scale(.95)}
-#menuP .badge{position:absolute;top:-3px;right:2px}
-@media(max-width:375px){#menuP button{width:46px;font-size:10px}#menuP button svg{width:30px;height:30px}}
+#menuP .badge{position:absolute;top:-4px;right:-2px}
+@media(max-width:360px){#menuP{width:228px}#menuP button svg{width:34px;height:34px}}
 
 body.visitando #menuB,body.visitando #menuP{display:none!important}

@@ -28,9 +28,9 @@ function premiarTrechos(){
  while(m.feitos<alvo){
   const i=++m.feitos;
   if(i===1)S.coins+=25;
-  if(i===2)m.baus++;
+  if(i===2)giveChest('bronze');
   if(i===3)addMast(receitaMarco(S.lv),5);
-  if(S.xp<needXP(S.lv))toast(['','🪙 +25 moedas','🎁 Baú disponível na trilha','⭐ +5 de maestria em '+REC[receitaMarco(S.lv)].n][i]);
+  if(S.xp<needXP(S.lv))if(i!==2)toast(['','🪙 +25 moedas','🎁 Baú de bronze! Ele foi para o Inventário','⭐ +5 de maestria em '+REC[receitaMarco(S.lv)].n][i]);
  }
 }
 function protegerCozinha(desde){
