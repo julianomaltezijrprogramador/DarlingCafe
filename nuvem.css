@@ -66,3 +66,34 @@ body.visitando .hud .pill,body.visitando .hud .logo{visibility:hidden!important}
 #nvBoas button.ok{background:linear-gradient(#e8a4a7,#c97f85);border-color:#a8676a;color:#fff;text-shadow:0 1px 0 #8f5559;box-shadow:0 3px 0 #a8676a}
 #nvBoas p{margin:10px 0 0;font-size:12.5px;color:#8a6a58;line-height:1.4}
 body.nvBoasOn #lvup{visibility:hidden!important;pointer-events:none!important}
+
+/* convites */
+.cvCard{background:linear-gradient(#fff4ef,#fbe3dd);border:2.5px solid #E8A4A7;border-radius:20px;padding:12px;margin:8px 0 10px;display:grid;gap:9px;box-shadow:0 3px 0 #d9969a}
+.cvTopo{display:flex;gap:10px;align-items:center;text-align:left}.cvTopo>div:last-child{flex:1;min-width:0;display:block}.cvTopo .cvEmoji{flex:none;width:44px;text-align:center}
+.cvEmoji{font-size:34px;animation:cvBate 1.8s ease-in-out infinite}
+.cvTopo .t{font-weight:900;color:#8B5545;font-size:16.5px}
+.cvTopo .s,.cvPremios .s{font-size:12.5px;color:#7a5a4b;line-height:1.35}
+.cvWhats{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:2.5px solid #1f8f4e;background:linear-gradient(#3fd27a,#25b360);color:#fff;font:inherit;font-weight:900;font-size:17px;text-shadow:0 1px 0 #157a40;box-shadow:0 3px 0 #1f8f4e;cursor:pointer}
+.cvWhats:active{transform:translateY(2px);box-shadow:0 1px 0 #1f8f4e}
+.cvLinha{display:flex;gap:8px}.cvLinha .btn{flex:1}
+.cvPremios{background:#fffaf3;border:2px solid #ead6bf;border-radius:14px;padding:9px 10px;display:grid;gap:7px}
+.cvPremios .t{font-weight:800;color:#8B5545;font-size:14px}
+.cvTrilha{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.cvP{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:12px;background:#f3e6d6;border:2px solid #e2cfb7;opacity:.75}
+.cvP b{font-size:13px;color:#8B5545}.cvP span{font-size:16px}
+.cvP.pego{background:#e5efe3;border-color:#738B72;opacity:1}.cvP.pego b{color:#56704f}
+.cvP.pronto{background:#ffe9ea;border-color:#E8A4A7;opacity:1;animation:cvBate 1.2s ease-in-out infinite}
+.cvTag{font-size:12px;font-weight:800;margin-top:3px;color:#a8676a}
+.cvTag.pego{color:#56704f}.cvTag.perdido,.cvTag.acabou{color:#9b8269;font-weight:700}
+.row.cvAtivo{border-color:#E8A4A7!important;box-shadow:0 0 0 3px rgba(232,164,167,.3)}
+.cvBonus{margin-top:6px;display:flex;flex-direction:column;align-items:center;line-height:1.1;background:linear-gradient(#efb5b8,#d98a90)!important;border-color:#a8676a!important;box-shadow:0 3px 0 #a8676a!important}
+.cvBonus small{font-size:11px;opacity:.95}
+.cvAv{font-size:28px;background:#fff2f2!important}
+.cvBoas{background:#ffe9ea;border:2px solid #E8A4A7;color:#8B5545;font-weight:800;font-size:13.5px;border-radius:12px;padding:7px 10px;margin:2px 0 8px}
+#cvM{position:fixed;inset:0;z-index:410;display:none;place-items:center;background:rgba(60,35,25,.5)}
+#cvM.on{display:grid}
+#cvM .bx{width:min(88vw,340px);background:linear-gradient(#fbf3e8,#F5E6D3);border:3px solid #8B5545;border-radius:24px;box-shadow:0 6px 0 #8B5545;padding:18px;text-align:center;animation:pop .3s}
+#cvM .cvIc{font-size:54px;animation:cvBate 1.4s ease-in-out infinite}
+#cvM h3{margin:4px 0 6px;color:#8B5545;font-size:21px}#cvM p{margin:0 0 12px;color:#6b4a3e;font-size:14.5px;line-height:1.4}
+#cvM button{width:100%;min-height:50px;border-radius:15px;border:2.5px solid #a8676a;background:linear-gradient(#e8a4a7,#c97f85);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 3px 0 #a8676a}
+@keyframes cvBate{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
