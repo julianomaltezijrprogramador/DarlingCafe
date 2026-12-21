@@ -1,0 +1,35 @@
+#rotaCafe{position:absolute;top:calc(57px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 130px);background:#fff6df;color:#492d1d;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 11px;border:2px solid #51321e;border-radius:22px;box-shadow:0 2px 0 #51321e;white-space:nowrap;font:bold 12px system-ui;cursor:pointer}
+#rotaCafe span{overflow:hidden;text-overflow:ellipsis}
+#rotaCafe strong,#rotaCafe em{background:#286650;color:white;border-radius:12px;padding:3px 6px;font-style:normal}
+#rotaCafe em{background:#7b4623}
+#view:has(#hint.on,#tut.on) #rotaCafe,body:has(#tut.on) #rotaCafe,#rotaCafe:empty{display:none}
+.trilha{color:#54321d;padding:8px;font-size:14px;line-height:1.5}
+.trilha header{display:flex;justify-content:space-between;font-weight:bold}
+.trilha progress{width:100%;accent-color:#28735c}
+.trilha ol{padding:0;list-style:none}
+.trilha li{display:grid;grid-template-columns:44px 1fr auto;gap:5px;align-items:center;padding:9px 0;border-bottom:1px solid #ddc4a5}
+.trilha small{color:#326454;font-weight:bold}
+.trilha p{margin:8px 0;border-left:4px solid #e59942;padding:7px 12px;background:#fff5dd;border-radius:6px}
+.trilha .btn{width:100%}
+#lvup.estreia .lvc{background:linear-gradient(#ffe3a0,#fff8e9 42%);box-shadow:0 0 40px #ffc24c}
+#lvup.estreia .lvi:first-child{background:#fff2c3;border:2px solid #de8a34;border-radius:14px}
+@media(max-height:440px){#rotaCafe{top:auto;bottom:76px}}
+/* Minha Jornada */
+.jorn-head{padding:12px;border-radius:14px;background:#fff2cf;margin-bottom:12px}.jorn-head p{margin:5px 0 0;font-size:13px}.jorn-item{background:#fffaf0;border:2px solid #cbb89d;border-radius:14px;padding:10px;margin:7px 0;display:grid;gap:5px}.jorn-item.jorn-ready{border-color:#4aa24a;background:#f1ffea}.jorn-item.jorn-done{opacity:.7}.jorn-item.jorn-lock{opacity:.6}.jorn-top{display:flex;gap:8px;justify-content:space-between}.jorn-top span{font-size:12px;white-space:nowrap}.jorn-item small{color:#79502b}.jorn-item button{justify-self:start}
+#jornB{position:absolute;left:8px;bottom:calc(218px + env(safe-area-inset-bottom));z-index:3;width:56px;height:56px;background:#fff3d5;border:2.5px solid #4a3320;border-radius:16px;box-shadow:0 3px 0 #4a3320;font-size:28px;cursor:pointer}#jornB .jorn-badge{position:absolute;right:-7px;top:-8px;border-radius:99px;background:#e0603a;color:white;font:800 12px sans-serif;padding:3px 6px;display:none}
+
+/* A trilha fica na barra de XP, sem cobrir a cafeteria. */
+#rotaCafe{display:none!important}
+#plv{cursor:pointer}
+
+/* Jornada: objetivos úteis primeiro, concluídos recolhidos. */
+.jorn-section{margin:17px 3px 8px;color:#76512d;font-size:14px}
+.jorn-item.jorn-ready{border:2px solid #469b42;background:#f1ffea;box-shadow:0 1px 5px #388f3626}
+.jorn-item.jorn-ready .jorn-top span{color:#2f812e;font-weight:800}
+.jorn-next{padding:12px 14px;background:#fff8e3;border:2px solid #e6cb84;border-radius:14px;margin:12px 0}
+.jorn-next>b{color:#815b24}.jorn-next>div:nth-child(2){font-weight:800;margin:5px 0}.jorn-next small{display:block;color:#7d6a50}
+.jorn-next-meta{font-size:12px;font-weight:800;text-align:right;margin-top:6px;color:#76512d}
+.jorn-progress{height:7px;border-radius:10px;overflow:hidden;background:#e9dbc2;margin:6px 0}
+.jorn-progress i{display:block;height:100%;background:#65a44a;border-radius:10px}
+.jorn-collapse{width:100%;padding:13px 12px;border:2px solid #d1bea0;background:#fff8eb;border-radius:13px;color:#76512d;font-weight:800;text-align:left;margin:15px 0 8px;cursor:pointer}
+.jorn-collapse span{float:right;font-size:12px}

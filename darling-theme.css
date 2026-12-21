@@ -1,0 +1,96 @@
+/* Darling Café — identidade visual interna · 2026.12.21.12
+   Camada de apresentação: não modifica estado, economia ou posição dos móveis. */
+:root{
+ --card:#fff2df; --ink:#603b2c; --soft:#8e6856; --ln:#683e30;
+ --ac:#d86c83; --ok:#638d47; --chip:#f9dfc6;
+ --rose:#e78b9b; --cream:#fff6e9; --coffee:#6b3e2e; --gold:#d5a04f; --sage:#8aab80;
+}
+html,body{background:#58352d}
+body{color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #c55880;outline-offset:3px}
+/* Placas do topo */
+.hud{gap:5px!important;padding:calc(6px + env(safe-area-inset-top)) 6px 9px!important;background:linear-gradient(180deg,rgba(63,31,30,.48),rgba(63,31,30,0))!important}
+.logo{position:relative;border:2px solid #f5c785!important;border-radius:14px!important;background:linear-gradient(145deg,#8b4d3b,#5f2f2c)!important;box-shadow:0 0 0 2px #6b382d,0 3px 0 #5a2b23,0 7px 14px #3a201c55!important;padding:3px 10px 4px!important;transform:rotate(-1deg)}
+.logo::before{content:'♥';position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:13px;color:#ffc4c9;text-shadow:0 1px 1px #4a2e25}
+.logo span{color:#fff0cf!important;max-width:85px!important;font-family:Georgia,"Times New Roman",serif;font-size:15px;font-style:italic;line-height:.92;text-shadow:0 2px 1px #48251e!important}
+#lg1{color:#fff2cd!important}
+.pill{border-color:#703e31!important;background:linear-gradient(180deg,#fff8eb,#ffe6cf)!important;box-shadow:0 2px 0 #64392b,0 0 0 1px #e6b676 inset!important;color:#6a372b!important;min-height:31px;padding-right:6px!important;gap:3px!important;font-size:14px!important}
+.pill.lv{min-width:55px}.pill svg{width:22px!important;height:22px!important}
+.xp{border-color:#925344!important;background:#f8d9c9!important;min-width:24px!important;height:10px!important}
+.xp i{background:linear-gradient(90deg,#e993a4,#eeb271)!important}
+/* Painel principal: toldo rosado e botões de porcelana */
+.bar{background:linear-gradient(180deg,#f7c9bc 0%,#fff3de 18%,#f1c8ae 100%)!important;border-top:3px solid #8b5442!important;box-shadow:0 -3px 14px #3b1f1c50!important;gap:5px!important;padding:10px 7px calc(9px + env(safe-area-inset-bottom))!important;isolation:isolate}
+.bar::before{content:'';position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(90deg,#e88891 0 19px,#fff9e5 19px 38px);border-bottom:1px solid #cf8a7c;border-radius:0 0 9px 9px;z-index:-1}
+.bar button{background:linear-gradient(#fffaf0,#f9ddc2)!important;color:#673d30!important;border:2px solid #87533e!important;border-radius:15px!important;box-shadow:0 3px 0 #7d4435,inset 0 1px 0 #fff!important;min-height:59px!important;font-size:11px!important;line-height:1.03!important;display:grid!important;place-items:center!important;align-content:center;gap:2px;padding:4px 2px 3px!important;text-shadow:0 1px #fff8eb}
+.bar button svg{width:29px!important;height:29px!important;filter:drop-shadow(0 1px 0 #ffffff88)}
+.bar button.on{background:linear-gradient(#ffd4dc,#f0a6b5)!important;border-color:#a44f66!important;box-shadow:0 3px 0 #994c5b,inset 0 1px #fff!important}
+.bar button.warn,.bar button[data-a="vender"]{background:linear-gradient(#ef8a8a,#cc4854)!important;color:#fff!important;text-shadow:0 1px #9b3d42!important;border-color:#973946!important;box-shadow:0 3px 0 #8c3741!important}
+.bar button[data-a="vender"] svg{filter:brightness(1.05)}
+.bar button:active,.zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 #694338!important}
+.bar button[disabled]{opacity:.45!important;filter:grayscale(.5)}
+@media(max-width:375px){.bar:not(.five):not(.three) button{font-size:10px!important;min-height:56px!important}.bar button svg{width:26px!important;height:26px!important}.hud{gap:3px!important}.logo{padding:3px 5px 4px!important}.pill{font-size:12px!important;padding-right:4px!important}.pill svg{width:20px!important;height:20px!important}}
+/* Ferramentas laterais, conquistas e jornada */
+.zoom button,#misB,#trofB,#jornB{background:linear-gradient(155deg,#fff9eb,#f3d1b7)!important;border:2.5px solid #794738!important;border-radius:15px!important;box-shadow:0 3px 0 #6a3b2c,0 0 0 1px #fff inset!important;color:#714334!important}
+.zoom button.on,#editB.on{background:linear-gradient(#ffe0a5,#e6ad71)!important}
+#jornB{font-size:26px!important}
+.badge,.jorn-badge{background:#d85f7e!important;color:#fff!important;border-color:#6e3541!important}
+/* Janelas modais: balcão de confeitaria com toldo */
+.sheet{background:linear-gradient(180deg,#fffaf0 0%,#fff0dc 62%,#f9e3cf 100%)!important;border:3px solid #714331!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -6px 0 #b75b6888,0 -15px 35px #351b2250!important;overflow:hidden}
+.sheet::before{content:'';height:13px;flex:0 0 13px;background:repeating-linear-gradient(90deg,#e98b99 0 24px,#fff5de 24px 48px);border-bottom:2px solid #b86c6d;border-radius:20px 20px 6px 6px;pointer-events:none}
+.sh-h{background:linear-gradient(90deg,#ffe4d4,#fff3e2)!important;border-bottom:1.5px dashed #d8a88f!important;padding:7px 12px 9px!important;min-height:57px}
+.sh-h b{color:#693626!important;font:italic 700 23px/1.1 Georgia,serif!important;letter-spacing:-.3px;text-shadow:0 1px #fff}
+.sh-h button{background:#fff7e6!important;color:#7c3f34!important;border:2px solid #8f594a!important;box-shadow:0 2px 0 #a67860!important;border-radius:13px!important}
+.sh-b{background:transparent;scrollbar-color:#bf8b75 #fbe4d1}
+.sh-b>.chips,.sh-b>.eqs{background:#fff4e6!important;border-bottom:1px solid #edc8b3;box-shadow:0 4px 8px #5f302217!important}
+.chips button{background:linear-gradient(#ffe7d3,#f9d7c4)!important;border:2px solid #ad7c66!important;color:#7b4736!important;border-radius:13px!important;min-height:38px!important;font-size:13px;padding:0 13px!important}
+.chips button.on{background:linear-gradient(#ea96a2,#d96d86)!important;color:#fff!important;border-color:#9f465d!important;text-shadow:0 1px #873448;box-shadow:0 2px 0 #ad5971!important}
+.sh-b h4,.jorn-section{font-family:Georgia,serif;font-style:italic;font-weight:700;color:#794739!important;margin-top:15px}
+.row{border:1.5px solid #d2a48c!important;border-radius:15px!important;background:linear-gradient(125deg,#fffdf4,#fff3e9)!important;box-shadow:0 2px 0 #d7b49f50!important;padding:9px!important;gap:8px!important}
+.row.cur{border:2px solid #76a66f!important;background:#f4faea!important}
+.row.lock{opacity:.57}.row .t{font-weight:800;color:#673c2d}.row .s{color:#956e5d}
+.row img{filter:drop-shadow(0 2px 2px #724d3540)}
+.note{color:#906d59!important;line-height:1.33}
+.btn{background:linear-gradient(#84a95c,#578c41)!important;border:2px solid #426431!important;box-shadow:0 3px 0 #405e31!important;border-radius:13px!important;color:#fff!important;text-shadow:0 1px #3c562e;min-height:43px!important}
+.btn.b2{background:linear-gradient(#74c5e9,#348fb8)!important;border-color:#2f6d8d!important;box-shadow:0 3px 0 #2c6886!important}
+.btn.b3{background:linear-gradient(#b7b1b1,#8d8484)!important;border-color:#665c5b!important;box-shadow:0 3px 0 #645b59!important}
+.btn.inv-sell{background:linear-gradient(#e98183,#c84659)!important;border-color:#973947!important;box-shadow:0 3px 0 #963c49!important;color:#fff!important;text-shadow:0 1px #963c49}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #654132!important}
+.pb{background:#f0dcc7!important;border-color:#bd9b7e!important}
+.pb i{background:linear-gradient(90deg,#e58a9c,#e4b65f)!important}
+.inv-stack{background:#f6e1a9!important;border-color:#a9794d!important;color:#6c3d30!important}
+.inv-actions{min-width:108px}
+/* Jornada, conquistas e coleções */
+.jorn-head{background:linear-gradient(#fff4df,#ffe1d3)!important;border:1px solid #e3b49b;border-radius:16px!important}
+.jorn-next{background:#fff9ed!important;border:2px solid #e1b28d!important;border-radius:17px!important}
+.jorn-item{background:linear-gradient(130deg,#fffaf0,#fff1e2)!important;border-color:#d6ad94!important;border-radius:16px!important;box-shadow:0 2px 0 #d2a99142}
+.jorn-item.jorn-ready{background:linear-gradient(135deg,#f6fff0,#e5f4dc)!important;border-color:#73a85d!important;box-shadow:0 2px 0 #4d8c4840!important}
+.jorn-next>b,.jorn-top b{color:#744334!important}
+.jorn-collapse{background:#fff0df!important;border-color:#d0a18b!important;color:#794636!important}
+.jorn-progress{background:#f0d5c5!important}
+.jorn-progress i{background:linear-gradient(90deg,#94bf65,#598c48)!important}
+.figurinhas article{background:linear-gradient(#fffef7,#ffeede)!important;box-shadow:0 2px 0 #9b6f5940}
+.figurinhas small{letter-spacing:.2px}
+.casa{border:2px solid #6b4135!important;background:linear-gradient(140deg,#995f61,#603e52)!important}
+.eqs .eq{background:#fffaf0!important;border-color:#d6aa91!important}.eq.ok{border-color:#79a467!important;background:#edf8e7!important}
+.upg div,.lvi,.rev{background:linear-gradient(#fffdf5,#fff0df)!important;border-color:#bc917a!important}
+/* Tutorial, nível e janelas secundárias */
+#tip,#tut,#hpop{background:linear-gradient(#fffaf0,#ffebd8)!important;border-color:#784634!important;box-shadow:0 3px 0 #8a5741!important}
+#tip button,#tut button.ok,#cfm button.ok{background:linear-gradient(#83aa64,#5c8e42)!important;border-color:#3c6732!important;color:#fff!important}
+.lvc,#cfm .bx{background:linear-gradient(#fffaf0,#ffebdb)!important;border-color:#704331!important;box-shadow:0 5px 0 #704331!important}
+.lvc h2{color:#d76b86!important;text-shadow:0 2px #7e4237!important}
+#standby{background:rgba(45,23,29,.72)!important}.sb h2{color:#ffdba7!important}
+.paper{background:linear-gradient(#fff7e7,#e9cfb5)!important}.np-title{color:#73412c}
+.toast{background:#fff6e5!important;border-color:#7b4839!important;box-shadow:0 3px 0 #8d5a46!important;color:#6e3f32!important}
+/* Abertura renovada: atmosfera de fim de tarde e flores */
+#splash{background:radial-gradient(ellipse at 35% 23%,#fff8e8 0%,#ffe0d3 41%,#c9847f 72%,#774f46 110%)!important;overflow:hidden}
+#splash::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.36;background:radial-gradient(circle at 6% 8%,#fff6dc 0 7px,transparent 9px),radial-gradient(circle at 94% 21%,#fff6dc 0 7px,transparent 9px),radial-gradient(circle at 80% 72%,#ffe9b4 0 10px,transparent 12px),repeating-linear-gradient(0deg,transparent 0 63px,#fff9e51a 64px 65px)}
+#splash::after{content:'🌸    🍃    🌸';position:absolute;bottom:7%;left:0;width:100%;font-size:28px;letter-spacing:8px;text-align:center;opacity:.75;pointer-events:none}
+.spl{position:relative;background:linear-gradient(#fff4e99c,#fff1dc66);border:1px solid #ffe8d3;border-radius:30px;padding:28px 18px 34px!important;box-shadow:0 20px 60px #442c3140;backdrop-filter:blur(3px)}
+.spl .brandart{max-height:43vh!important;animation:bob 2.4s infinite alternate ease-in-out!important}
+.spl .motto{color:#7d4637!important;font-size:19px!important;margin-bottom:18px!important}
+.spl p{background:linear-gradient(#97b770,#5b8f49)!important;border-color:#476d37!important;box-shadow:0 5px 0 #3d6535,0 0 0 2px #fff9e5 inset!important;letter-spacing:.3px;animation:pop 2.6s infinite!important}
+#splash small{color:#754736!important}
+/* Peças de coleta e feedback preservam alta visibilidade */
+#lhint{color:#fff4d0!important}#ltitle{color:#ffe5aa!important}
+/* Rolar com suavidade sem prejudicar quem prefere movimento reduzido */
+@media(prefers-reduced-motion:reduce){.spl .brandart,.spl p{animation:none!important}}

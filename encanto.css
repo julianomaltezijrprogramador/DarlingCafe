@@ -1,0 +1,30 @@
+.casa{margin:8px 0 14px;padding:16px;border:2px solid #4a3320;border-radius:18px;background:linear-gradient(120deg,var(--tinta,#204e49),#28203c);color:#fff7de;font-size:14px;line-height:1.35}
+.casa small{color:#ffdc90;letter-spacing:1.6px;font-weight:800}
+.casa strong{display:block;font-size:23px;line-height:1.25;margin:6px 0}
+.casa summary{cursor:pointer;font-weight:700;color:#ffdb87}
+.casa progress{width:100%;accent-color:#f0b848}
+.marco{border-top:1px solid #fff3;margin-top:7px;padding-top:7px}
+.figurinhas{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;padding:8px 2px 22px}
+.figurinhas article{background:#fffdf4;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.22;font-size:14px;border:2px solid var(--rar);border-radius:14px;overflow:hidden;padding-bottom:9px}
+.figurinhas small{background:var(--rar);font-weight:800;color:white;width:100%;padding:5px}
+.figurinhas article>div{height:72px;display:grid;place-items:center;font-size:34px}
+.figurinhas img{height:65px;width:74px;object-fit:contain}
+.figurinhas .falta div{filter:grayscale(1);opacity:.54}
+.figurinhas b{padding:2px 4px}
+.figurinhas span{font-size:12px;color:var(--rar);margin-top:auto;padding-top:4px}
+.rev-st i{display:inline-block;font-style:normal;animation:avaliar .48s cubic-bezier(.22,1.6,.38,1) both}
+@keyframes avaliar{from{transform:translateY(-15px) scale(.2) rotate(-40deg);opacity:0}}
+#lvup.on .lvi{animation:premio .5s both}
+@keyframes premio{from{opacity:0;transform:translateX(-24px)}}
+#lvup.on .lvc:before{content:"";position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 7px 9px,#fff3b8 30%,#efaa22 40% 70%,transparent 74%) 0 0/53px 93px,radial-gradient(ellipse 6px 8px,#ffe891 35%,#ffc74a 40% 70%,transparent 75%) 25px 35px/87px 123px;animation:ouroChuva 1.3s ease-in both;z-index:3}
+@keyframes ouroChuva{from{opacity:0;transform:translateY(-75%)}25%{opacity:.96}to{opacity:0;transform:translateY(70%)}}
+.loot[data-tier=diamante] .lrays{background:repeating-conic-gradient(#79fff3 0deg 5deg,transparent 6deg 13deg,#fab4ff 15deg 19deg,transparent 20deg 27deg);opacity:.36}
+.loot[data-tier=diamante].boom .lchest{animation-duration:1.48s}
+.loot[data-tier=diamante].boom .lid{animation-delay:.52s}
+.loot[data-tier=diamante].boom #lburst span,.loot[data-tier=diamante].boom #lburst:before,.loot[data-tier=diamante].boom #lburst:after{animation-delay:.56s}
+.loot[data-tier=diamante].boom .lchest:after{content:"✧  ◆  ✧";position:absolute;left:0;right:0;top:-10px;font-size:34px;color:white;text-align:center;text-shadow:0 0 15px cyan;animation:joia 1.4s both}
+@keyframes joia{0%,35%{opacity:0;transform:translateY(80px)}70%{opacity:1;transform:scale(1.55)}100%{opacity:0;transform:translateY(-90px)}}
+@media(prefers-reduced-motion:reduce){.rev-st i,#lvup.on .lvi,#lvup.on .lvc:before,.loot[data-tier=diamante].boom .lchest,.loot[data-tier=diamante].boom .lchest:after{animation:none!important}#lvup.on .lvc:before,.loot[data-tier=diamante].boom .lchest:after{display:none}}
+/* Termine a abertura antes de mostrar a subida de nível causada pelo XP do baú. */
+#loot.on{z-index:24}
+body:has(#loot.on) #lvup.on{display:none}
