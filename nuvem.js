@@ -39,26 +39,30 @@ function nvErro(m){m=String(m||'');
  if(/rate|seconds|limit|security purposes/i.test(m))return 'Muitas tentativas. Espere um pouco e tente de novo.';
  if(/fetch|network/i.test(m))return 'Sem internet agora.';
  return 'Não deu: '+m}
+const NV_DOM='@jogador.darlingcafe.app';
+const nvLogin=t=>{t=(t||'').trim().toLowerCase();return t.includes('@')?t:t+NV_DOM};
+const nvNomeConta=e=>(e||'').endsWith(NV_DOM)?e.slice(0,-NV_DOM.length):e;
+const nvValido=t=>t.includes('@')?/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t):/^[a-z0-9._-]{3,30}$/.test(t);
 const nvCampos=()=>({em:($('nvEm')?.value||'').trim().toLowerCase(),se:$('nvSe')?.value||'',s2:$('nvS2')?.value||''});
 async function nvEntrar(){
  const {em,se}=nvCampos();nvEmail=em;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
+ if(!nvValido(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
  if(!se){nvMsg='Digite sua senha.';return renderSheet()}
  nvBusy=1;nvMsg='';renderSheet();
- try{nvSessao(await nvAuth('token?grant_type=password',{email:em,password:se}));nvMsg='';sfx('level');toast('☁️ Conta conectada!');nvBusy=0;await nvAoEntrar();nvPresentes()}
+ try{nvSessao(await nvAuth('token?grant_type=password',{email:nvLogin(em),password:se}));nvMsg='';sfx('level');toast('☁️ Conta conectada!');nvBusy=0;await nvAoEntrar();nvPresentes()}
  catch(e){nvMsg=nvErro(e.message)}
  nvBusy=0;renderSheet()
 }
 async function nvCriar(){
  const {em,se,s2}=nvCampos();nvEmail=em;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
+ if(!nvValido(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
  if(se.length<6){nvMsg='A senha precisa ter pelo menos 6 caracteres.';return renderSheet()}
  if(se!==s2){nvMsg='As duas senhas estão diferentes.';return renderSheet()}
  nvBusy=1;nvMsg='';renderSheet();
- try{const j=await nvAuth('signup?redirect_to='+nvRedir(),{email:em,password:se});
+ try{const j=await nvAuth('signup?redirect_to='+nvRedir(),{email:nvLogin(em),password:se});
   if(j.access_token){nvSessao(j);sfx('level');toast('☁️ Conta criada!');nvBusy=0;nvPasso='entrar';await nvAoEntrar();nvPresentes()}
   else if(j.identities&&!j.identities.length){nvPasso='entrar';nvMsg='Esse e-mail já tem conta. Digite a senha e toque em Entrar.'}
-  else{nvPasso='entrar';nvMsg='Conta criada! Enviamos um link para '+em+'. Toque nele para confirmar e depois entre aqui com a senha.'}
+  else{nvPasso='entrar';nvMsg='A conta foi criada, mas o servidor ainda pede confirmação por e-mail. Avise o administrador do jogo.'}
  }catch(e){nvMsg=nvErro(e.message)}
  nvBusy=0;renderSheet()
 }
@@ -96,7 +100,7 @@ async function nvSair(){try{if(S&&!VISITA)await nvEnviar()}catch(e){}NV=null;nvG
 })();
 
 // ---------- salvar / carregar ----------
-const NV_PRIV=['daily','login','wk','adv','tips','inventory','centavos','dlv','jornada','snd','pmenu','seen','nb','news','tut','rv','wb','forceNY'];
+const NV_PRIV=['foto','daily','login','wk','adv','tips','inventory','centavos','dlv','jornada','snd','pmenu','seen','nb','news','tut','rv','wb','forceNY'];
 function nvVitrine(){const v=JSON.parse(JSON.stringify(S));for(const k of NV_PRIV)delete v[k];v.coins=0;if(v.objs)for(const o of v.objs){delete o.c;delete o._s;delete o.port}return v}
 const nvResumo=d=>`nível ${d.lv||1} · ${fmtN(d.coins||0)} moedas · ${(d.objs||[]).length} itens`;
 async function nvEnviar(keep){
@@ -210,12 +214,12 @@ function nuvemTela(B){
  if(!nvOk()){B.innerHTML='<p class="note">A conta online ainda não foi configurada neste jogo.</p>';return}
  if(!NV||nvPasso==='novasenha'){
   B.innerHTML=nvRei()+`<div class="row"><div style="font-size:34px;text-align:center">☁️</div><div><div class="t">Entre para jogar online</div><div class="s">Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Crie uma conta com e-mail e senha.</div></div><span></span></div>`+
-  (()=>{const olho='<button class="nvOlho" data-nv="olho" aria-label="Mostrar senha">👁</button>',tp=nvVer?'text':'password',em=`<input id="nvEm" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${nvEsc(nvEmail)}">`,bt=(k,t)=>`<button class="btn nvBig" data-nv="${k}" ${nvBusy?'disabled':''}>${nvBusy?'Aguarde...':t}</button>`;
+  (()=>{const olho='<button class="nvOlho" data-nv="olho" aria-label="Mostrar senha">👁</button>',tp=nvVer?'text':'password',em=`<input id="nvEm" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" placeholder="seu@email.com" value="${nvEsc(nvEmail)}">`,bt=(k,t)=>`<button class="btn nvBig" data-nv="${k}" ${nvBusy?'disabled':''}>${nvBusy?'Aguarde...':t}</button>`;
    if(nvPasso==='criar')return`<div class="nvTabs"><button data-nv="p-entrar">Entrar</button><button class="on">Criar conta</button></div><div class="nvG">${em}<div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6)">${olho}</div><input id="nvS2" type="${tp}" autocomplete="new-password" placeholder="Repita a senha">${bt('criar','Criar conta')}</div>`;
    if(nvPasso==='esqueci')return`<div class="nvG"><p class="note" style="margin:0">Digite o e-mail da conta. Mandamos um link para você criar uma senha nova.</p>${em}${bt('esqueci','Mandar link')}<p class="note" style="margin:0"><button class="nvLink" data-nv="p-entrar">Voltar para Entrar</button></p></div>`;
    if(nvPasso==='novasenha')return`<div class="nvG"><p class="note" style="margin:0">Crie sua senha nova.</p><div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="new-password" placeholder="Senha nova (mínimo 6)">${olho}</div><input id="nvS2" type="${tp}" autocomplete="new-password" placeholder="Repita a senha">${bt('novasenha','Salvar senha')}</div>`;
-   return`<div class="nvTabs"><button class="on">Entrar</button><button data-nv="p-criar">Criar conta</button></div><div class="nvG">${em}<div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="current-password" placeholder="Sua senha">${olho}</div>${bt('entrar','Entrar')}<p class="note" style="margin:0;text-align:center"><button class="nvLink" data-nv="p-esqueci">Esqueci minha senha</button></p></div>`})()+
-  (nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+'<p class="note">Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.</p>';
+   return`<div class="nvTabs"><button class="on">Entrar</button><button data-nv="p-criar">Criar conta</button></div><div class="nvG">${em}<div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="current-password" placeholder="Sua senha">${olho}</div>${bt('entrar','Entrar')}</div>`})()+
+  (nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+'<p class="note">Não precisa confirmar o e-mail: crie a conta e já pode jogar. Os outros jogadores veem só o nome do seu café.</p>';
   return
  }
  const abas=`<div class="chips"><button data-nva="rank" class="${nvAba==='rank'?'on':''}">🏆 Ranking</button><button data-nva="amigos" class="${nvAba==='amigos'?'on':''}">👥 Amigos${nvRec.length?` (${nvRec.length})`:''}</button><button data-nva="conta" class="${nvAba==='conta'?'on':''}">☁️ Conta</button></div>`;
@@ -238,7 +242,7 @@ function nuvemTela(B){
  }
  else{
   const ult=localStorage.getItem(NV_ULT);
-  h+=`<div class="row"><div style="font-size:30px;text-align:center">☁️</div><div><div class="t">Conta conectada</div><div class="s">${nvEsc(NV.email)}<br>${ult?'Último salvamento: '+new Date(ult).toLocaleString(LANG==='en'?'en-US':'pt-BR',{dateStyle:'short',timeStyle:'short'}):'Ainda não salvou'}</div></div><span></span></div>`+
+  h+=`<div class="row"><div style="font-size:30px;text-align:center">☁️</div><div><div class="t">Conta conectada</div><div class="s">E-mail: ${nvEsc(nvNomeConta(NV.email))}<br>${ult?'Último salvamento: '+new Date(ult).toLocaleString(LANG==='en'?'en-US':'pt-BR',{dateStyle:'short',timeStyle:'short'}):'Ainda não salvou'}</div></div><span></span></div>`+
   `<p class="note">O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.</p>`+
   `<div class="row"><div style="font-size:28px;text-align:center">💾</div><div><div class="t">Salvar agora</div><div class="s">Manda o café deste aparelho para a nuvem</div></div><button class="btn" data-nv="salva">Salvar</button></div>`+
   `<div class="row"><div style="font-size:28px;text-align:center">🚪</div><div><div class="t">Sair da conta</div><div class="s">O café continua neste aparelho</div></div><button class="btn b3" data-nv="sair">Sair</button></div>`
