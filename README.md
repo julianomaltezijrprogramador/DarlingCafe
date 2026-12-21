@@ -1,4 +1,4 @@
-# Darling Café — 2026.12.21.38
+# Darling Café — 2026.12.21.39
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
@@ -72,3 +72,8 @@ Café modelo aberto a todos: o botão 👑 Visitar, na tela Amigos e ranking, fu
 - Os arquivos no `index.html` levam `?v=versão`, então o navegador sempre baixa os novos.
 - `vercel.json` pede para o navegador sempre conferir os arquivos com o servidor.
 - Toda versão nova precisa trocar o número em: `jogo.js` (APP_VER), `sw.js` (CACHE), `version.json` e os `?v=` do `index.html`.
+
+### Correção 2026.12.21.39
+- Moedas agora são arredondadas para unidades inteiras e formatadas com separador de milhar no HUD.
+- Salvos locais antigos e sincronização com o Supabase normalizam resíduos decimais do saldo.
+- Nenhuma chave de save, conta, inventário ou outra mecânica foi alterada.

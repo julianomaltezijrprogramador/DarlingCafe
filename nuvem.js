@@ -107,6 +107,7 @@ function nvVitrine(){const v=JSON.parse(JSON.stringify(S));for(const k of NV_PRI
 const nvResumo=d=>`nível ${d.lv||1} · ${fmtN(d.coins||0)} moedas · ${(d.objs||[]).length} itens`;
 async function nvEnviar(keep){
  if(!NV||VISITA||!nvOk())return;
+ S.coins=moedasInteiras(S.coins);
  const ag=new Date().toISOString(),id=NV.id;
  await nvApi('saves?on_conflict=id',{metodo:'POST',corpo:{id,dados:S,versao:APP_VER,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
  await nvApi('perfis?on_conflict=id',{metodo:'POST',corpo:{id,nome:(S.name||'Darling Café').slice(0,30),nivel:S.lv,estrelas:STARS||0,servidos:Math.floor(S.stats?.served||0),vitrine:nvVitrine(),atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});

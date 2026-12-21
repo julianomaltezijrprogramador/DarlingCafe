@@ -133,6 +133,12 @@ const PANTS=['#3d5a80','#2b2b33','#6b3e26','#7b2cbf','#e9c46a','#264653'];
 
 /* ================= estado ================= */
 const KEY='cafe-cantinho-v1';
+// Moedas são unidades inteiras. Normaliza resíduos de cálculos de ponto flutuante
+// (ex.: 42.400000000000014), inclusive nos salvamentos antigos.
+function moedasInteiras(valor){
+ const n=Number(valor);
+ return Number.isFinite(n)?Math.max(0,Math.round(n)):0;
+}
 let S;
 const RESET_V=1;let RESETMSG=false;
 function fresh(){const s={coins:500,lv:1,xp:0,rep:70,n:8,floor:0,wall:0,ownF:[0],ownW:[0],waiters:1,uid:1,objs:[],tut:0,rv:RESET_V};
@@ -147,9 +153,9 @@ function migrate(s){if(!s.n)s.n=[8,10,12][s.size||0]||8;s.ownF=s.ownF||[0,s.floo
  s.objs.forEach(c=>{if(c.tb){const tb=s.objs.find(t=>t.id===c.tb);if(tb&&CHAIR_OF[tb.t])c.t=CHAIR_OF[tb.t]}});s.snd=s.snd||{mus:1,sfx:1,mute:0};if(!s.tb2){let back=0;for(const tb of s.objs.filter(o=>DEF[o.t]&&DEF[o.t].k==='mesa')){const cs=s.objs.filter(c=>c.tb===tb.id);if(cs.length>2){const pr=cs.find(a=>cs.some(b=>b!==a&&a.x+b.x===2*tb.x&&a.y+b.y===2*tb.y)),keep=pr?[pr,cs.find(b=>b!==pr&&pr.x+b.x===2*tb.x&&pr.y+b.y===2*tb.y)]:cs.slice(0,2);s.objs=s.objs.filter(c=>c.tb!==tb.id||keep.includes(c))}back+=tb.sp||0;tb.sp=0;tb.lv=1}s.tb2=1;if(back>0){s.coins+=back;s.tbBack=back}}s.stats=Object.assign({served:0,cooked:0,earned:0,chests:0,crit:0,fam:0,myst:0,combo5:0,gifts:0,mis:0},s.stats||{});s.ach=s.ach||{};if(!s.achT){const a=s.ach;s.achT={serve:a.s500?4:a.s50?1:0,cook:a.c100?2:0,earn:a.e10k?3:0,chest:a.b10?2:0,combo:a.cb5?1:0,crit:a.cr5?2:0,fam:a.fm3?2:0,myst:a.my3?2:0,size:a.sz12?3:0,staff:a.st2?2:0,col:a.col2?2:0,stars:a.st5?4:0,lv:a.lv10?2:0}}if(s.name==='Café '+'Cantinho')s.name='Darling Café';s.staff=s.staff||{ck:0,wt:0};s.win=s.win||0;s.ownWin=s.ownWin||[0];
  if(!s.ver){const d=s.n-8;if(d>0)s.objs.forEach(o=>{o.x-=d;o.y-=d});s.ver=2}
  if(!s.lay2){const d=(s.n||8)-8;if(d>0)s.objs.forEach(o=>{o.x+=d;o.y+=d});s.lay2=1}
- F=s.n||8;{const ex=F-1,dy=Math.max(0,Math.min(F-1,s.door!=null?s.door:1)),e=s.objs.find(o=>o.x===ex&&o.y===dy);if(e){for(let x=0;x<F;x++)for(let y=0;y<F;y++)if(!s.objs.some(o=>o.x===x&&o.y===y)&&!(x===ex&&y===dy)){e.x=x;e.y=y;x=y=999}}}return s}
+ F=s.n||8;{const ex=F-1,dy=Math.max(0,Math.min(F-1,s.door!=null?s.door:1)),e=s.objs.find(o=>o.x===ex&&o.y===dy);if(e){for(let x=0;x<F;x++)for(let y=0;y<F;y++)if(!s.objs.some(o=>o.x===x&&o.y===y)&&!(x===ex&&y===dy)){e.x=x;e.y=y;x=y=999}}}s.coins=moedasInteiras(s.coins);return s}
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));return r&&r.objs?migrate(r):null}catch(e){return null}}
-function save(){try{S.seen=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{S.coins=moedasInteiras(S.coins);S.seen=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const N=()=>S.n;
 const xpAntigo=l=>l<5?[0,30,45,60,75][l]:Math.round(75*Math.pow(1.3,l-4)/5)*5;
 
@@ -1179,7 +1185,7 @@ function icons(){WB=0;
  WINS.forEach((w,i)=>ICONS['j'+i]=canvasIcon(k=>{const sv=S.win;S.win=i;k.translate(30,4);k.scale(.42,.42);k.translate(0,WH+4);drawFloor(2,0);drawWall('L',2,0);drawWall('R',2,0);windowAt('R',.3);S.win=sv}));
  FLOORS.forEach((f,i)=>ICONS['f'+i]=canvasIcon(k=>{k.translate(30,14);k.scale(.5,.5);drawFloor(2,i)}))}
 function avatarIcon(look,big){return canvasIcon(k=>{const s=big?1.55:.78;k.translate(big?60:30,big?114:57);k.scale(s,s);drawPerson(0,0,look,{ph:1,mood:'feliz'})},big?240:120,big?240:120)}
-function hud(){atualizarRota();updMis();{const w=(S.name||'Darling Café').split(' '),k=w.length>2?w.length-1:1;$('lg1').textContent=w.slice(0,k).join(' ');$('lg2').textContent=w.slice(k).join(' ')||'\u00a0'}$('coins').textContent=S.coins;$('lvl').textContent=S.lv;$('xpbar').style.width=(S.xp/needXP(S.lv)*100)+'%';$('rep').textContent=Math.round(S.rep)+'%';
+function hud(){S.coins=moedasInteiras(S.coins);atualizarRota();updMis();{const w=(S.name||'Darling Café').split(' '),k=w.length>2?w.length-1:1;$('lg1').textContent=w.slice(0,k).join(' ');$('lg2').textContent=w.slice(k).join(' ')||'\u00a0'}$('coins').textContent=fmtN(S.coins);$('lvl').textContent=S.lv;$('xpbar').style.width=(S.xp/needXP(S.lv)*100)+'%';$('rep').textContent=Math.round(S.rep)+'%';
  const r=S.rep;$('repc').setAttribute('fill',r>=60?'#7ed08a':r>=35?'#ffd23f':'#ff8a80');$('repm').setAttribute('d',r>=60?'M10 18q5 5 10 0':r>=35?'M10 19h10':'M10 20q5 -5 10 0')}
 const SV={inv:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11l12-7 12 7v16H4z" fill="#e5a765" stroke="#4a3320" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 11l12 7 12-7M16 18v9" fill="none" stroke="#4a3320" stroke-width="2" stroke-linejoin="round"/><path d="M11 7l12 7" stroke="#fff0c8" stroke-width="2"/></svg>',moto:'<svg viewBox="0 0 32 32"><rect x="3" y="8" width="11" height="9" rx="2" fill="#ffd23f" stroke="#4a3320" stroke-width="2"/><path d="M8 21h12l3-8h4" fill="none" stroke="#4a3320" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21q3-6 10-4l2 4z" fill="#e63946" stroke="#4a3320" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="24" r="3.5" fill="#fff" stroke="#4a3320" stroke-width="2.2"/><circle cx="25" cy="24" r="3.5" fill="#fff" stroke="#4a3320" stroke-width="2.2"/></svg>',cook:'<svg viewBox="0 0 32 32"><path d="M6 14h20v8a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="#b9c2cc" stroke="#4a3320" stroke-width="2.2"/><path d="M4 14h24" stroke="#4a3320" stroke-width="2.6" stroke-linecap="round"/><path d="M12 9q-2-3 0-6M17 9q-2-3 0-6M22 9q-2-3 0-6" fill="none" stroke="#e0603a" stroke-width="2" stroke-linecap="round"/></svg>',
  shop:'<svg viewBox="0 0 32 32"><path d="M5 12h22l-2 15H7z" fill="#ffd23f" stroke="#4a3320" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="#4a3320" stroke-width="2.2"/></svg>',
@@ -1674,7 +1680,7 @@ function loop(t){if(document.hidden){last=t;requestAnimationFrame(loop);return}c
 addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();if(document.hidden){HIDDEN_AT=Date.now();save()}else if(HIDDEN_AT&&!STANDBY){LASTIN=T;protegerCozinha(HIDDEN_AT);const off=Date.now()-HIDDEN_AT;HIDDEN_AT=0;if(off>120000){const g=offGold(off);if(g>0){S.coins+=g;coinPop();sfx('coin');toast(`Enquanto você esteve fora, o café rendeu ${fmtN(g)} moedas!`);save()}}}try{if(AC){document.hidden?AC.suspend():AC.resume()}}catch(e){}});
 
 $('splash').addEventListener('click',()=>{if(RESETMSG){const r=RESETMSG==='reset';RESETMSG=false;setTimeout(()=>showWelcome(r),700)}audioInit();$('splash').classList.add('hide');setTimeout(()=>{const e=$('splash');if(e)e.remove();if(S.tbBack){const v=S.tbBack;S.tbBack=0;setTimeout(()=>toast(`As mesas agora vêm com 2 cadeiras. Devolvemos ${fmtN(v)} moedas das melhorias de mesa`),OFFG>0||XMAS()?5500:600);save()}if(OFFG>0){toast(`Enquanto você esteve fora, o café rendeu ${fmtN(OFFG)} moedas!`);coinPop();sfx('coin');OFFG=0;if(XMAS())setTimeout(()=>toast('Evento de Natal! Veja a coleção natalina em Loja, Coleções'),2600)}else if(XMAS())toast('Evento de Natal! Veja a coleção natalina em Loja, Coleções')},450)});
-const APP_VER='2026.12.21.37';
+const APP_VER='2026.12.21.39';
 let INSTP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
