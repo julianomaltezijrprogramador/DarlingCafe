@@ -40,3 +40,17 @@ body.visitando #bar,body.visitando #zoomCol,body.visitando #misB,body.visitando 
 .nvRei .t{color:#8b5545}
 .nvTag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#738B72;color:#fff;font-size:11px;vertical-align:2px}
 .nvAmz{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#fbe1e2,#E8A4A7);border:2px solid #8B5545}
+
+.nvFoto{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2.5px solid #8B5545;background:#F5E6D3;display:grid;place-items:center;font-size:24px;flex:none}
+.nvFoto img{width:100%;height:100%;object-fit:cover;display:block}
+.nvPosF{position:relative;display:inline-block;width:44px;height:44px}
+.nvPosF img,.nvPosF .pfVazio{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2.5px solid #8B5545;display:block}
+.nvPosF em{position:absolute;right:-4px;bottom:-4px;background:#8B5545;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:999px;padding:1px 6px}
+#nvVis .nvFoto{width:44px;height:44px}
+body.visitando .hud .pill,body.visitando .hud .logo{visibility:hidden!important}
+#nvVis{flex-wrap:wrap}
+#nvVis>div{flex:1 1 140px}
+#nvVisAc{min-height:46px;padding:0 12px;border-radius:14px;border:2.5px solid #8B5545;background:#f6e6d6;color:#8B5545;font:inherit;font-weight:800;font-size:14px}
+#nvVisAc.rosa{background:linear-gradient(#e8a4a7,#c97f85);border-color:#a8676a;color:#fff;text-shadow:0 1px 0 #8f5559;box-shadow:0 3px 0 #a8676a}
+#nvVisAc:disabled{opacity:.7}
+#nvVis #nvVisAc,#nvVis #nvVolta{flex:1 1 40%}

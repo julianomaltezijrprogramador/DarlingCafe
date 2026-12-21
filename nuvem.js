@@ -3,7 +3,7 @@ const NUVEM_URL='https://ojkrljywmrfyvzcfspmn.supabase.co';
 const NUVEM_KEY='sb_publishable__EPy1EA2IkHyOqt0jWQ2pg_wWwBNpGc';
 const NV_SES='dc-sessao',NV_ULT='dc-nuvem-ult',NV_PRESENTE=100,NV_FRAG='sk:amizade',NV_FRAG_N=10;
 const nvFrag=()=>(S.frag&&S.frag[NV_FRAG])||0,nvTemSkin=()=>(S.ownSk||[]).includes('amizade');
-let nvVer=0,NV=null,nvAba='rank',nvEmail='',nvPasso='entrar',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
+const NV_FOTOS={};let nvVer=0,NV=null,nvAba='rank',nvEmail='',nvPasso='entrar',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
 const nvOk=()=>!/COLE_/.test(NUVEM_KEY);
 try{NV=JSON.parse(localStorage.getItem(NV_SES))}catch(e){NV=null}
 const nvGuarda=()=>{try{NV?localStorage.setItem(NV_SES,JSON.stringify(NV)):localStorage.removeItem(NV_SES)}catch(e){}};
@@ -109,6 +109,7 @@ async function nvEnviar(keep){
  await nvApi('saves?on_conflict=id',{metodo:'POST',corpo:{id,dados:S,versao:APP_VER,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
  await nvApi('perfis?on_conflict=id',{metodo:'POST',corpo:{id,nome:(S.name||'Darling Café').slice(0,30),nivel:S.lv,estrelas:STARS||0,servidos:Math.floor(S.stats?.served||0),vitrine:nvVitrine(),atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
  nvUltEnvio=S.seen;try{localStorage.setItem(NV_ULT,ag)}catch(e){}
+ try{const fv=typeof pfValor==='function'?pfValor():'';if(fv&&fv.length<60000&&localStorage.getItem('dc-foto-env')!==id+fv.length+fv.slice(-40)){await nvApi('fotos?on_conflict=id',{metodo:'POST',corpo:{id,foto:fv,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});localStorage.setItem('dc-foto-env',id+fv.length+fv.slice(-40))}}catch(e){}
 }
 const NV_DONO='dc-nuvem-dono';
 // Ao entrar: se a conta já tem café na nuvem, ele vira o café do aparelho.
@@ -136,31 +137,47 @@ function nvPerguntar(t,txt,a,b,fa,fb){
 }
 
 // ---------- ranking, amigos, presentes ----------
-async function nvCarregarRank(){try{nvRank=await nvApi('perfis?select=id,nome,nivel,estrelas,servidos&order=nivel.desc,servidos.desc&limit=50')}catch(e){nvRank={erro:e.message}}if(sheet==='nuvem')renderSheet()}
+async function nvCarregarRank(){try{nvRank=await nvApi('perfis?select=id,nome,nivel,estrelas,servidos&order=nivel.desc,servidos.desc&limit=50');try{const f=await nvApi('fotos?select=id,foto');for(const x of f||[])NV_FOTOS[x.id]=x.foto}catch(e){}}catch(e){nvRank={erro:e.message}}if(sheet==='nuvem')renderSheet()}
 async function nvCarregarAmigos(){
  try{const me=await nvApi('perfis?select=codigo&id=eq.'+NV.id);NV.codigo=me?.[0]?.codigo||'';nvGuarda();
-  const a=await nvApi('amigos?select=amigo&dono=eq.'+NV.id),ids=(a||[]).map(x=>x.amigo);
+  await nvCarregarPedidos().catch(()=>{});const a=await nvApi('amigos?select=amigo&dono=eq.'+NV.id),ids=(a||[]).map(x=>x.amigo);
   nvAmigos=ids.length?await nvApi('perfis?select=id,nome,nivel,estrelas&id=in.('+ids.join(',')+')&order=nivel.desc'):[];
+  if(ids.length){try{const f=await nvApi('fotos?select=id,foto&id=in.('+ids.join(',')+')');for(const x of f||[])NV_FOTOS[x.id]=x.foto}catch(e){}}
   const hj=new Date().toISOString().slice(0,10),env=await nvApi(`presentes?select=para&de=eq.${NV.id}&dia=eq.${hj}`);nvEnviou=new Set((env||[]).map(x=>x.para))
  }catch(e){nvAmigos={erro:e.message}}
  if(sheet==='nuvem')renderSheet()
+}
+let nvPedRec=[],nvPedEnv=[];
+async function nvCarregarPedidos(){
+ const L=await nvApi(`pedidos?select=de,para&or=(de.eq.${NV.id},para.eq.${NV.id})`)||[];
+ const ids=[...new Set(L.map(x=>x.de===NV.id?x.para:x.de))];let nomes={};
+ if(ids.length){const P=await nvApi('perfis?select=id,nome,nivel&id=in.('+ids.join(',')+')')||[];for(const p of P)nomes[p.id]=p}
+ nvPedRec=L.filter(x=>x.para===NV.id).map(x=>({id:x.de,...(nomes[x.de]||{nome:'Café'})}));
+ nvPedEnv=L.filter(x=>x.de===NV.id).map(x=>({id:x.para,...(nomes[x.para]||{nome:'Café'})}));
+ try{if(ids.length){const f=await nvApi('fotos?select=id,foto&id=in.('+ids.join(',')+')');for(const x of f||[])NV_FOTOS[x.id]=x.foto}}catch(e){}
+ nvBadge()
 }
 async function nvAddAmigo(){
  const cod=($('nvAm')?.value||'').trim().toUpperCase();if(cod.length<4){nvMsg='Digite o código do seu amigo.';return renderSheet()}
  try{const p=await nvApi('perfis?select=id,nome&codigo=eq.'+encodeURIComponent(cod));
   if(!p||!p[0]){nvMsg='Nenhum café com esse código.';return renderSheet()}
-  if(p[0].id===NV.id){nvMsg='Esse é o seu próprio código 😄';return renderSheet()}
-  await nvApi('amigos',{metodo:'POST',corpo:{dono:NV.id,amigo:p[0].id},prefer:'resolution=ignore-duplicates,return=minimal'});
-  nvMsg='';sfx('level');toast('👥 '+p[0].nome+' agora é seu amigo!');nvCarregarAmigos()
- }catch(e){nvMsg='Não deu: '+e.message;renderSheet()}
+  const o=p[0];if(o.id===NV.id){nvMsg='Esse é o seu próprio código 😄';return renderSheet()}
+  if(Array.isArray(nvAmigos)&&nvAmigos.some(a=>a.id===o.id)){nvMsg=o.nome+' já é seu amigo.';return renderSheet()}
+  if(nvPedRec.some(x=>x.id===o.id))return nvAceitar(o.id,o.nome);
+  if(nvPedEnv.some(x=>x.id===o.id)){nvMsg='Você já mandou um pedido para '+o.nome+'. Agora é só esperar.';return renderSheet()}
+  await nvApi('pedidos',{metodo:'POST',corpo:{para:o.id},prefer:'return=minimal'});
+  nvMsg='';sfx('pop');toast('📨 Pedido de amizade enviado para '+o.nome+'!');await nvCarregarPedidos();renderSheet()
+ }catch(e){nvMsg=/foreign|23503/i.test(e.message)?'Esse café precisa abrir o jogo atualizado uma vez.':/row-level|policy/i.test(e.message)?'Vocês já são amigos.':'Não deu: '+e.message;renderSheet()}
 }
+async function nvAceitar(id,nome){try{await nvApi('rpc/aceitar_amizade',{metodo:'POST',corpo:{quem:id}});sfx('level');toast('👥 '+(nome||'Seu amigo')+' agora é seu amigo!');nvMsg='';await nvCarregarPedidos();nvCarregarAmigos()}catch(e){toast('Não deu para aceitar agora')}}
+async function nvRecusar(id,meu){try{await nvApi(meu?`pedidos?de=eq.${NV.id}&para=eq.${id}`:`pedidos?de=eq.${id}&para=eq.${NV.id}`,{metodo:'DELETE'});await nvCarregarPedidos();renderSheet()}catch(e){toast('Não deu agora')}}
 async function nvTirarAmigo(id){try{await nvApi('amigos?dono=eq.'+NV.id+'&amigo=eq.'+id,{metodo:'DELETE'});nvCarregarAmigos()}catch(e){toast(e.message)}}
 async function nvPresentear(id,nome){
- try{await nvApi('presentes',{metodo:'POST',corpo:{para:id,moedas:NV_PRESENTE},prefer:'return=minimal'});nvEnviou.add(id);sfx('coin');toast(`💞 Presente enviado para ${nome}!`);gainXP(5);save()}
- catch(e){toast(/duplicate|unique|23505/i.test(e.message)?'Você já mandou presente para esse amigo hoje':'Não deu para enviar o presente')}
- renderSheet()
+ try{await nvApi('presentes',{metodo:'POST',corpo:{para:id,moedas:NV_PRESENTE},prefer:'return=minimal'});if(!(nvEnviou instanceof Set))nvEnviou=new Set();nvEnviou.add(id);sfx('coin');toast(`💞 Presente enviado para ${nome}!`);if(!VISITA){gainXP(5);save()}}
+ catch(e){toast(/duplicate|unique|23505/i.test(e.message)?'Você já mandou presente para esse amigo hoje':/foreign|23503|violates/i.test(e.message)?'Seu amigo precisa abrir o jogo atualizado uma vez para receber presentes':'Não deu para enviar o presente agora')}
+ renderSheet();if(VISITA)nvVisBotao()
 }
-async function nvPresentes(){if(!NV||!nvOk())return;try{nvRec=await nvApi(`presentes?select=id,moedas,de&para=eq.${NV.id}&pego=eq.false&order=criado.desc&limit=50`)||[]}catch(e){}nvBadge();if(sheet==='nuvem')renderSheet()}
+async function nvPresentes(){if(!NV||!nvOk())return;try{nvRec=await nvApi(`presentes?select=id,moedas,de&para=eq.${NV.id}&pego=eq.false&order=criado.desc&limit=50`)||[]}catch(e){}try{await nvCarregarPedidos()}catch(e){}nvBadge();if(sheet==='nuvem')renderSheet()}
 async function nvPegarPresentes(){
  try{const r=await nvApi(`presentes?para=eq.${NV.id}&pego=eq.false`,{metodo:'PATCH',corpo:{pego:true},prefer:'return=representation'});
   const n=(r||[]).length;if(!n){nvRec=[];nvBadge();return renderSheet()}
@@ -172,7 +189,7 @@ async function nvPegarPresentes(){
   save();hud();nvRec=[];nvBadge();renderSheet()
  }catch(e){toast('Não deu para pegar os presentes agora')}
 }
-function nvBadge(){const b=$('socN');if(!b)return;const n=(nvRec||[]).length;b.textContent=n;b.classList.toggle('on',n>0)}
+function nvBadge(){const b=$('socN');if(!b)return;const n=(nvRec||[]).length+(nvPedRec||[]).length;b.textContent=n;b.classList.toggle('on',n>0)}
 
 // ---------- visitar ----------
 async function nvPublico(q){const r=await fetch(NUVEM_URL+'/rest/v1/'+q,{headers:{apikey:NUVEM_KEY}});if(!r.ok)throw new Error('Erro '+r.status);return r.json()}
@@ -193,14 +210,29 @@ async function nvVisitar(id,pub){
  for(let i=0;i<8;i++)setTimeout(()=>{if(VISITA)try{spawn()}catch(e){}},300+i*450);
  document.body.classList.add('visitando');
  let b=$('nvVis');if(!b){b=document.createElement('div');b.id='nvVis';document.body.appendChild(b)}
- b.innerHTML=`<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel} · visitando</span></div><button id="nvVolta">Voltar ao meu café</button>`;
- $('nvVolta').onclick=nvVoltar;sfx('pop')
+ b.innerHTML=`${NV_FOTOS[id]&&typeof pfImg==='function'?`<span class="nvFoto">${pfImg(NV_FOTOS[id])}</span>`:''}<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel} · só para olhar</span></div><button id="nvVolta">Voltar ao meu café</button>`;
+ $('nvVolta').onclick=nvVoltar;sfx('pop');VISITA.id=id;VISITA.pub=!!pub;nvVisBotao()
 }
 // visita mais leve em cafés grandes e sempre movimentada
 function nvLeve(){if(VISITA&&S.n>=24){DPR=1;cv.width=W;cv.height=H}}
 setInterval(()=>{if(!VISITA)return;try{const c=ents.filter(e=>e.k==='c').length,lim=Math.min(36,S.objs.filter(isChair).length);if(c<lim)spawn();for(const o of S.objs)if(o.t==='balcao'&&(o.serv||0)<20){o.serv=99}}catch(e){}},900);
+// visita é só para ver: nada de pegar moedas ou atender
+(()=>{const t0=tap,c0=collectDrop;tap=function(){if(VISITA)return;return t0.apply(this,arguments)};collectDrop=function(d,auto){if(VISITA&&!auto)return;return c0.apply(this,arguments)}})();
 // um quadro com erro não pode travar o jogo
 (()=>{const u0=update,d0=draw;let n=0;update=function(dt){try{u0(dt)}catch(e){if(n++<5)console.warn(e)}};draw=function(){try{d0()}catch(e){if(n++<5)console.warn(e)}}})();
+// botão da visita: pedir amizade ou mandar presente
+async function nvVisBotao(){
+ const b=$('nvVis');if(!b||!VISITA||VISITA.pub||!NV||VISITA.id===NV.id)return;const id=VISITA.id;
+ let el=$('nvVisAc');if(!el){el=document.createElement('button');el.id='nvVisAc';b.insertBefore(el,$('nvVolta'))}
+ el.disabled=true;el.textContent='...';
+ try{if(!Array.isArray(nvAmigos))await nvCarregarAmigos();else await nvCarregarPedidos()}catch(e){}
+ if(!VISITA||VISITA.id!==id)return;
+ const amigo=Array.isArray(nvAmigos)&&nvAmigos.some(a=>a.id===id),nome=VISITA.nome;
+ if(amigo){const foi=nvEnviou instanceof Set&&nvEnviou.has(id);el.textContent=foi?'Presente enviado hoje':'🎁 Mandar presente';el.disabled=foi;el.className=foi?'':'rosa';el.onclick=()=>{el.disabled=true;nvPresentear(id,nome)}}
+ else if(nvPedRec.some(x=>x.id===id)){el.textContent='Aceitar amizade';el.disabled=false;el.className='rosa';el.onclick=async()=>{el.disabled=true;await nvAceitar(id,nome);nvVisBotao()}}
+ else if(nvPedEnv.some(x=>x.id===id)){el.textContent='Pedido enviado';el.disabled=true;el.className=''}
+ else{el.textContent='➕ Pedir amizade';el.disabled=false;el.className='rosa';el.onclick=async()=>{el.disabled=true;try{await nvApi('pedidos',{metodo:'POST',corpo:{para:id},prefer:'return=minimal'});sfx('pop');toast('📨 Pedido de amizade enviado para '+nome+'!')}catch(e){toast(/foreign|23503/i.test(e.message)?'Esse café precisa abrir o jogo atualizado uma vez.':'Não deu para pedir agora')}nvVisBotao()}}
+}
 function nvVoltar(){
  if(!VISITA)return;S=VISITA.S;F=S.n||8;T=VISITA.T;try{protegerCozinha(VISITA.t0)}catch(e){}try{LASTIN=T}catch(e){}ents.length=0;ents.push(...VISITA.ents);save=VISITA.save;openSheet=VISITA.open;VISITA=null;
  document.body.classList.remove('visitando');$('nvVis')?.remove();
@@ -227,17 +259,19 @@ function nuvemTela(B){
  if(nvAba==='rank'){
   if(!nvRank){h+='<p class="note">Carregando ranking...</p>';nvCarregarRank()}
   else if(nvRank.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvRank.erro)}</p>`;
-  else h+='<p class="note">Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.</p>'+nvRank.map((p,i)=>`<div class="row nvR ${p.id===NV.id?'cur':''}"><div class="nvPos">${['🥇','🥈','🥉'][i]||i+1}</div><div><div class="t">${nvEsc(p.nome)}${p.id===NV.id?' (você)':''}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'} · ${fmtN(p.servidos||0)} clientes</div></div>${p.id===NV.id?'<span></span>':`<button class="btn b2" data-nvvis="${p.id}">Visitar</button>`}</div>`).join('')
+  else h+='<p class="note">Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.</p>'+nvRank.map((p,i)=>`<div class="row nvR ${p.id===NV.id?'cur':''}"><div class="nvPos">${(NV_FOTOS[p.id]||p.id===NV.id)&&typeof pfImg==='function'?`<span class="nvPosF">${pfImg(p.id===NV.id?pfValor():NV_FOTOS[p.id])}<em>${i+1}</em></span>`:(['🥇','🥈','🥉'][i]||i+1)}</div><div><div class="t">${nvEsc(p.nome)}${p.id===NV.id?' (você)':''}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'} · ${fmtN(p.servidos||0)} clientes</div></div>${p.id===NV.id?'<span></span>':`<button class="btn b2" data-nvvis="${p.id}">Visitar</button>`}</div>`).join('')
  }
  else if(nvAba==='amigos'){
   if(!nvAmigos){h+='<p class="note">Carregando amigos...</p>';nvCarregarAmigos()}
   else{
-   h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🔑</div><div><div class="t">Seu código: <span class="nvCod">${nvEsc(NV.codigo||'...')}</span></div><div class="s">Passe para os amigos. Eles digitam aqui para adicionar você.</div></div><button class="btn b2" data-nv="copia">Copiar</button></div>`+
-   `<div class="nvF"><input id="nvAm" maxlength="8" placeholder="Código do amigo" autocapitalize="characters"><button class="btn" data-nv="add">Adicionar</button></div>`+(nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+`<div class="row"><div class="nvAmz">💞</div><div><div class="t">Skin Amizade ${nvTemSkin()?'· liberada!':`· ${nvFrag()}/${NV_FRAG_N} fragmentos`}</div><div class="s">${nvTemSkin()?'Aplique em fogões, fornos, geladeiras, bancadas e mesas (lápis, Trocar). Presentes novos viram moedas.':'Só vem de presentes dos amigos. Junte '+NV_FRAG_N+' para liberar.'}</div>${nvTemSkin()?'':`<div class="pb"><i style="width:${nvFrag()/NV_FRAG_N*100}%;background:#E8A4A7"></i></div>`}</div><span></span></div>`;
+   h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🔑</div><div><div class="t">Seu código: <span class="nvCod">${nvEsc(NV.codigo||'...')}</span></div><div class="s">Passe para os amigos. Eles digitam aqui e você aceita o pedido.</div></div><button class="btn b2" data-nv="copia">Copiar</button></div>`+
+   `<div class="nvF"><input id="nvAm" maxlength="8" placeholder="Código do amigo" autocapitalize="characters"><button class="btn" data-nv="add">Pedir</button></div>`+(nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+`<div class="row"><div class="nvAmz">💞</div><div><div class="t">Skin Amizade ${nvTemSkin()?'· liberada!':`· ${nvFrag()}/${NV_FRAG_N} fragmentos`}</div><div class="s">${nvTemSkin()?'Aplique em fogões, fornos, geladeiras, bancadas e mesas (lápis, Trocar). Presentes novos viram moedas.':'Só vem de presentes dos amigos. Junte '+NV_FRAG_N+' para liberar.'}</div>${nvTemSkin()?'':`<div class="pb"><i style="width:${nvFrag()/NV_FRAG_N*100}%;background:#E8A4A7"></i></div>`}</div><span></span></div>`;
+   if(nvPedRec.length)h+=`<h4>📨 Pedidos de amizade</h4>`+nvPedRec.map(p=>`<div class="row cur"><div class="nvFoto">${typeof pfImg==='function'?pfImg(NV_FOTOS[p.id]):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Quer ser seu amigo${p.nivel?' · nível '+p.nivel:''}</div><div class="nvBts"><button class="btn" data-nvaceita="${p.id}" data-nome="${nvEsc(p.nome)}">Aceitar</button><button class="btn b3" data-nvrecusa="${p.id}">Recusar</button></div></div><span></span></div>`).join('');
+   if(nvPedEnv.length)h+=`<p class="note">Esperando resposta: ${nvPedEnv.map(p=>`${nvEsc(p.nome)} <button class="nvLink" data-nvcancela="${p.id}">cancelar</button>`).join(' · ')}</p>`;
    if(nvRec.length)h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🎁</div><div><div class="t">Presentes recebidos</div><div class="s">${nvRec.length} presente${nvRec.length>1?'s':''} · ${nvTemSkin()?'+'+fmtN(nvRec.length*NV_PRESENTE)+' moedas':nvRec.length+' fragmento'+(nvRec.length>1?'s':'')+' da skin Amizade'}</div></div><button class="btn" data-nv="pega">Pegar</button></div>`;
    if(nvAmigos.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvAmigos.erro)}</p>`;
    else if(!nvAmigos.length)h+='<p class="note">Você ainda não tem amigos aqui. Mande seu código para alguém!</p>';
-   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento da skin Amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div style="font-size:28px;text-align:center">☕</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
+   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento da skin Amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div class="nvFoto">${typeof pfImg==='function'?pfImg(NV_FOTOS[p.id]):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
   }
  }
  else{
@@ -250,8 +284,11 @@ function nuvemTela(B){
  B.innerHTML=h
 }
 $('shB').addEventListener('click',async e=>{
- const t=e.target.closest('[data-nv],[data-nva],[data-nvvis],[data-nvgift],[data-nvdel]');if(!t||sheet!=='nuvem')return;const d=t.dataset;
+ const t=e.target.closest('[data-nv],[data-nva],[data-nvvis],[data-nvgift],[data-nvdel],[data-nvaceita],[data-nvrecusa],[data-nvcancela]');if(!t||sheet!=='nuvem')return;const d=t.dataset;
  if(d.nva){nvAba=d.nva;nvMsg='';if(d.nva==='rank')nvRank=null;if(d.nva==='amigos'){nvAmigos=null;nvPresentes()}renderSheet();return}
+ if(d.nvaceita)return nvAceitar(d.nvaceita,d.nome);
+ if(d.nvrecusa)return nvRecusar(d.nvrecusa,0);
+ if(d.nvcancela)return nvRecusar(d.nvcancela,1);
  if(d.nvvis)return nvVisitar(d.nvvis);
  if(d.nvgift)return nvPresentear(d.nvgift,d.nome);
  if(d.nvdel){if(t.classList.contains('arm'))return nvTirarAmigo(d.nvdel);t.classList.add('arm');t.textContent='Tirar?';return}
@@ -275,7 +312,7 @@ $('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem'||e.t
 (()=>{
  const b=document.createElement('button');b.id='socB';b.setAttribute('aria-label','Amigos e ranking');b.innerHTML='👥<span class="badge" id="socN"></span>';
  ($('jornB')?.parentNode||document.body).appendChild(b);b.onclick=()=>{sfx('pop');openSheet('nuvem')};
- const en={"Amigos e ranking":"Friends & ranking","Entre para jogar online":"Sign in to play online","Enviar código":"Send code","Entrar":"Sign in","Enviando...":"Sending...","Entrando...":"Signing in...","Usar outro e-mail":"Use another email","Mandar o código de novo":"Send the code again","🏆 Ranking":"🏆 Ranking","☁️ Conta":"☁️ Account","Carregando ranking...":"Loading ranking...","Carregando amigos...":"Loading friends...","Visitar":"Visit","Presentes recebidos":"Gifts received","Criando seu café...":"Creating your café...","Você saiu. Seu café ficou salvo na nuvem.":"Signed out. Your café was saved to the cloud.","O café modelo do Darling Café, tudo no máximo. Entre e se inspire!":"The Darling Café model café, everything maxed out. Come in and get inspired!","amigo de todos":"everyone's friend","O café modelo ainda não abriu":"The model café is not open yet","Adicionar":"Add","Copiar":"Copy","🎁 Presente":"🎁 Gift","Enviado hoje":"Sent today","Presentes recebidos":"Gifts received","Pegar":"Claim","Conta conectada":"Account connected","Salvar agora":"Save now","Salvar":"Save","Sair da conta":"Sign out","Sair":"Sign out","Voltar ao meu café":"Back to my café","Qual café você quer usar?":"Which café do you want to use?","Usar o da nuvem":"Use the cloud one","Usar o deste aparelho":"Use this device's","Manter este":"Keep this one","☁️ Conta conectada!":"☁️ Account connected!","Código copiado!":"Code copied!","☁️ Salvo na nuvem!":"☁️ Saved to the cloud!","Sem conexão agora":"No connection right now","Carregando seu café...":"Loading your café...","Código do amigo":"Friend's code","sem estrelas":"no stars","Manda o café deste aparelho para a nuvem":"Sends this device's café to the cloud","O café continua neste aparelho":"The café stays on this device","Cancelar":"Cancel","Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.":"Your email is not shown to other players. They only see your café name.","Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.":"The top 50 cafés by level. Tap Visit to see a café.","Você ainda não tem amigos aqui. Mande seu código para alguém!":"You have no friends here yet. Send your code to someone!","Passe para os amigos. Eles digitam aqui para adicionar você.":"Share it with friends. They type it here to add you.","O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.":"The game saves to the cloud every minute and when you close it. To play on another phone, sign in there with the same email.","Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.":"Your café is saved to the cloud, you join the ranking, add friends, visit their cafés and swap gifts. No password: we email you a sign-in link."};
+ const en={"Amigos e ranking":"Friends & ranking","Entre para jogar online":"Sign in to play online","Enviar código":"Send code","Entrar":"Sign in","Enviando...":"Sending...","Entrando...":"Signing in...","Usar outro e-mail":"Use another email","Mandar o código de novo":"Send the code again","🏆 Ranking":"🏆 Ranking","☁️ Conta":"☁️ Account","Carregando ranking...":"Loading ranking...","Carregando amigos...":"Loading friends...","Visitar":"Visit","➕ Pedir amizade":"➕ Add friend","🎁 Mandar presente":"🎁 Send gift","Presente enviado hoje":"Gift sent today","Pedido enviado":"Request sent","Aceitar amizade":"Accept friend","Pedir":"Request","Aceitar":"Accept","Recusar":"Decline","📨 Pedidos de amizade":"📨 Friend requests","cancelar":"cancel","Seu amigo precisa abrir o jogo atualizado uma vez para receber presentes":"Your friend needs to open the updated game once to receive gifts","Presentes recebidos":"Gifts received","Criando seu café...":"Creating your café...","Você saiu. Seu café ficou salvo na nuvem.":"Signed out. Your café was saved to the cloud.","O café modelo do Darling Café, tudo no máximo. Entre e se inspire!":"The Darling Café model café, everything maxed out. Come in and get inspired!","amigo de todos":"everyone's friend","O café modelo ainda não abriu":"The model café is not open yet","Adicionar":"Add","Copiar":"Copy","🎁 Presente":"🎁 Gift","Enviado hoje":"Sent today","Presentes recebidos":"Gifts received","Pegar":"Claim","Conta conectada":"Account connected","Salvar agora":"Save now","Salvar":"Save","Sair da conta":"Sign out","Sair":"Sign out","Voltar ao meu café":"Back to my café","Qual café você quer usar?":"Which café do you want to use?","Usar o da nuvem":"Use the cloud one","Usar o deste aparelho":"Use this device's","Manter este":"Keep this one","☁️ Conta conectada!":"☁️ Account connected!","Código copiado!":"Code copied!","☁️ Salvo na nuvem!":"☁️ Saved to the cloud!","Sem conexão agora":"No connection right now","Carregando seu café...":"Loading your café...","Código do amigo":"Friend's code","sem estrelas":"no stars","Manda o café deste aparelho para a nuvem":"Sends this device's café to the cloud","O café continua neste aparelho":"The café stays on this device","Cancelar":"Cancel","Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.":"Your email is not shown to other players. They only see your café name.","Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.":"The top 50 cafés by level. Tap Visit to see a café.","Você ainda não tem amigos aqui. Mande seu código para alguém!":"You have no friends here yet. Send your code to someone!","Passe para os amigos. Eles digitam aqui para adicionar você.":"Share it with friends. They type it here to add you.","O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.":"The game saves to the cloud every minute and when you close it. To play on another phone, sign in there with the same email.","Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.":"Your café is saved to the cloud, you join the ranking, add friends, visit their cafés and swap gifts. No password: we email you a sign-in link."};
  Object.assign(en,{"Criar conta": "Create account", "Esqueci minha senha": "Forgot my password", "Mandar link": "Send link", "Voltar para Entrar": "Back to Sign in", "Salvar senha": "Save password", "Aguarde...": "Please wait...", "Sua senha": "Your password", "Repita a senha": "Repeat the password", "Crie uma senha (mínimo 6)": "Create a password (at least 6)", "Senha nova (mínimo 6)": "New password (at least 6)", "Crie sua senha nova.": "Create your new password.", "Crie uma conta com e-mail e senha.": "Create an account with email and password.", "E-mail ou senha errados.": "Wrong email or password.", "Conta criada!": "Account created!", "☁️ Conta criada!": "☁️ Account created!", "🔑 Senha nova salva!": "🔑 New password saved!", "Digite sua senha.": "Type your password.", "As duas senhas estão diferentes.": "The two passwords don't match.", "A senha precisa ter pelo menos 6 caracteres.": "The password needs at least 6 characters."});
  try{for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
  setTimeout(()=>{if(NV&&nvOk()){if(!localStorage.getItem(NV_DONO))try{localStorage.setItem(NV_DONO,NV.id)}catch(e){}nvEnviar().catch(()=>{});nvPresentes()}},4000);
