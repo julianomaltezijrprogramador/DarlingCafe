@@ -43,28 +43,41 @@
   if(cxAtualiza()<1)return;
   if(S.caixa.n>=CX_MAX)S.caixa.t=Date.now();
   S.caixa.n--;save();closeSheet();
-  cxRitual(iEstr=>{
-   CHCFG.caixote=CX_LOOT[iEstr-1];CHESTS.caixote.n='Caixote velho '+'★'.repeat(iEstr);
-   abrirBauPremio('caixote');
-   CHESTS.caixote.n='Caixote velho';CHCFG.caixote=CX_LOOT[0];
-   if(S.stats&&S.stats.chests>0){S.stats.chests--;save()}
-  });
+  abrirBauPremio('caixote');
  }
+
+ // todos os baús abrem com 4 toques; cada estrela melhora o prêmio e 4 estrelas dão o prêmio máximo do baú
+ function cfgEstrela(cf,iEstr){
+  const k=(iEstr-1)/3,mx=iEstr>=4,c=cf.c,m=cf.m,fr=cf.fr||[0,0,0];
+  return{...cf,c:[Math.round(c[0]+(c[1]-c[0])*k),c[1]],m:[mx?1:Math.min(1,m[0]+(1-m[0])*k*.6),mx?Math.round(m[1]*1.5):m[1]],
+   cm:mx?Math.max(cf.cm,cf.cm>0?1:0):Math.min(1,cf.cm+(cf.cm>0?(1-cf.cm)*k*.5:0)),
+   fr:[mx?(fr[0]>0?1:0):Math.min(1,fr[0]+(fr[0]>0?(1-fr[0])*k*.5:0)),mx?fr[2]:fr[1],fr[2]],xp:Math.round((cf.xp||0)*(1+k*.5))}
+ }
+ const abOrig=abrirBauPremio;
+ abrirBauPremio=function(k){
+  if(!CHESTS[k])return abOrig.apply(this,arguments);
+  cxRitual(k,iEstr=>{
+   const cfOrig=CHCFG[k],nOrig=CHESTS[k].n;
+   CHCFG[k]=k==='caixote'?CX_LOOT[iEstr-1]:cfgEstrela(cfOrig,iEstr);CHESTS[k].n=nOrig+' '+'★'.repeat(iEstr);
+   try{abOrig(k)}finally{CHCFG[k]=k==='caixote'?CX_LOOT[0]:cfOrig;CHESTS[k].n=nOrig}
+   if(k==='caixote'&&S.stats&&S.stats.chests>0){S.stats.chests--;save()}
+  });
+ };
 
  // abrir com 4 toques: cada toque pode melhorar o caixote até 4 estrelas
  const CX_LOOT=[{c:[10,30],m:[.12,1],cm:0,fr:[0,0,0],xp:2},{c:[30,60],m:[.3,1],cm:0,fr:[0,0,0],xp:4},{c:[60,110],m:[.6,2],cm:0,fr:[0,0,0],xp:6},{c:[150,150],m:[1,2],cm:0,fr:[0,0,0],xp:10}];
  const CX_SOBE=[.45,.3,.18],CX_TOQ=4;
- function cxRitual(fim){
+ function cxRitual(kBau,fim){
   let m=$('cxR');if(!m){m=document.createElement('div');m.id='cxR';document.body.appendChild(m)}
   let iEstr=1,iToq=0,bTrava=0;
-  m.innerHTML=`<div class="cxRBox"><div class="cxRTit">Caixote velho</div><div class="cxREst" id="cxREst"></div>
-  <div class="cxRPalco"><div class="cxRBrilho"></div><div class="cxRCx" id="cxRCx">${cxSVG(190)}</div><div class="cxRMsg" id="cxRMsg"></div></div>
+  m.innerHTML=`<div class="cxRBox"><div class="cxRTit">${CHESTS[kBau].n}</div><div class="cxREst" id="cxREst"></div>
+  <div class="cxRPalco"><div class="cxRBrilho"></div><div class="cxRCx" id="cxRCx">${chestSVG(kBau,190)}</div><div class="cxRMsg" id="cxRMsg"></div></div>
   <div class="cxRTx" id="cxRTx"></div><div class="cxRPts" id="cxRPts"></div>
-  <div class="cxRDica">Cada toque pode melhorar o caixote. Com 4 estrelas vem o prêmio máximo!</div></div>`;
+  <div class="cxRDica">Cada toque pode melhorar o ${kBau==='caixote'?'caixote':'baú'}. Com 4 estrelas vem o prêmio máximo!</div></div>`;
   const pinta=()=>{
    $('cxREst').innerHTML=[1,2,3,4].map(i=>`<span class="${i<=iEstr?'on':''}">★</span>`).join('');
    $('cxRPts').innerHTML=Array.from({length:CX_TOQ},(_,i)=>`<i class="${i<iToq?'on':''}"></i>`).join('');
-   $('cxRTx').innerHTML=iToq<CX_TOQ?`Toque no caixote! <b>${CX_TOQ-iToq}</b> ${CX_TOQ-iToq>1?'toques':'toque'}`:'Abrindo...';
+   $('cxRTx').innerHTML=iToq<CX_TOQ?`Toque no ${kBau==='caixote'?'caixote':'baú'}! <b>${CX_TOQ-iToq}</b> ${CX_TOQ-iToq>1?'toques':'toque'}`:'Abrindo...';
    m.dataset.est=iEstr;
   };
   pinta();m.classList.add('on');
