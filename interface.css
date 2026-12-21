@@ -66,9 +66,47 @@ img.pfAv{transform:scale(1.7) translateY(30%);object-position:50% 0}
 #disco.dcEvt,#arraia.dcEvt{display:none!important}
 #menuP button.ativo{background:linear-gradient(#f2bcbe,#E8A4A7);color:#fff}
 
-.cxRow{border:2.5px dashed #b89a78!important;background:#fbf3e8!important}
-.cxRow.cur{border-style:solid!important;border-color:#E8A4A7!important;box-shadow:0 0 0 3px rgba(232,164,167,.35)}
-.cxIc{display:grid;place-items:center}
-.cxRow.cur .cxIc svg{animation:cxPula 1.4s ease-in-out infinite}
-.cxDica{font-size:11.5px!important;opacity:.75}
-@keyframes cxPula{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-3px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+/* caixote velho */
+.cxBtn svg{width:30px;height:30px}
+.cxTela{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-bottom:8px}
+.cxPalco{position:relative;height:200px;border-radius:22px;background:radial-gradient(circle at 50% 62%,#fff6e6 0,#F5E6D3 55%,#ead2b6 100%);border:2.5px solid #d9bf9f;display:grid;place-items:center;overflow:hidden}
+.cxPalco::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#c99d72 0 34px,#bf9166 34px 68px);border-top:2.5px solid #a77c55}
+.cxLuz{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 10deg,transparent 10deg 30deg);animation:cxGira 18s linear infinite;opacity:0;transition:opacity .4s}
+.cxPalco.tem .cxLuz{opacity:.7}
+.cxGrande{position:relative;z-index:1;margin-top:6px;filter:drop-shadow(0 4px 0 rgba(74,51,32,.15))}
+.cxPalco.tem .cxGrande{animation:cxPula 1.6s ease-in-out infinite;transform-origin:50% 95%}
+.cxPalco:not(.tem) .cxGrande{filter:grayscale(.55) opacity(.75)}
+.cxQtd{position:absolute;z-index:2;top:10px;right:12px;background:#8B5545;color:#fff;font-weight:900;font-size:16px;padding:4px 11px;border-radius:999px;box-shadow:0 2px 0 #5e3a2f}
+.cxFrase{margin:0;text-align:center;color:#8B5545;font-weight:700;font-size:14px;line-height:1.35}
+.cxSlots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cxSlot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px 8px;border-radius:18px;background:#fffaf3;border:2.5px dashed #d9bf9f}
+.cxSlot b{font-size:13px;color:#8B5545}
+.cxSlot.cheio{border:2.5px solid #E8A4A7;background:#fff2f2;box-shadow:0 0 0 3px rgba(232,164,167,.28)}
+.cxSlot.cheio svg{animation:cxPula 1.6s ease-in-out infinite;transform-origin:50% 95%}
+.cxSlot.enche{border-style:solid;border-color:#738B72}
+.cxSlot.enche b{color:#56704f}
+.cxSlot.fila{opacity:.6}
+.cxAnel{--p:0;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#738B72 calc(var(--p)*1%),#e8dccb 0)}
+.cxAnel>span{width:48px;height:48px;border-radius:50%;background:#fffaf3;display:grid;place-items:center}
+.cxFantasma{filter:grayscale(1) opacity(.45)}
+.cxBarra{height:12px;border-radius:999px;background:#eadbc8;border:2px solid #d9bf9f;overflow:hidden}
+.cxBarra i{display:block;height:100%;background:linear-gradient(90deg,#9db59c,#738B72);border-radius:999px;transition:width .8s linear}
+.cxTempo{text-align:center;font-weight:800;color:#56704f;font-size:14px;margin-top:-4px}
+.cxAbrir{min-height:56px;border-radius:18px;border:2.5px solid #a8676a;background:linear-gradient(#efb5b8,#d98a90);color:#fff;font:inherit;font-weight:900;font-size:19px;text-shadow:0 1px 0 #8f5559;box-shadow:0 4px 0 #a8676a;cursor:pointer}
+.cxAbrir:active{transform:translateY(3px);box-shadow:0 1px 0 #a8676a}
+.cxAbrir:disabled{background:#e6d8c6;border-color:#cdb89e;color:#9b8269;text-shadow:none;box-shadow:0 4px 0 #cdb89e}
+.cxInfo{display:grid;gap:5px;font-size:12.5px;color:#7a5a4b;background:#fffaf3;border:2px solid #ead6bf;border-radius:14px;padding:9px 11px}
+.cxTela h4{margin:4px 0 -2px}
+.cxPremios{display:flex;flex-wrap:wrap;gap:7px}
+.cxPremios span{background:#fffaf3;border:2px solid #ead6bf;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;color:#6b4a3e}
+@keyframes cxPula{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-4deg)}50%{transform:translateY(0) rotate(3deg)}70%{transform:translateY(-2px) rotate(-1deg)}}
+@keyframes cxGira{to{transform:rotate(360deg)}}
+/* visual no perfil */
+.pfVisual{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:10px 12px;border-radius:18px;border:2.5px solid #8B5545;background:linear-gradient(#fff6ee,#f7e3d5);box-shadow:0 3px 0 #8B5545;font:inherit;text-align:left;cursor:pointer}
+.pfVisual:active{transform:translateY(2px);box-shadow:0 1px 0 #8B5545}
+.pfVisAv{width:54px;height:54px;border-radius:50%;background:#E8A4A7;border:2.5px solid #fff;box-shadow:0 0 0 2px #E8A4A7;overflow:hidden;display:grid;place-items:center;flex:none}
+.pfVisAv img{width:120%;margin-top:18%}
+.pfVisTx{flex:1;display:flex;flex-direction:column;gap:2px}
+.pfVisTx b{color:#8B5545;font-size:15.5px}
+.pfVisTx small{color:#8a6a58;font-size:12.5px}
+.pfVisSeta{font-size:30px;color:#8B5545;font-weight:900;line-height:1}
