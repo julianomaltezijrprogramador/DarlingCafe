@@ -19,6 +19,8 @@ const IC={
  trof:sv(`<path d="M14 7h20v10a10 10 0 0 1-20 0z" fill="#D9B45B" ${L}/><path d="M14 10H8v3a7 7 0 0 0 7 7M34 10h6v3a7 7 0 0 1-7 7" fill="none" ${L}/><path d="M24 27v6" ${L}/><path d="M16 41h16l-2-8H18z" fill="#C6905A" ${L}/><path d="M13 41h22v3H13z" fill="#8B5545" ${L}/><path d="M19 11v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 12l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z" fill="#fbf3e8"/>`),
  gift:sv(`<path d="M8 19h32v8H8z" fill="#d98a90" ${L}/><path d="M10 27h28v15H10z" fill="#E8A4A7" ${L}/><path d="M21 19h6v23h-6z" fill="#D9B45B" ${L}/><path d="M24 19c-3-7-12-9-12-3 0 4 7 3 12 3zM24 19c3-7 12-9 12-3 0 4-7 3-12 3z" fill="#D9B45B" ${L}/>`),
  lapis:sv(`<g transform="rotate(45 24 24)"><rect x="19" y="3" width="10" height="7" rx="2.5" fill="#E8A4A7" ${L}/><rect x="19" y="10" width="10" height="4" fill="#e6d9c8" ${L}/><path d="M19 14h10v18H19z" fill="#D9B45B" ${L}/><path d="M19 32l5 9 5-9z" fill="#f3dcc0" ${L}/><path d="M22.6 38l1.4 3 1.4-3z" fill="#5e372c"/></g>`),
+ disco:sv(`<path d="M24 4v6" ${L}/><circle cx="24" cy="26" r="15" fill="#c9b29b" ${L}/><path d="M10 22h28M9.5 30h29M14 15h20M14 37h20M24 11v30M17 12c-3 9-3 19 0 28M31 12c3 9 3 19 0 28" fill="none" stroke="#8B5545" stroke-width="1.4"/><path d="M15 19l4 0 0 4-4 0zM28 28l4 0 0 4-4 0z" fill="#fbf3e8"/><path d="M40 6l1.4 3 3 1.4-3 1.4L40 15l-1.4-3-3-1.4 3-1.4z" fill="#E8A4A7"/>`),
+ arraia:sv(`<path d="M8 40l16-30 16 30z" fill="#C6905A" ${L}/><path d="M24 10v30" ${L}/><path d="M14 40c2-6 7-8 10-8s8 2 10 8" fill="#D9B45B" ${L}/><path d="M20 32c1-4 3-6 4-9 1 3 3 5 4 9" fill="#E8A4A7" ${L} stroke-width="2"/><path d="M4 8l8 4 8-4 8 4 8-4 8 4" fill="none" stroke="#738B72" stroke-width="2.4" stroke-linecap="round"/>`),
  ham:sv(`<rect x="8" y="10" width="32" height="7" rx="3.5" fill="#738B72" ${L}/><rect x="8" y="20.5" width="32" height="7" rx="3.5" fill="#D9B45B" ${L}/><rect x="8" y="31" width="32" height="7" rx="3.5" fill="#d98a90" ${L}/>`),
  amigos:sv(`<circle cx="17" cy="19" r="7" fill="#f6c9a0" ${L}/><path d="M10 17c1-6 13-6 14 0-4-2-10-2-14 0z" fill="#8B5545" ${L} stroke-width="1.8"/><path d="M5 40c0-8 5-12 12-12s12 4 12 12z" fill="#8fa58e" ${L}/><circle cx="32" cy="21" r="6.5" fill="#d9a98a" ${L}/><path d="M25 20c0-6 14-7 14 0l1 6c-2-3-3-5-3-8-3 1-8 2-12 2z" fill="#5e372c"/><path d="M21 41c0-7 5-11 11-11s11 4 11 11z" fill="#E8A4A7" ${L}/>`),
  rank:sv(`<path d="M18 16h12v26H18z" fill="#D9B45B" ${L}/><path d="M6 24h12v18H6z" fill="#e6d9c8" ${L}/><path d="M30 29h12v13H30z" fill="#C6905A" ${L}/><path d="M24 4l2 4.2 4.6.6-3.3 3.2.8 4.5L24 14.4l-4.1 2.1.8-4.5-3.3-3.2 4.6-.6z" fill="#D9B45B" ${L} stroke-width="1.8"/><path d="M23 23h2v9M10.5 31h3c0 2-3 3-3 5h3M34.5 34h3l-2 1.6c2 0 2 3 0 3h-1" fill="none" stroke="#5e372c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`),
@@ -37,11 +39,11 @@ const jb=pega('jornB',IC.jorn);if(jb){const n=$('jornN');if(n)n.classList.add('b
 pega('editB',IC.lapis);
 ['misB','trofB','advB','socB'].forEach(id=>{const e=$(id);if(e)e.classList.add('dcEsc')});
 const mb=document.createElement('button');mb.id='menuB';mb.className='dcR';mb.setAttribute('aria-label','Menu');mb.innerHTML=IC.ham+'<span class="badge" id="menuN">!</span>';col.appendChild(mb);
-['disco','arraia'].forEach(id=>{const e=$(id);if(e)col.appendChild(e)});
+['disco','arraia'].forEach(id=>{const e=$(id);if(e)e.classList.add('dcEvt')});
 
 // caixa do menu: cresce para baixo, 3 por linha
 const P=document.createElement('div');P.id='menuP';
-const it=[['mis','Missões',IC.mis],['trof','Conquistas',IC.trof],['cal','Presente',IC.gift],['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn]];
+const it=[['mis','Missões',IC.mis],['trof','Conquistas',IC.trof],['cal','Presente',IC.gift],['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['disco','Discoteca',IC.disco],['arraia','Arraiá',IC.arraia]];
 P.innerHTML=it.map(([k,t,i])=>`<button data-m="${k}">${i}<b>${t}</b><span class="badge" id="mb_${k}"></span></button>`).join('');
 $('app')?$('app').appendChild(P):document.body.appendChild(P);
 const fecha=()=>{P.classList.remove('on');mb.classList.remove('aberto')};
@@ -51,14 +53,18 @@ P.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return
  else if(k==='mis')$('misB')?.click();
  else if(k==='trof')$('trofB')?.click();
  else if(k==='cal')$('advB')?.click();
- else if(k==='jorn')openSheet('jornada')});
+ else if(k==='jorn')openSheet('jornada');
+ else if(k==='disco')$('disco')?.click();
+ else if(k==='arraia')$('arraia')?.click()});
 document.addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))fecha()},true);
 setInterval(()=>{const num=id=>{const b=$(id);if(!b)return 0;const on=b.classList.contains('on')||b.style.display==='block';return on?(parseInt(b.textContent)||1):0};
  const adv=$('advB'),cal=P.querySelector('[data-m=cal]'),vis=adv&&adv.style.display!=='none';if(cal)cal.style.display=vis?'':'none';
  const v={mis:num('misN'),trof:num('trofN'),cal:vis&&adv.classList.contains('on')?1:0,amigos:num('socN'),rank:0,jorn:num('jornN')};let tot=0;
  for(const k in v){const g=$('mb_'+k);if(g){g.textContent=k==='cal'?'!':v[k];g.classList.toggle('on',v[k]>0)}if(k!=='jorn')tot+=v[k]}
  $('menuN').classList.toggle('on',tot>0);
- if(jb){let pend=0;try{pend=jornadaPendentes()}catch(e){}jb.classList.toggle('dcOff',!pend)}},900);
+ let pend=0;try{pend=jornadaPendentes()}catch(e){}
+ if(jb)jb.classList.toggle('dcOff',!pend);const ij=P.querySelector('[data-m=jorn]');if(ij)ij.style.display=pend?'none':'';
+ ['disco','arraia'].forEach(k=>{const o=$(k),i=P.querySelector('[data-m='+k+']');if(i)i.style.display=o&&o.style.display!=='none'?'':'none';if(i&&o)i.classList.toggle('ativo',k==='disco'?(typeof DISCO!=='undefined'&&DISCO):(typeof ARRAIA!=='undefined'&&ARRAIA))})},900);
 
 // "!" no Inventário quando chega item novo
 const invTotal=()=>(S.inventory||[]).length+Object.values(S.free||{}).reduce((a,v)=>a+(+v||0),0)+Object.values(S.chestInventory||{}).reduce((a,v)=>a+(+v||0),0);
@@ -69,6 +75,6 @@ setInterval(()=>{if(!S||typeof VISITA!=='undefined'&&VISITA)return;const n=invTo
 const mapa={inventario:'inventario',delivery:'delivery',loja:'loja',cardapio:'cardapio',visual:'visual',melhor:'melhor'};
 setInterval(()=>{const k=$('sheet').classList.contains('open')?mapa[sheet]:null;document.querySelectorAll('#bar [data-a]').forEach(b=>b.classList.toggle('dcAt',!!k&&b.dataset.a===k))},300);
 
-try{TRX.ex.set('Conquistas','Achievements');TRX.ex.set('Missões','Missions');TRX.ex.set('Presente','Gift');TRX.ex.set('Ajustes','Settings');TRX.ex.set('Arrumar','Arrange');TRX.ex.set('Jornada','Journey');TRX.ex.set('Amigos','Friends')}catch(e){}
+try{TRX.ex.set('Discoteca','Disco');TRX.ex.set('Arraiá','Festival');TRX.ex.set('Conquistas','Achievements');TRX.ex.set('Missões','Missions');TRX.ex.set('Presente','Gift');TRX.ex.set('Ajustes','Settings');TRX.ex.set('Arrumar','Arrange');TRX.ex.set('Jornada','Journey');TRX.ex.set('Amigos','Friends')}catch(e){}
 if(typeof renderBar==='function'&&S)renderBar();
 })();

@@ -1407,7 +1407,7 @@ function tutOn(){return!!S&&S.tut!=null&&S.tut<TUT.length}
 const DLV_LV=5,DLV_COST=0,MOTO={get x(){return F+1.7},get y(){return Math.min(ROAD()-2,DY()+5)}},DLV_WHO=['Família Souza','Escritório do Seu Jorge','Dona Marta','República dos estudantes','Academia Vida Leve','Salão da Rosa','Festa da Bia','Clube do Livro','Oficina do Zé','Escolinha Arco-Íris'];
 const dlvOwn=()=>!!(S.dlv&&S.dlv.own);
 const stockOf=r=>S.objs.filter(b=>b.t==='balcao'&&b.dish===r).reduce((a,b)=>a+(b.serv||0),0);
-const MOTO_UP=[{cap:20,mul:2,cost:0},{cap:30,mul:2.2,cost:4000},{cap:45,mul:2.4,cost:9000},{cap:60,mul:2.7,cost:16000},{cap:80,mul:3,cost:28000}];
+const MOTO_UP=[{cap:20,mul:1.2,cost:0},{cap:30,mul:1.3,cost:4000},{cap:45,mul:1.4,cost:9000},{cap:60,mul:1.5,cost:16000},{cap:80,mul:1.6,cost:28000}];
 const motoLv=()=>Math.min(5,(S.dlv&&S.dlv.lv)||1);
 function newOrder(){const pool=Object.keys(REC).filter(k=>REC[k].lv<=S.lv&&recOk(k)&&hasEq(REC[k].eq));if(pool.length<2)return null;const U=MOTO_UP[motoLv()-1],np=U.cap>=45&&pool.length>=3&&Math.random()<.4?3:2,P2=[...pool].sort(()=>Math.random()-.5).slice(0,np),tot=Math.round(rnd(Math.max(np*10,U.cap*.65),U.cap)),qs=P2.map(()=>10);let rem=tot-np*10;while(rem>0){qs[Math.floor(Math.random()*np)]++;rem--}
  const xm=XMAS()&&Math.random()<.35?['choco','panetone','rabanada'].filter(k=>REC[k].lv<=S.lv&&hasEq(REC[k].eq)):[];if(xm.length&&!P2.some(r=>xm.includes(r)))P2[0]=pick(xm);const isX=xm.length>0;
@@ -1674,7 +1674,7 @@ function loop(t){if(document.hidden){last=t;requestAnimationFrame(loop);return}c
 addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();if(document.hidden){HIDDEN_AT=Date.now();save()}else if(HIDDEN_AT&&!STANDBY){LASTIN=T;protegerCozinha(HIDDEN_AT);const off=Date.now()-HIDDEN_AT;HIDDEN_AT=0;if(off>120000){const g=offGold(off);if(g>0){S.coins+=g;coinPop();sfx('coin');toast(`Enquanto você esteve fora, o café rendeu ${fmtN(g)} moedas!`);save()}}}try{if(AC){document.hidden?AC.suspend():AC.resume()}}catch(e){}});
 
 $('splash').addEventListener('click',()=>{if(RESETMSG){const r=RESETMSG==='reset';RESETMSG=false;setTimeout(()=>showWelcome(r),700)}audioInit();$('splash').classList.add('hide');setTimeout(()=>{const e=$('splash');if(e)e.remove();if(S.tbBack){const v=S.tbBack;S.tbBack=0;setTimeout(()=>toast(`As mesas agora vêm com 2 cadeiras. Devolvemos ${fmtN(v)} moedas das melhorias de mesa`),OFFG>0||XMAS()?5500:600);save()}if(OFFG>0){toast(`Enquanto você esteve fora, o café rendeu ${fmtN(OFFG)} moedas!`);coinPop();sfx('coin');OFFG=0;if(XMAS())setTimeout(()=>toast('Evento de Natal! Veja a coleção natalina em Loja, Coleções'),2600)}else if(XMAS())toast('Evento de Natal! Veja a coleção natalina em Loja, Coleções')},450)});
-const APP_VER='2026.12.21.31';
+const APP_VER='2026.12.21.33';
 let INSTP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
