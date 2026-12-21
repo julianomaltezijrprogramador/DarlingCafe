@@ -26,9 +26,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="festa.css">
-<link rel="stylesheet" href="encanto.css">
-<link rel="stylesheet" href="ritmo.css">
+<link rel="stylesheet" href="festa.css?v=2026.12.21.37">
+<link rel="stylesheet" href="encanto.css?v=2026.12.21.37">
+<link rel="stylesheet" href="ritmo.css?v=2026.12.21.37">
 <style>.bar:not(.three):not(.five){grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.bar:not(.three):not(.five) button{font-size:11px;padding:2px 0;min-height:55px}</style><style>.inv-stack{display:inline-block;vertical-align:middle;background:#ffd23f;color:#4a3320;border:2px solid #4a3320;border-radius:999px;padding:0 7px;font-size:12px;font-weight:900;white-space:nowrap}</style>
 <style>.inv-actions{display:flex;flex-direction:column;gap:5px;min-width:112px}.inv-actions .btn{min-height:36px;padding:2px 8px;font-size:13px;white-space:nowrap}.inv-actions .b3{background:#f2ddc3;color:#68442a;border-color:#8b684d;box-shadow:0 2px 0 #8b684d}</style><style>.inv-actions .inv-sell{background:#d94848;color:#fff;border-color:#8e2929;box-shadow:0 2px 0 #8e2929}.inv-actions .inv-sell:active{background:#b93232}.figurinhas .album-source{display:block;font-size:11px;line-height:1.25;margin-top:4px;opacity:.9}.figurinhas .album-owned{color:#28783b;font-weight:800}</style></head>
 <body>
@@ -225,39 +225,85 @@ h4{margin:10px 2px 6px;font-size:16px}
 <style>.news{position:fixed;inset:0;z-index:22;display:none;place-items:center;background:rgba(20,15,10,.62);padding:16px}.news.on{display:grid}.paper{width:min(370px,94vw);background:linear-gradient(#f6efdc,#ece1c4);border:2px solid #3a3025;box-shadow:0 12px 34px rgba(0,0,0,.45);padding:12px 14px 14px;color:#2b241c;font-family:Georgia,"Times New Roman",serif;transform:rotate(-2deg);animation:paperin .9s cubic-bezier(.2,.9,.3,1.15) both}@keyframes paperin{from{transform:scale(.15) rotate(-620deg)}to{transform:rotate(-2deg)}}.np-top{display:flex;justify-content:space-between;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #3a3025;padding-bottom:2px}.np-title{font-size:36px;text-align:center;margin:4px 0 2px;font-weight:900;letter-spacing:.5px;font-family:"Times New Roman",serif}.np-line{border-top:4px double #3a3025;margin-bottom:8px}#npH{font-size:23px;line-height:1.08;margin:0 0 9px;text-align:center;font-weight:900}.np-body{display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:start}.np-photo{height:104px;background:#888 center/cover;filter:sepia(.85) contrast(1.15) brightness(.95);border:1px solid #3a3025;box-shadow:inset 0 0 12px rgba(0,0,0,.3)}#npT{margin:0;font-size:13.5px;line-height:1.35;text-align:justify}.np-st{text-align:center;font-size:26px;color:#8a6a1a;margin:8px 0 10px;letter-spacing:3px}#npOk{width:100%}</style>
 <div id="news" class="news" role="dialog" aria-label="Notícia"><div class="paper"><div class="np-top"><span id="npD"></span><span>Edição extra</span></div><div class="np-title">Gazeta do Café</div><div class="np-line"></div><div id="npH"></div><div class="np-body"><div class="np-photo" id="npP"></div><p id="npT"></p></div><div class="np-st" id="npS"></div><button class="btn" id="npOk">Ler a notícia</button></div></div>
 <style>#splash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff2dc,#f3c9a5 66%,#9d6046);transition:opacity .45s;cursor:pointer}#splash.hide{opacity:0;pointer-events:none}.spl{text-align:center;color:#61341e;width:min(95vw,500px);padding:14px}.spl .brandart{display:block;width:min(88vw,420px);max-height:48vh;object-fit:contain;margin:auto;filter:drop-shadow(0 8px 10px #6b382544);animation:bob 1.4s infinite alternate ease-in-out}.spl .motto{font-family:Georgia,serif;font-style:italic;font-size:19px;color:#74402d;margin:8px 0 24px}.spl p{margin:0 auto;padding:13px 20px;max-width:290px;border-radius:24px;border:3px solid #3f5d32;background:linear-gradient(#82aa62,#4e863d);box-shadow:0 5px 0 #36582c;color:#fff;font-size:21px;font-weight:900;animation:pop 1.1s infinite}.spl small{display:block;margin-top:12px;color:#6b3d1d;font-size:13px}</style>
-<div id="splash" role="button" aria-label="Começar"><div class="spl"><img class="brandart" src="darling-logo.png" alt="Darling Café"><div class="motto">Seu cantinho, sua história.</div><p>▶ Jogar</p><small id="splEv"></small><small id="splVer" style="opacity:.7;margin-top:14px"></small></div></div>
+<div id="splash" role="button" aria-label="Começar"><div class="spl"><img class="brandart" src="darling-logo.png" alt="Darling Café"><div class="motto">Seu cantinho, sua história.</div><div id="carga"><div id="cgIc"><img src="mesa.png" alt=""></div><div class="cgBar"><i id="cgFill"></i><span class="cgGrao" id="cgGrao">☕</span></div><div id="cgTxt">Torrando os grãos de café...</div></div><p id="splPlay" style="display:none">▶ Jogar</p><small id="splEv"></small><small id="splVer" style="opacity:.7;margin-top:14px"></small></div></div>
 <div id="loot" class="loot" role="dialog" aria-label="Abrindo baú"><div class="lrays"></div><div class="lflash"></div><p id="lhint">Toque no baú!</p><div id="lchest" class="lchest"></div><div id="lburst"></div><h2 id="ltitle"></h2><div id="lcards" class="lcards"></div><button id="lok" class="btn">Pegar tudo!</button></div>
 <div id="tarr" aria-hidden="true"><svg viewBox="0 0 30 36" width="30" height="36"><path d="M9 2h12v15h7L15 34 2 17h7z" fill="#ffd23f" stroke="#4a3320" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
 
 <!-- Tema Darling: carregado por último para unificar menus e navegação -->
-<link rel="stylesheet" href="darling-theme.css">
-<link rel="stylesheet" href="nuvem.css">
-<link rel="stylesheet" href="interface.css">
-<script src="modelos.js"></script>
-<script src="gato.js"></script>
-<script src="animais.js"></script>
-<script src="mesas.js"></script>
-<script src="cadeiras.js"></script>
-<script src="objetos.js"></script>
-<script src="equipamentos.js"></script>
-<script src="pratos.js"></script>
-<script src="interior.js"></script>
-<script src="darling-decor.js"></script>
-<script src="exterior.js"></script>
-<script src="iluminacao.js"></script>
-<script src="limusine.js"></script>
-<script src="figurinos.js"></script>
-<script src="festa.js"></script>
-<script src="paisagens.js"></script>
-<script src="progresso.js"></script>
-<script src="momentos.js"></script>
-<script src="ritmo.js"></script>
-<script src="jornada.js"></script>
-<script src="inventario.js"></script>
-<script src="jogo.js"></script>
-<script src="nuvem.js"></script>
-<script src="interface.js"></script>
-<script src="continuidade.js"></script>
-<script src="perfil.js"></script>
+<link rel="stylesheet" href="darling-theme.css?v=2026.12.21.37">
+<link rel="stylesheet" href="nuvem.css?v=2026.12.21.37">
+<link rel="stylesheet" href="interface.css?v=2026.12.21.37">
+<style>
+#splash.carregando{cursor:default;pointer-events:none}
+#splash .spl{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;width:100%!important;max-width:none!important;min-height:100%;box-sizing:border-box;padding:max(24px,env(safe-area-inset-top)) 22px 40px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#splash .spl .brandart{width:min(86vw,440px)!important;height:auto!important;max-height:36vh!important;margin:0 auto!important}
+#splash .spl .motto{font-size:20px!important;margin:10px 0 24px!important}
+#splash::after{bottom:2.5%!important}
+#splash .spl{padding-bottom:90px!important}
+#carga{width:min(84vw,380px)}
+#cgIc{width:96px;height:96px}
+#carga{margin:6px auto 0;width:min(78vw,300px);display:grid;gap:10px;justify-items:center}
+#cgIc{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffaf3,#F5E6D3);border:3px solid #8B5545;box-shadow:0 4px 0 #8B5545;display:grid;place-items:center;overflow:hidden;animation:cgPula .9s ease-in-out infinite}
+#cgIc img{width:72%;height:72%;object-fit:contain}
+@keyframes cgPula{50%{transform:translateY(-6px) rotate(-4deg)}}
+.cgBar{position:relative;width:100%;height:20px;border-radius:999px;background:#fbf3e8;border:3px solid #8B5545;box-shadow:inset 0 2px 0 #e9d6c1;overflow:visible}
+.cgBar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#8B5545,#C6905A 60%,#E8A4A7);transition:width .25s}
+.cgGrao{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font-size:22px;transition:left .25s;filter:drop-shadow(0 2px 0 #fff)}
+#cgTxt{font-weight:800;color:#8B5545;font-size:15px;text-shadow:0 1px 0 #fff;min-height:20px;text-align:center}
+</style>
+<script>
+// Tela de carregamento: mostra o progresso real dos arquivos e abre o jogo sozinho no fim
+(function(){
+ var total=0,feitos=0,ini=Date.now(),mostrado=0,fim=false;
+ var etapas=[['Torrando os grãos de café...','mesa.png','cafe'],['Moendo o café fresquinho...','mesa2.png','cappuccino'],['Esquentando o leite...','mesa3.png','choco'],['Assando o pão de queijo...','mesa4.png','paodequeijo'],['Tirando o bolo do forno...','mesa5.png','bolo'],['Arrumando as mesas...','mesa6.png','omesa'],['Regando as plantinhas...','mesa7.png','oplanta'],['Acendendo as luzinhas...','mesa8.png','oluminaria'],['Chamando a equipe...','mesa9.png','ofogao'],['Abrindo as portas!','darling-logo.png','']];
+ var sp=document.getElementById('splash');if(sp)sp.classList.add('carregando');
+ window.dcCarga=function(){feitos++};
+ window.dcCargaTotal=function(n){total=n};total=27;
+ function icone(e){try{if(e[2]&&window.ICONS){var k=e[2];var src=ICONS['r'+k]||ICONS[k];if(src)return src}}catch(x){}return e[1]}
+ var ultimo=-1;
+ function passo(){
+  var real=total?feitos/total:0,tempo=Math.min(.92,(Date.now()-ini)/2600);
+  var alvo=fim?1:Math.min(.97,real,tempo);
+  mostrado+= (alvo-mostrado)*.18+.002;if(mostrado>alvo)mostrado=alvo;
+  var f=document.getElementById('cgFill'),g=document.getElementById('cgGrao'),t=document.getElementById('cgTxt'),ic=document.getElementById('cgIc');
+  if(f){f.style.width=(mostrado*100)+'%';g.style.left=(mostrado*100)+'%'}
+  var k=Math.min(etapas.length-1,Math.floor(mostrado*(etapas.length-1)+.0001));if(fim&&mostrado>.985)k=etapas.length-1;
+  if(k!==ultimo&&t){ultimo=k;t.textContent=etapas[k][0];var im=ic&&ic.querySelector('img');if(im)im.src=icone(etapas[k])}
+  if(fim&&mostrado>=.995){setTimeout(entrar,450);return}
+  requestAnimationFrame(passo)
+ }
+ function entrar(){var s=document.getElementById('splash');if(!s)return;s.classList.remove('carregando');s.click()}
+ window.dcCargaFim=function(){var esp=Math.max(0,2600-(Date.now()-ini));setTimeout(function(){fim=true},esp)};
+ requestAnimationFrame(passo);
+})();
+</script>
+<script src="modelos.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="gato.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="animais.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="mesas.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="cadeiras.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="objetos.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="equipamentos.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="pratos.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="interior.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="darling-decor.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="exterior.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="iluminacao.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="limusine.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="figurinos.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="festa.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="paisagens.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="progresso.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="momentos.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="ritmo.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="jornada.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="inventario.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="jogo.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="nuvem.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="interface.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="continuidade.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="perfil.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script src="atualizar.js?v=2026.12.21.37"></script><script>dcCarga()</script>
+<script>dcCargaFim()</script>
 </body>
 </html>

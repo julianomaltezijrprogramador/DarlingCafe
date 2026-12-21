@@ -3,7 +3,9 @@ const NUVEM_URL='https://ojkrljywmrfyvzcfspmn.supabase.co';
 const NUVEM_KEY='sb_publishable__EPy1EA2IkHyOqt0jWQ2pg_wWwBNpGc';
 const NV_SES='dc-sessao',NV_ULT='dc-nuvem-ult',NV_PRESENTE=100,NV_FRAG='sk:amizade',NV_FRAG_N=10;
 const nvFrag=()=>(S.frag&&S.frag[NV_FRAG])||0,nvTemSkin=()=>(S.ownSk||[]).includes('amizade');
-const NV_FOTOS={};let nvVer=0,NV=null,nvAba='rank',nvEmail='',nvPasso='entrar',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
+const NV_FOTOS={},NV_AV={};
+const nvFotoDe=id=>NV_FOTOS[id]||(NV_AV[id]?'av:'+JSON.stringify(NV_AV[id]):'');
+const nvGuardaAv=L=>{for(const p of L||[])if(p&&p.av)NV_AV[p.id]=p.av};let nvVer=0,NV=null,nvAba='rank',nvEmail='',nvPasso='entrar',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
 const nvOk=()=>!/COLE_/.test(NUVEM_KEY);
 try{NV=JSON.parse(localStorage.getItem(NV_SES))}catch(e){NV=null}
 const nvGuarda=()=>{try{NV?localStorage.setItem(NV_SES,JSON.stringify(NV)):localStorage.removeItem(NV_SES)}catch(e){}};
@@ -141,7 +143,7 @@ async function nvCarregarRank(){try{nvRank=await nvApi('perfis?select=id,nome,ni
 async function nvCarregarAmigos(){
  try{const me=await nvApi('perfis?select=codigo&id=eq.'+NV.id);NV.codigo=me?.[0]?.codigo||'';nvGuarda();
   await nvCarregarPedidos().catch(()=>{});const a=await nvApi('amigos?select=amigo&dono=eq.'+NV.id),ids=(a||[]).map(x=>x.amigo);
-  nvAmigos=ids.length?await nvApi('perfis?select=id,nome,nivel,estrelas&id=in.('+ids.join(',')+')&order=nivel.desc'):[];
+  nvAmigos=ids.length?await nvApi('perfis?select=id,nome,nivel,estrelas,av:vitrine->av&id=in.('+ids.join(',')+')&order=nivel.desc'):[];nvGuardaAv(nvAmigos);
   if(ids.length){try{const f=await nvApi('fotos?select=id,foto&id=in.('+ids.join(',')+')');for(const x of f||[])NV_FOTOS[x.id]=x.foto}catch(e){}}
   const hj=new Date().toISOString().slice(0,10),env=await nvApi(`presentes?select=para&de=eq.${NV.id}&dia=eq.${hj}`);nvEnviou=new Set((env||[]).map(x=>x.para))
  }catch(e){nvAmigos={erro:e.message}}
@@ -151,7 +153,7 @@ let nvPedRec=[],nvPedEnv=[];
 async function nvCarregarPedidos(){
  const L=await nvApi(`pedidos?select=de,para&or=(de.eq.${NV.id},para.eq.${NV.id})`)||[];
  const ids=[...new Set(L.map(x=>x.de===NV.id?x.para:x.de))];let nomes={};
- if(ids.length){const P=await nvApi('perfis?select=id,nome,nivel&id=in.('+ids.join(',')+')')||[];for(const p of P)nomes[p.id]=p}
+ if(ids.length){const P=await nvApi('perfis?select=id,nome,nivel,av:vitrine->av&id=in.('+ids.join(',')+')')||[];nvGuardaAv(P);for(const p of P)nomes[p.id]=p}
  nvPedRec=L.filter(x=>x.para===NV.id).map(x=>({id:x.de,...(nomes[x.de]||{nome:'Café'})}));
  nvPedEnv=L.filter(x=>x.de===NV.id).map(x=>({id:x.para,...(nomes[x.para]||{nome:'Café'})}));
  try{if(ids.length){const f=await nvApi('fotos?select=id,foto&id=in.('+ids.join(',')+')');for(const x of f||[])NV_FOTOS[x.id]=x.foto}}catch(e){}
@@ -210,7 +212,7 @@ async function nvVisitar(id,pub){
  for(let i=0;i<8;i++)setTimeout(()=>{if(VISITA)try{spawn()}catch(e){}},300+i*450);
  document.body.classList.add('visitando');
  let b=$('nvVis');if(!b){b=document.createElement('div');b.id='nvVis';document.body.appendChild(b)}
- b.innerHTML=`${NV_FOTOS[id]&&typeof pfImg==='function'?`<span class="nvFoto">${pfImg(NV_FOTOS[id])}</span>`:''}<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel} · só para olhar</span></div><button id="nvVolta">Voltar ao meu café</button>`;
+ b.innerHTML=`${nvFotoDe(id)&&typeof pfImg==='function'?`<span class="nvFoto">${pfImg(nvFotoDe(id))}</span>`:''}<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel} · só para olhar</span></div><button id="nvVolta">Voltar ao meu café</button>`;
  $('nvVolta').onclick=nvVoltar;sfx('pop');VISITA.id=id;VISITA.pub=!!pub;nvVisBotao()
 }
 // visita mais leve em cafés grandes e sempre movimentada
@@ -259,19 +261,19 @@ function nuvemTela(B){
  if(nvAba==='rank'){
   if(!nvRank){h+='<p class="note">Carregando ranking...</p>';nvCarregarRank()}
   else if(nvRank.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvRank.erro)}</p>`;
-  else h+='<p class="note">Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.</p>'+nvRank.map((p,i)=>`<div class="row nvR ${p.id===NV.id?'cur':''}"><div class="nvPos">${(NV_FOTOS[p.id]||p.id===NV.id)&&typeof pfImg==='function'?`<span class="nvPosF">${pfImg(p.id===NV.id?pfValor():NV_FOTOS[p.id])}<em>${i+1}</em></span>`:(['🥇','🥈','🥉'][i]||i+1)}</div><div><div class="t">${nvEsc(p.nome)}${p.id===NV.id?' (você)':''}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'} · ${fmtN(p.servidos||0)} clientes</div></div>${p.id===NV.id?'<span></span>':`<button class="btn b2" data-nvvis="${p.id}">Visitar</button>`}</div>`).join('')
+  else h+='<p class="note">Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.</p>'+nvRank.map((p,i)=>`<div class="row nvR ${p.id===NV.id?'cur':''}"><div class="nvPos">${(nvFotoDe(p.id)||p.id===NV.id)&&typeof pfImg==='function'?`<span class="nvPosF">${pfImg(p.id===NV.id?pfValor():nvFotoDe(p.id))}<em>${i+1}</em></span>`:(['🥇','🥈','🥉'][i]||i+1)}</div><div><div class="t">${nvEsc(p.nome)}${p.id===NV.id?' (você)':''}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'} · ${fmtN(p.servidos||0)} clientes</div></div>${p.id===NV.id?'<span></span>':`<button class="btn b2" data-nvvis="${p.id}">Visitar</button>`}</div>`).join('')
  }
  else if(nvAba==='amigos'){
   if(!nvAmigos){h+='<p class="note">Carregando amigos...</p>';nvCarregarAmigos()}
   else{
    h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🔑</div><div><div class="t">Seu código: <span class="nvCod">${nvEsc(NV.codigo||'...')}</span></div><div class="s">Passe para os amigos. Eles digitam aqui e você aceita o pedido.</div></div><button class="btn b2" data-nv="copia">Copiar</button></div>`+
    `<div class="nvF"><input id="nvAm" maxlength="8" placeholder="Código do amigo" autocapitalize="characters"><button class="btn" data-nv="add">Pedir</button></div>`+(nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+`<div class="row"><div class="nvAmz">💞</div><div><div class="t">Skin Amizade ${nvTemSkin()?'· liberada!':`· ${nvFrag()}/${NV_FRAG_N} fragmentos`}</div><div class="s">${nvTemSkin()?'Aplique em fogões, fornos, geladeiras, bancadas e mesas (lápis, Trocar). Presentes novos viram moedas.':'Só vem de presentes dos amigos. Junte '+NV_FRAG_N+' para liberar.'}</div>${nvTemSkin()?'':`<div class="pb"><i style="width:${nvFrag()/NV_FRAG_N*100}%;background:#E8A4A7"></i></div>`}</div><span></span></div>`;
-   if(nvPedRec.length)h+=`<h4>📨 Pedidos de amizade</h4>`+nvPedRec.map(p=>`<div class="row cur"><div class="nvFoto">${typeof pfImg==='function'?pfImg(NV_FOTOS[p.id]):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Quer ser seu amigo${p.nivel?' · nível '+p.nivel:''}</div><div class="nvBts"><button class="btn" data-nvaceita="${p.id}" data-nome="${nvEsc(p.nome)}">Aceitar</button><button class="btn b3" data-nvrecusa="${p.id}">Recusar</button></div></div><span></span></div>`).join('');
+   if(nvPedRec.length)h+=`<h4>📨 Pedidos de amizade</h4>`+nvPedRec.map(p=>`<div class="row cur"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Quer ser seu amigo${p.nivel?' · nível '+p.nivel:''}</div><div class="nvBts"><button class="btn" data-nvaceita="${p.id}" data-nome="${nvEsc(p.nome)}">Aceitar</button><button class="btn b3" data-nvrecusa="${p.id}">Recusar</button></div></div><span></span></div>`).join('');
    if(nvPedEnv.length)h+=`<p class="note">Esperando resposta: ${nvPedEnv.map(p=>`${nvEsc(p.nome)} <button class="nvLink" data-nvcancela="${p.id}">cancelar</button>`).join(' · ')}</p>`;
    if(nvRec.length)h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🎁</div><div><div class="t">Presentes recebidos</div><div class="s">${nvRec.length} presente${nvRec.length>1?'s':''} · ${nvTemSkin()?'+'+fmtN(nvRec.length*NV_PRESENTE)+' moedas':nvRec.length+' fragmento'+(nvRec.length>1?'s':'')+' da skin Amizade'}</div></div><button class="btn" data-nv="pega">Pegar</button></div>`;
    if(nvAmigos.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvAmigos.erro)}</p>`;
    else if(!nvAmigos.length)h+='<p class="note">Você ainda não tem amigos aqui. Mande seu código para alguém!</p>';
-   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento da skin Amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div class="nvFoto">${typeof pfImg==='function'?pfImg(NV_FOTOS[p.id]):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
+   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento da skin Amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
   }
  }
  else{

@@ -1,4 +1,4 @@
-# Darling Café — 2026.12.21.33
+# Darling Café — 2026.12.21.37
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
@@ -65,3 +65,10 @@ Arquivos novos: `interface.js` e `interface.css`.
 ## King's Café — 2026.12.21.16
 
 Café modelo aberto a todos: o botão 👑 Visitar, na tela Amigos e ranking, funciona até sem login. No banco, o perfil com `destaque = true` é o café modelo.
+
+## Atualização automática — 2026.12.21.35
+
+- `version.json` diz qual é a versão publicada. O jogo confere a cada 90 segundos e sempre que volta para a tela; se mudou, salva e recarrega sozinho (espera você sair do modo edição, de uma visita ou de um campo de texto).
+- Os arquivos no `index.html` levam `?v=versão`, então o navegador sempre baixa os novos.
+- `vercel.json` pede para o navegador sempre conferir os arquivos com o servidor.
+- Toda versão nova precisa trocar o número em: `jogo.js` (APP_VER), `sw.js` (CACHE), `version.json` e os `?v=` do `index.html`.

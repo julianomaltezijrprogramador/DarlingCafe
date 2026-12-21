@@ -35,9 +35,9 @@ const col=$('zoomCol');
 const pega=(id,ic)=>{const b=$(id);if(!b)return null;const badge=b.querySelector('.badge,.jorn-badge');b.innerHTML=ic;if(badge)b.appendChild(badge);b.classList.add('dcR');col.appendChild(b);return b};
 // fora da caixa só ficam: Ajustes, Jornada (enquanto tiver prêmio), Editar café e o botão da caixa
 pega('cfgB',IC.cfg);
-const jb=pega('jornB',IC.jorn);if(jb){const n=$('jornN');if(n)n.classList.add('badge')}
+const jb=null;{const j=$('jornB');if(j)j.classList.add('dcEsc')}
 pega('editB',IC.lapis);
-['misB','trofB','advB','socB'].forEach(id=>{const e=$(id);if(e)e.classList.add('dcEsc')});
+['misB','trofB','advB','socB','jornB'].forEach(id=>{const e=$(id);if(e)e.classList.add('dcEsc')});
 const mb=document.createElement('button');mb.id='menuB';mb.className='dcR';mb.setAttribute('aria-label','Menu');mb.innerHTML=IC.ham+'<span class="badge" id="menuN">!</span>';col.appendChild(mb);
 ['disco','arraia'].forEach(id=>{const e=$(id);if(e)e.classList.add('dcEvt')});
 
@@ -60,10 +60,10 @@ document.addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.co
 setInterval(()=>{const num=id=>{const b=$(id);if(!b)return 0;const on=b.classList.contains('on')||b.style.display==='block';return on?(parseInt(b.textContent)||1):0};
  const adv=$('advB'),cal=P.querySelector('[data-m=cal]'),vis=adv&&adv.style.display!=='none';if(cal)cal.style.display=vis?'':'none';
  const v={mis:num('misN'),trof:num('trofN'),cal:vis&&adv.classList.contains('on')?1:0,amigos:num('socN'),rank:0,jorn:num('jornN')};let tot=0;
- for(const k in v){const g=$('mb_'+k);if(g){g.textContent=k==='cal'?'!':v[k];g.classList.toggle('on',v[k]>0)}if(k!=='jorn')tot+=v[k]}
+ for(const k in v){const g=$('mb_'+k);if(g){g.textContent=k==='cal'?'!':v[k];g.classList.toggle('on',v[k]>0)}tot+=v[k]}
  $('menuN').classList.toggle('on',tot>0);
  let pend=0;try{pend=jornadaPendentes()}catch(e){}
- if(jb)jb.classList.toggle('dcOff',!pend);const ij=P.querySelector('[data-m=jorn]');if(ij)ij.style.display=pend?'none':'';
+ 
  ['disco','arraia'].forEach(k=>{const o=$(k),i=P.querySelector('[data-m='+k+']');if(i)i.style.display=o&&o.style.display!=='none'?'':'none';if(i&&o)i.classList.toggle('ativo',k==='disco'?(typeof DISCO!=='undefined'&&DISCO):(typeof ARRAIA!=='undefined'&&ARRAIA))})},900);
 
 // "!" no Inventário quando chega item novo
