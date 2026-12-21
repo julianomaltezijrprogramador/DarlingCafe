@@ -2,15 +2,15 @@
 let GUIA=null;
 (()=>{
  const el=document.createElement('div');el.id='guia';
- el.innerHTML='<div class="gLuz"></div><div class="gBl" data-l="t"></div><div class="gBl" data-l="b"></div><div class="gBl" data-l="l"></div><div class="gBl" data-l="r"></div><div class="gDedo">👆</div><div class="gBalao"><span class="gTx"></span><button class="gProx">Próximo</button></div>';
+ el.innerHTML='<div class="gLuz"></div><div class="gBl" data-l="t"></div><div class="gBl" data-l="b"></div><div class="gBl" data-l="l"></div><div class="gBl" data-l="r"></div><div class="gDedo">👆</div><button class="gPula">Pular tutorial</button><div class="gBalao"><span class="gTx"></span><button class="gProx">Próximo</button></div>';
  document.body.appendChild(el);
- const prox=el.querySelector('.gProx'),luz=el.querySelector('.gLuz'),dedo=el.querySelector('.gDedo'),bal=el.querySelector('.gBalao'),tx=el.querySelector('.gTx'),bl={};
+ const pula=el.querySelector('.gPula'),prox=el.querySelector('.gProx'),luz=el.querySelector('.gLuz'),dedo=el.querySelector('.gDedo'),bal=el.querySelector('.gBalao'),tx=el.querySelector('.gTx'),bl={};
  el.querySelectorAll('.gBl').forEach(b=>bl[b.dataset.l]=b);
  const bloqueio=e=>{e.stopPropagation();e.preventDefault()};
  Object.values(bl).forEach(b=>{b.addEventListener('pointerdown',bloqueio);b.addEventListener('click',bloqueio)});
 
  // passos: [{sel, txt, antes()}]; fim() roda depois do último toque
- window.guiaIniciar=(passos,fim)=>{GUIA={passos,i:0,fim,t0:Date.now(),rolou:0};document.body.classList.add('guiaOn');el.classList.add('on');try{passos[0].antes&&passos[0].antes()}catch(e){}};
+ window.guiaIniciar=(passos,fim,tut)=>{GUIA={passos,i:0,fim,tut:!!tut,t0:Date.now(),rolou:0};el.classList.toggle('tut',!!tut);document.body.classList.add('guiaOn');el.classList.add('on');try{passos[0].antes&&passos[0].antes()}catch(e){}};
  window.guiaParar=()=>{GUIA=null;el.classList.remove('on');document.body.classList.remove('guiaOn')};
  const alvo=()=>{if(!GUIA)return null;const p=GUIA.passos[GUIA.i];if(p&&p.info)return null;const a=p&&document.querySelector(p.sel);if(!a)return null;const r=a.getBoundingClientRect();return r.width>0&&r.height>0?{a,r}:null};
 
@@ -19,6 +19,7 @@ let GUIA=null;
    try{p.antes&&p.antes()}catch(err){}}
  // toque no alvo avança
  document.addEventListener('click',e=>{if(!GUIA||GUIA.passos[GUIA.i].info)return;const x=alvo();if(!x||!x.a.contains(e.target))return;setTimeout(avancar,60)},true);
+ pula.addEventListener('click',e=>{e.stopPropagation();if(!GUIA||!GUIA.tut)return;sfx('pop');guiaParar();if(sheet)closeSheet();const p=$('menuP'),b=$('menuB');p&&p.classList.remove('on');b&&b.classList.remove('aberto');S.tut=99;save();tutTick();toast('Tutorial pulado. Dá para ver de novo em Ajustes.')});
  prox.addEventListener('click',e=>{e.stopPropagation();if(GUIA&&GUIA.passos[GUIA.i].info){sfx('pop');avancar()}});
  const carregando=()=>{const sp=$('splash');return!!sp&&sp.isConnected&&getComputedStyle(sp).display!=='none'};
 
@@ -89,7 +90,7 @@ let GUIA=null;
   const st=TUT[S.tut];
   if(st.guia&&gPasso!==S.tut&&!GUIA&&!ocupado()&&sheet!=='login'&&!carregando()){
    gPasso=S.tut;
-   guiaIniciar(st.guia,()=>{if(st.infoFim){$('tutOk').onclick();return}if(st.fechaFim&&sheet)setTimeout(closeSheet,500);tutTick()});
+   guiaIniciar(st.guia,()=>{if(st.infoFim){$('tutOk').onclick();return}if(st.fechaFim&&sheet)setTimeout(closeSheet,500);tutTick()},1);
   }
  };
  const okOrig=$('tutOk').onclick;
@@ -113,5 +114,5 @@ let GUIA=null;
   }
  },1500);
 
- try{const en={'Toque no Cardápio':'Tap the Menu','Toque em Fazer no Café coado':'Tap Make on Drip coffee','Toque na Loja':'Tap the Shop','Toque em Melhorias':'Tap Upgrades','Toque no Delivery':'Tap Delivery','Toque no Inventário':'Tap Inventory','Toque no Menu':'Tap the Menu','Toque na sua foto':'Tap your photo'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
+ try{const en={'Toque no Cardápio':'Tap the Menu','Toque em Fazer no Café coado':'Tap Make on Drip coffee','Toque na Loja':'Tap the Shop','Toque em Melhorias':'Tap Upgrades','Toque no Delivery':'Tap Delivery','Toque no Inventário':'Tap Inventory','Toque no Menu':'Tap the Menu','Toque na sua foto':'Tap your photo','Pular tutorial':'Skip tutorial'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
 })();
