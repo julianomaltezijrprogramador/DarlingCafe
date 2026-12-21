@@ -126,3 +126,9 @@ body.guiaOn #tut,body.guiaOn #tarr{display:none!important}
 
 /* moedas voando para o cofre */
 .mdVoa{position:fixed;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;z-index:590;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff6b0 0 18%,#ffd23f 40%,#e0a800 100%);border:2px solid #8a5a12;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+
+#guia.esconde{display:none!important}
+#guia.info .gBl[data-l="t"]{background:rgba(40,22,14,.45)}
+#guia .gProx{display:none;margin:10px auto 0;min-height:46px;min-width:150px;padding:0 22px;border-radius:14px;border:2.5px solid #4d8a3f;background:linear-gradient(#7dc86a,#5aa847);color:#fff;font:inherit;font-weight:900;font-size:17px;text-shadow:0 1px 0 #3d6e31;box-shadow:0 3px 0 #4d8a3f;pointer-events:auto;cursor:pointer}
+#guia.info .gProx{display:block}
+#guia.info .gBalao{pointer-events:auto;font-weight:700;font-size:15.5px;color:#5e3a2f;padding:14px 16px}

@@ -2,9 +2,9 @@
 let GUIA=null;
 (()=>{
  const el=document.createElement('div');el.id='guia';
- el.innerHTML='<div class="gLuz"></div><div class="gBl" data-l="t"></div><div class="gBl" data-l="b"></div><div class="gBl" data-l="l"></div><div class="gBl" data-l="r"></div><div class="gDedo">👆</div><div class="gBalao"><span class="gTx"></span></div>';
+ el.innerHTML='<div class="gLuz"></div><div class="gBl" data-l="t"></div><div class="gBl" data-l="b"></div><div class="gBl" data-l="l"></div><div class="gBl" data-l="r"></div><div class="gDedo">👆</div><div class="gBalao"><span class="gTx"></span><button class="gProx">Próximo</button></div>';
  document.body.appendChild(el);
- const luz=el.querySelector('.gLuz'),dedo=el.querySelector('.gDedo'),bal=el.querySelector('.gBalao'),tx=el.querySelector('.gTx'),bl={};
+ const prox=el.querySelector('.gProx'),luz=el.querySelector('.gLuz'),dedo=el.querySelector('.gDedo'),bal=el.querySelector('.gBalao'),tx=el.querySelector('.gTx'),bl={};
  el.querySelectorAll('.gBl').forEach(b=>bl[b.dataset.l]=b);
  const bloqueio=e=>{e.stopPropagation();e.preventDefault()};
  Object.values(bl).forEach(b=>{b.addEventListener('pointerdown',bloqueio);b.addEventListener('click',bloqueio)});
@@ -12,16 +12,26 @@ let GUIA=null;
  // passos: [{sel, txt, antes()}]; fim() roda depois do último toque
  window.guiaIniciar=(passos,fim)=>{GUIA={passos,i:0,fim,t0:Date.now(),rolou:0};document.body.classList.add('guiaOn');el.classList.add('on');try{passos[0].antes&&passos[0].antes()}catch(e){}};
  window.guiaParar=()=>{GUIA=null;el.classList.remove('on');document.body.classList.remove('guiaOn')};
- const alvo=()=>{if(!GUIA)return null;const p=GUIA.passos[GUIA.i];const a=p&&document.querySelector(p.sel);if(!a)return null;const r=a.getBoundingClientRect();return r.width>0&&r.height>0?{a,r}:null};
+ const alvo=()=>{if(!GUIA)return null;const p=GUIA.passos[GUIA.i];if(p&&p.info)return null;const a=p&&document.querySelector(p.sel);if(!a)return null;const r=a.getBoundingClientRect();return r.width>0&&r.height>0?{a,r}:null};
 
- // toque no alvo avança
- document.addEventListener('click',e=>{if(!GUIA)return;const x=alvo();if(!x||!x.a.contains(e.target))return;
-  setTimeout(()=>{if(!GUIA)return;GUIA.i++;GUIA.t0=Date.now();GUIA.rolou=0;const p=GUIA.passos[GUIA.i];
+ function avancar(){if(!GUIA)return;GUIA.i++;GUIA.t0=Date.now();GUIA.rolou=0;const p=GUIA.passos[GUIA.i];
    if(!p){const f=GUIA.fim;guiaParar();try{f&&f()}catch(err){}return}
-   try{p.antes&&p.antes()}catch(err){}},60)},true);
+   try{p.antes&&p.antes()}catch(err){}}
+ // toque no alvo avança
+ document.addEventListener('click',e=>{if(!GUIA||GUIA.passos[GUIA.i].info)return;const x=alvo();if(!x||!x.a.contains(e.target))return;setTimeout(avancar,60)},true);
+ prox.addEventListener('click',e=>{e.stopPropagation();if(GUIA&&GUIA.passos[GUIA.i].info){sfx('pop');avancar()}});
+ const carregando=()=>{const sp=$('splash');return!!sp&&sp.isConnected&&getComputedStyle(sp).display!=='none'};
 
  function quadro(){
-  if(GUIA){
+  el.classList.toggle('esconde',carregando());
+  const pi=GUIA&&GUIA.passos[GUIA.i];el.classList.toggle('info',!!(pi&&pi.info));
+  if(pi&&pi.info){
+   GUIA.t0=Date.now();luz.style.opacity=0;dedo.style.opacity=0;
+   Object.assign(bl.t.style,{left:0,top:0,width:'100%',height:'100%'});bl.b.style.height=bl.l.style.height=bl.r.style.height='0';
+   tx.textContent=pi.txt;prox.textContent=pi.bt||'Próximo';const bw=Math.min(340,innerWidth-24);bal.style.width=bw+'px';bal.style.left=(innerWidth-bw)/2+'px';
+   bal.style.top=Math.max(80,innerHeight*.5-(bal.offsetHeight||120)/2)+'px';bal.style.opacity=1;
+  }
+  else if(GUIA){
    const x=alvo();
    if(!x){if(Date.now()-GUIA.t0>8000)guiaParar();luz.style.opacity=0;dedo.style.opacity=0;bal.style.opacity=0;Object.values(bl).forEach(b=>Object.assign(b.style,{left:0,top:0,width:'100%',height:'100%'}));bl.b.style.height=bl.l.style.height=bl.r.style.height='0'}
    else{
@@ -57,7 +67,7 @@ let GUIA=null;
  const naBarra=(k,t)=>({sel:BAR(k),txt:t,antes:()=>{if(sheet)closeSheet()}});
  const fechaMenu=()=>{const p=$('menuP'),b=$('menuB');p&&p.classList.remove('on');b&&b.classList.remove('aberto')};
  const NOVO=[
-  {t:'Bem-vindo ao Darling Café! Vamos cozinhar o primeiro prato.',guia:[naBarra('cardapio','Toque no Cardápio'),{sel:'#shB [data-make="cafe"]',txt:'Toque em Fazer no Café coado'}],fechaFim:1,done:()=>S.objs.some(o=>isStove(o)&&o.c)||S.objs.some(o=>o.t==='balcao'&&o.dish)},
+  {t:'Bem-vindo ao Darling Café! Vamos cozinhar o primeiro prato.',guia:[{info:1,txt:'Bem-vindo ao Darling Café! Vamos aprender rapidinho a cuidar do seu café.',bt:'Vamos lá!'},naBarra('cardapio','Toque no Cardápio'),{sel:'#shB [data-make="cafe"]',txt:'Toque em Fazer no Café coado'}],fechaFim:1,done:()=>S.objs.some(o=>isStove(o)&&o.c)||S.objs.some(o=>o.t==='balcao'&&o.dish)},
   ...TUT.slice(1,6),
   {t:'No Cardápio você vê o estoque de cada prato, quais fogões estão livres e quem está pedindo o quê. Cada nível novo libera receitas novas.',guia:[naBarra('cardapio','Toque no Cardápio')],ok:1,fecha:1},
   {t:'Na Loja você compra fogões, fornos, geladeiras, bancadas, mesas e decoração. Decoração deixa os clientes mais felizes e aumenta a gorjeta.',guia:[naBarra('loja','Toque na Loja')],ok:1,fecha:1},
@@ -67,6 +77,7 @@ let GUIA=null;
   {t:'No Menu ficam as Missões do dia, Conquistas, Presente diário, o Caixote velho, Amigos e ranking e a Jornada com prêmios únicos.',guia:[{sel:'#menuB',txt:'Toque no Menu',antes:()=>{if(sheet)closeSheet()}}],ok:1,fecha:'menu'},
   {t:'Na sua foto fica o seu perfil: personagem e roupas, nome do café e convite para amigos. Bom trabalho e bom jogo!',guia:[{sel:'.pfLogo',txt:'Toque na sua foto',antes:()=>{fechaMenu();if(sheet)closeSheet()}}],ok:1,last:1,fecha:1}];
  if(S&&S.tut!=null&&S.tut>=11&&S.tut<TUT.length)S.tut=S.tut>=14?12:11;
+ for(const st of NOVO)if(st.ok){st.guia=[...(st.guia||[]),{info:1,txt:st.t,bt:st.last?'Começar!':'Próximo'}];st.infoFim=1}
  TUT.splice(0,TUT.length,...NOVO);
 
  let gPasso=-1;
@@ -76,12 +87,10 @@ let GUIA=null;
   ttOrig.apply(this,arguments);
   if(!tutOn()){gPasso=-1;return}
   const st=TUT[S.tut];
-  if(st.guia&&gPasso!==S.tut&&!GUIA&&!ocupado()&&sheet!=='login'){
+  if(st.guia&&gPasso!==S.tut&&!GUIA&&!ocupado()&&sheet!=='login'&&!carregando()){
    gPasso=S.tut;
-   guiaIniciar(st.guia,()=>{if(st.fechaFim&&sheet)setTimeout(closeSheet,500);tutTick()});
+   guiaIniciar(st.guia,()=>{if(st.infoFim){$('tutOk').onclick();return}if(st.fechaFim&&sheet)setTimeout(closeSheet,500);tutTick()});
   }
-  // enquanto falta tocar, o balão do tutorial some e o botão Entendi espera
-  const ok=$('tutOk');if(ok&&st.guia&&st.ok)ok.style.display=GUIA||gPasso!==S.tut?'none':'';
  };
  const okOrig=$('tutOk').onclick;
  $('tutOk').onclick=function(){const st=TUT[S.tut];if(st&&st.fecha){if(st.fecha==='menu')fechaMenu();else if(sheet)closeSheet()}return okOrig.apply(this,arguments)};
@@ -97,7 +106,7 @@ let GUIA=null;
   guiaIniciar(passos,()=>{if(pode)setTimeout(()=>toast(k==='ck'?'👨‍🍳 Agora o cozinheiro cozinha por você!':'💁‍♀️ A garçonete já está servindo!'),400)});
  }
  setInterval(()=>{
-  if(!S||GUIA||tutOn()||ocupado()||sheet||(typeof VISITA!=='undefined'&&VISITA)||$('splash'))return;
+  if(!S||GUIA||tutOn()||ocupado()||sheet||(typeof VISITA!=='undefined'&&VISITA)||carregando())return;
   for(const k of ['wt','ck']){
    if(!STAFF[k]||S.lv<STAFF[k].lv||(S.staff&&S.staff[k])||(S.guiaEq&&S.guiaEq[k]))continue;
    guiaEquipe(k);break;
