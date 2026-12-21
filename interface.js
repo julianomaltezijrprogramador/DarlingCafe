@@ -31,20 +31,21 @@ Object.assign(SV,{inv:IC.inv,moto:IC.moto,shop:IC.shop,menu:IC.menu,me:IC.me,up:
 const col=$('zoomCol');
 const pega=(id,ic)=>{const b=$(id);if(!b)return;const badge=b.querySelector('.badge');b.innerHTML=ic;if(badge)b.appendChild(badge);b.classList.add('dcR');col.appendChild(b)};
 pega('misB',IC.mis);
-pega('advB',IC.gift);
+const adv=$('advB');if(adv)adv.classList.add('dcEsc');
 pega('trofB',IC.trof);
 const mb=document.createElement('button');mb.id='menuB';mb.className='dcR';mb.setAttribute('aria-label','Menu');mb.innerHTML=IC.ham+'<span class="badge" id="menuN">!</span>';col.appendChild(mb);
 ['disco','arraia'].forEach(id=>{const e=$(id);if(e)col.appendChild(e)});
 
 // aba do menu
 const P=document.createElement('div');P.id='menuP';
-const it=[['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['arrumar','Arrumar',IC.arrumar],['cfg','Ajustes',IC.cfg]];
-P.innerHTML=it.map(([k,t,i])=>`<button data-m="${k}">${i}<b>${t}</b>${k==='amigos'?'<span class="badge" id="menuSoc"></span>':k==='jorn'?'<span class="badge" id="menuJorn"></span>':''}</button>`).join('');
+const it=[['cal','Presente',IC.gift],['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['arrumar','Arrumar',IC.arrumar],['cfg','Ajustes',IC.cfg]];
+P.innerHTML=it.map(([k,t,i])=>`<button data-m="${k}">${i}<b>${t}</b>${k==='amigos'?'<span class="badge" id="menuSoc"></span>':k==='jorn'?'<span class="badge" id="menuJorn"></span>':k==='cal'?'<span class="badge" id="menuCal">!</span>':''}</button>`).join('');
 $('app')?$('app').appendChild(P):document.body.appendChild(P);
 const fecha=()=>{P.classList.remove('on');mb.classList.remove('aberto')};
 mb.onclick=e=>{e.stopPropagation();sfx('pop');const r=mb.getBoundingClientRect();P.style.top=(r.top+r.height/2)+'px';P.classList.toggle('on');mb.classList.toggle('aberto',P.classList.contains('on'))};
 P.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;e.stopPropagation();fecha();sfx('pop');const k=b.dataset.m;
  if(k==='amigos'||k==='rank'){if(typeof nvAba!=='undefined'){nvAba=k==='rank'?'rank':'amigos';nvMsg='';if(k==='rank')nvRank=null;else{nvAmigos=null;try{nvPresentes()}catch(err){}}}openSheet('nuvem')}
+ else if(k==='cal')$('advB')?.click();
  else if(k==='jorn')$('jornB')?.click();
  else if(k==='arrumar')$('editB')?.click();
  else if(k==='cfg')$('cfgB')?.click()});
@@ -54,7 +55,9 @@ document.addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.co
 setInterval(()=>{const v=id=>{const b=$(id);return b&&(b.classList.contains('on')||b.style.display==='block')?(parseInt(b.textContent)||1):0};
  const s=v('socN'),j=v('jornN'),ms=$('menuSoc'),mj=$('menuJorn');
  if(ms){ms.textContent=s;ms.classList.toggle('on',s>0)}if(mj){mj.textContent=j;mj.classList.toggle('on',j>0)}
- $('menuN').classList.toggle('on',s+j>0)},1200);
+ const adv=$('advB'),cal=P.querySelector('[data-m=cal]'),vis=adv&&adv.style.display!=='none',pend=vis&&adv.classList.contains('on');
+ if(cal)cal.style.display=vis?'':'none';const mc=$('menuCal');if(mc)mc.classList.toggle('on',!!pend);
+ $('menuN').classList.toggle('on',s+j>0||!!pend)},1200);
 
 // botão ativo na barra conforme a aba aberta
 const mapa={inventario:'inventario',delivery:'delivery',loja:'loja',cardapio:'cardapio',visual:'visual',melhor:'melhor'};
