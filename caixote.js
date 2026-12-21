@@ -44,7 +44,6 @@
   if(S.caixa.n>=CX_MAX)S.caixa.t=Date.now();
   S.caixa.n--;save();closeSheet();abrirBauPremio('caixote');
   if(S.stats&&S.stats.chests>0){S.stats.chests--;save()}
-  cxBadge()
  }
 
  // tela própria do caixote
@@ -74,19 +73,16 @@
   return rsOrig.apply(this,arguments)
  };
 
- // botão da barra: o caixote entra no lugar do Visual (que agora fica no perfil)
- function cxBadge(){
-  const b=document.querySelector('#bar [data-a="caixote"] .badge');if(!b||!S)return;
-  const n=cxAtualiza();b.textContent=n;b.classList.toggle('on',n>0)
- }
+ // fica no menu lateral; na barra de baixo saem Visual e Caixote
+ const mi=document.querySelector('#menuP [data-m="caixote"]');
+ if(mi)mi.insertAdjacentHTML('afterbegin',cxSVG(34,'cxMenuIc'));
+ const ORDEM=['inventario','loja','cardapio','delivery','melhor'];
  const rbOrig=renderBar;
  renderBar=function(){
   rbOrig.apply(this,arguments);
-  const v=document.querySelector('#bar [data-a="visual"]');if(!v)return;
-  const b=document.createElement('button');b.dataset.a='caixote';b.className='cxBtn';
-  b.innerHTML=cxSVG(30)+'Caixote<span class="badge"></span>';
-  b.onclick=e=>{e.stopPropagation();sfx('pop');openSheet('caixote')};
-  v.replaceWith(b);cxBadge()
+  const bar=$('bar'),v=bar&&bar.querySelector('[data-a="visual"]');if(!v)return;
+  v.remove();bar.classList.add('five');
+  for(const k of ORDEM){const b=bar.querySelector('[data-a="'+k+'"]');if(b)bar.appendChild(b)}
  };
  if(S)renderBar();
 
@@ -99,10 +95,8 @@
   const iAntes=S.caixa?S.caixa.n:0,n=cxAtualiza();
   if(iAnt<0)iAnt=n;
   if(n!==iAntes)save();
-  if(n>iAnt&&!$('splash')){sfx('coin');toast(n>=CX_MAX?'📦 2 caixotes velhos prontos! Toque em Caixote':'📦 Caixote velho pronto! Toque em Caixote')}
+  if(n>iAnt&&!$('splash')){sfx('coin');toast(n>=CX_MAX?'📦 2 caixotes velhos prontos! Veja no menu':'📦 Caixote velho pronto! Veja no menu')}
   if(n!==iAnt){iAnt=n;if(sheet==='caixote')renderSheet()}
-  cxBadge();
-  const btn=document.querySelector('#bar [data-a="caixote"]');if(btn)btn.classList.toggle('dcAt',sheet==='caixote'&&$('sheet').classList.contains('open'));
   if(sheet==='caixote'){const t=$('cxT');if(t)t.textContent=cxTexto();const br=$('cxBar');if(br)br.style.width=cxPerc()+'%';const an=$('cxAnel');if(an)an.style.setProperty('--p',cxPerc());const st=$('cxSlotT');if(st)st.textContent=cxFalta()}
  },1000);
 

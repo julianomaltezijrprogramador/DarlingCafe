@@ -67,7 +67,7 @@ img.pfAv{transform:scale(1.7) translateY(30%);object-position:50% 0}
 #menuP button.ativo{background:linear-gradient(#f2bcbe,#E8A4A7);color:#fff}
 
 /* caixote velho */
-.cxBtn svg{width:30px;height:30px}
+.cxMenuIc{width:34px;height:34px}
 .cxTela{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-bottom:8px}
 .cxPalco{position:relative;height:200px;border-radius:22px;background:radial-gradient(circle at 50% 62%,#fff6e6 0,#F5E6D3 55%,#ead2b6 100%);border:2.5px solid #d9bf9f;display:grid;place-items:center;overflow:hidden}
 .cxPalco::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#c99d72 0 34px,#bf9166 34px 68px);border-top:2.5px solid #a77c55}
