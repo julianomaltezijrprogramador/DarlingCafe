@@ -7,8 +7,8 @@
  queueBub=function(e,bx,by,em,fade){
   if(e.st==='sit'){
    if(e.wa)return;                                   // já estão levando o pedido
-   if(e.want&&custReady(e)&&temGarcom()){if(e.pat/PAT>=.35)return;BUBS.push({e,bx,by,em,fade,sit:1,mini:1,w:e.want2?40:26,h:26,cy:by-64,cx:bx});return}
-   BUBS.push({e,bx,by,em,fade,sit:1,limpo:1,w:(e.want2?24:14)*2+10,h:30,cy:by-72,cx:bx});return
+   if(e.want&&custReady(e)&&temGarcom()){if(e.pat/PAT>=.35)return;BUBS.push({e,bx,by,em,fade,sit:1,mini:1,w:e.want2?48:32,h:32,cy:by-64,cx:bx});return}
+   BUBS.push({e,bx,by,em,fade,sit:1,limpo:1,w:(e.want2?26:16)*2+12,h:34,cy:by-72,cx:bx});return
   }
   if(menos())return;
   if(em==='😍')return;                                // cliente feliz saindo não precisa de balão
@@ -21,30 +21,30 @@
   if(!b.mini)return dbOrig.apply(this,arguments);
   const e=b.e,bx=b.bx,by=b.by+b.oy,f=Math.max(0,Math.min(1,e.pat/PAT)),wob=Math.sin(T*3+e.seed)*1;
   ctx.globalAlpha=b.fade*.92;ctx.save();ctx.translate(bx,by-64+wob);
-  if(e.want2){rr(-19,-11,38,22,11,'#fff',1.4);if(f<.35){ctx.strokeStyle=Math.sin(T*8)>0?'#e63946':'#f4a261';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-14,14);ctx.lineTo(-14+28*f,14);ctx.stroke()}dish(e.want,-8,3,.45);dish(e.want2,8,3,.45)}
-  else{E(0,0,12,12,'#fff',1.4);
-  if(f<.35){ctx.strokeStyle=Math.sin(T*8)>0?'#e63946':'#f4a261';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,14,-Math.PI/2,-Math.PI/2+Math.PI*2*f);ctx.stroke()}
-  if(e.want)dish(e.want,0,3,.5)}
+  if(e.want2){rr(-23,-14,46,28,13,'#fff',1.6);if(f<.35){ctx.strokeStyle=Math.sin(T*8)>0?'#e63946':'#f4a261';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-14,14);ctx.lineTo(-14+28*f,14);ctx.stroke()}dish(e.want,-10,4,.6);dish(e.want2,10,4,.6)}
+  else{E(0,0,15,15,'#fff',1.6);
+  if(f<.35){ctx.strokeStyle=Math.sin(T*8)>0?'#e63946':'#f4a261';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,17.5,-Math.PI/2,-Math.PI/2+Math.PI*2*f);ctx.stroke()}
+  if(e.want)dish(e.want,0,4,.68)}
   ctx.restore();ctx.globalAlpha=1;
-  BUBHIT.push({e,x:bx,y:by-64,w:e.want2?20:14,h:14});
+  BUBHIT.push({e,x:bx,y:by-64,w:e.want2?24:17,h:17});
  };
 
  // balão do pedido sem enfeites: só o prato, a paciência quando está acabando e o 👆 quando dá para servir
  function balaoLimpo(b){
-  const e=b.e,bx=b.bx,by=b.by+b.oy,f=Math.max(0,Math.min(1,e.pat/PAT)),rdy=!!(e.want&&custReady(e)),bw=e.want2?24:14;
+  const e=b.e,bx=b.bx,by=b.by+b.oy,f=Math.max(0,Math.min(1,e.pat/PAT)),rdy=!!(e.want&&custReady(e)),bw=e.want2?26:16;
   ctx.globalAlpha=b.fade;
   if(b.oy<-4){ctx.save();ctx.setLineDash([3,3]);line([[bx,b.by-56],[bx,by-56]],'rgba(74,51,32,.4)',1.2);ctx.restore()}
   const ap=Math.min(1,(T-(e.sat||0))*4),wob=Math.sin(T*3+e.seed)*1.2;ctx.save();ctx.translate(bx,by-72+wob);ctx.scale(ap,ap);
-  if(rdy){ctx.fillStyle='rgba(126,208,138,.5)';ctx.beginPath();ctx.arc(0,-1,21+Math.sin(T*6)*2.5,0,7);ctx.fill()}
-  rr(-bw,-13,bw*2,24,9,rdy?'#e9fbe6':'#fff',1.6);P([[-4,11],[4,11],[0,16]],rdy?'#e9fbe6':'#fff',0);
-  if(e.want2){dish(e.want,-9,3,.58);dish(e.want2,9,3,.58)}else if(e.want)dish(e.want,0,3,.7);
+  if(rdy){ctx.fillStyle='rgba(126,208,138,.5)';ctx.beginPath();ctx.arc(0,-1,24+Math.sin(T*6)*3,0,7);ctx.fill()}
+  rr(-bw,-15,bw*2,28,10,rdy?'#e9fbe6':'#fff',1.8);P([[-4,13],[4,13],[0,18]],rdy?'#e9fbe6':'#fff',0);
+  if(e.want2){dish(e.want,-10,4,.64);dish(e.want2,10,4,.64)}else if(e.want)dish(e.want,0,4,.78);
   else{ctx.fillStyle='#4a3320';[-5,0,5].forEach((a,i)=>{ctx.beginPath();ctx.arc(a,-1-Math.abs(Math.sin(T*5+i))*2,1.8,0,7);ctx.fill()})}
-  if(e.want&&f<.5){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(-bw+3,13,bw*2-6,3);ctx.fillStyle=f>.3?'#f4a261':(Math.sin(T*10)>0?'#e63946':'#ff6b6b');ctx.fillRect(-bw+3,13,(bw*2-6)*f,3)}
-  if(e.want&&f<.3)emoji('😠',bw+3,-12,.75);
-  const te=CT[e.ty||'normal'].e;if(te)emoji(te,-bw-3,-12,.7);
-  if(rdy&&!temGarcom())emoji('👆',-18,12+Math.sin(T*8)*2,1);
+  if(e.want&&f<.5){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(-bw+3,15,bw*2-6,3.5);ctx.fillStyle=f>.3?'#f4a261':(Math.sin(T*10)>0?'#e63946':'#ff6b6b');ctx.fillRect(-bw+3,15,(bw*2-6)*f,3.5)}
+  if(e.want&&f<.3)emoji('😠',bw+3,-13,.9);
+  const te=CT[e.ty||'normal'].e;if(te)emoji(te,-bw-3,-13,.8);
+  if(rdy&&!temGarcom())emoji('👆',-20,12+Math.sin(T*8)*2,1.1);
   ctx.restore();ctx.globalAlpha=1;
-  BUBHIT.push({e,x:bx,y:by-72,w:bw+4,h:20});
+  BUBHIT.push({e,x:bx,y:by-72,w:bw+6,h:22});
  }
 
  // textos voando: no máximo 3 de cada vez; moedas da mesma mesa viram uma pilha só
