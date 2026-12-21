@@ -20,7 +20,7 @@ function mostrarMomento(){
  if(u>d){destaqueCafe=null;return}
  if(edit||sheet||SLEIGH||$('loot').classList.contains('on')||$('lvup').classList.contains('on'))return;
  const vip=tipo==='vip',crit=tipo==='critico',v=movCafe()?1:Math.max(0,Math.min(u*3,(d-u)*3,1));
- ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.translate(W/2,Math.min(64,H*.15)-65*(1-v));let sc=Math.min(1,W/350,H/395);ctx.scale(sc,sc);ctx.globalAlpha=v;
+ ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);const sc=Math.min(1,(W-120)/314,H/395),ab=document.getElementById('achB'),yT=(ab&&ab.classList.contains('on')?ab.getBoundingClientRect().bottom+8:66)+41*sc;ctx.translate(W/2-22,yT-65*(1-v));ctx.scale(sc,sc);ctx.globalAlpha=v;
  rr(-157,-41,314,82,22,vgrad(-41,41,vip?['#681742','#281531']:crit?['#354668','#19243e']:['#17766c','#0f3f43']),2);
  rr(-153,-37,306,74,19,null,0);ctx.strokeStyle='#ffda87';ctx.lineWidth=1.4;ctx.stroke();
  ctx.save();ctx.beginPath();ctx.roundRect(-152,-36,100,72,16);ctx.clip();
