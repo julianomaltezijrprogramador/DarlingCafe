@@ -166,9 +166,11 @@ async function nvPegarPresentes(){
 function nvBadge(){const b=$('socN');if(!b)return;const n=(nvRec||[]).length;b.textContent=n;b.classList.toggle('on',n>0)}
 
 // ---------- visitar ----------
-async function nvVisitar(id){
+async function nvPublico(q){const r=await fetch(NUVEM_URL+'/rest/v1/'+q,{headers:{apikey:NUVEM_KEY}});if(!r.ok)throw new Error('Erro '+r.status);return r.json()}
+async function nvVisitarDestaque(){try{const p=(await nvPublico('perfis?select=id&destaque=eq.true&order=nivel.desc&limit=1'))?.[0];if(!p)return toast('O café modelo ainda não abriu');nvVisitar(p.id,1)}catch(e){toast('Sem conexão agora')}}
+async function nvVisitar(id,pub){
  if(VISITA)return;let p;
- try{p=(await nvApi('perfis?select=nome,nivel,vitrine&id=eq.'+id))?.[0]}catch(e){return toast('Sem conexão agora')}
+ try{const q='perfis?select=nome,nivel,vitrine&id=eq.'+id;p=(NV&&!pub?await nvApi(q):await nvPublico(q))?.[0]}catch(e){return toast('Sem conexão agora')}
  if(!p||!p.vitrine)return toast('Esse café ainda não abriu para visitas');
  closeSheet();if(typeof edit!=='undefined'&&edit)setEdit(false);
  VISITA={S:S,ents:ents.slice(),save:save,open:openSheet,nome:p.nome};
@@ -182,18 +184,19 @@ async function nvVisitar(id){
  $('nvVolta').onclick=nvVoltar;sfx('pop')
 }
 function nvVoltar(){
- if(!VISITA)return;S=VISITA.S;ents.length=0;ents.push(...VISITA.ents);save=VISITA.save;openSheet=VISITA.open;VISITA=null;
+ if(!VISITA)return;S=VISITA.S;F=S.n||8;ents.length=0;ents.push(...VISITA.ents);save=VISITA.save;openSheet=VISITA.open;VISITA=null;
  document.body.classList.remove('visitando');$('nvVis')?.remove();
  try{buildScenery();syncWaiters();STARS=cafeStars();hud();renderBar();resize();center()}catch(e){console.warn(e)}
  setTimeout(()=>{openSheet('nuvem')},250)
 }
 
 // ---------- tela ----------
+const nvRei=()=>`<div class="row nvRei"><div style="font-size:32px;text-align:center">👑</div><div><div class="t">King's Café <span class="nvTag">amigo de todos</span></div><div class="s">O café modelo do Darling Café, tudo no máximo. Entre e se inspire!</div></div><button class="btn" data-nv="rei">Visitar</button></div>`;
 function nuvemTela(B){
  $('shT').textContent='Amigos e ranking';
  if(!nvOk()){B.innerHTML='<p class="note">A conta online ainda não foi configurada neste jogo.</p>';return}
  if(!NV||nvPasso==='novasenha'){
-  B.innerHTML=`<div class="row"><div style="font-size:34px;text-align:center">☁️</div><div><div class="t">Entre para jogar online</div><div class="s">Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Crie uma conta com e-mail e senha.</div></div><span></span></div>`+
+  B.innerHTML=nvRei()+`<div class="row"><div style="font-size:34px;text-align:center">☁️</div><div><div class="t">Entre para jogar online</div><div class="s">Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Crie uma conta com e-mail e senha.</div></div><span></span></div>`+
   (()=>{const olho='<button class="nvOlho" data-nv="olho" aria-label="Mostrar senha">👁</button>',tp=nvVer?'text':'password',em=`<input id="nvEm" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${nvEsc(nvEmail)}">`,bt=(k,t)=>`<button class="btn nvBig" data-nv="${k}" ${nvBusy?'disabled':''}>${nvBusy?'Aguarde...':t}</button>`;
    if(nvPasso==='criar')return`<div class="nvTabs"><button data-nv="p-entrar">Entrar</button><button class="on">Criar conta</button></div><div class="nvG">${em}<div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6)">${olho}</div><input id="nvS2" type="${tp}" autocomplete="new-password" placeholder="Repita a senha">${bt('criar','Criar conta')}</div>`;
    if(nvPasso==='esqueci')return`<div class="nvG"><p class="note" style="margin:0">Digite o e-mail da conta. Mandamos um link para você criar uma senha nova.</p>${em}${bt('esqueci','Mandar link')}<p class="note" style="margin:0"><button class="nvLink" data-nv="p-entrar">Voltar para Entrar</button></p></div>`;
@@ -203,7 +206,7 @@ function nuvemTela(B){
   return
  }
  const abas=`<div class="chips"><button data-nva="rank" class="${nvAba==='rank'?'on':''}">🏆 Ranking</button><button data-nva="amigos" class="${nvAba==='amigos'?'on':''}">👥 Amigos${nvRec.length?` (${nvRec.length})`:''}</button><button data-nva="conta" class="${nvAba==='conta'?'on':''}">☁️ Conta</button></div>`;
- let h=abas;
+ let h=abas+(nvAba!=='conta'?nvRei():'');
  if(nvAba==='rank'){
   if(!nvRank){h+='<p class="note">Carregando ranking...</p>';nvCarregarRank()}
   else if(nvRank.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvRank.erro)}</p>`;
@@ -242,6 +245,7 @@ $('shB').addEventListener('click',async e=>{
  if(a==='criar')return nvCriar();
  if(a==='esqueci')return nvEsqueci();
  if(a==='novasenha')return nvNovaSenha();
+ if(a==='rei')return nvVisitarDestaque();
  if(a==='add')return nvAddAmigo();
  if(a==='pega')return nvPegarPresentes();
  if(a==='copia'){try{await navigator.clipboard.writeText(NV.codigo);toast('Código copiado!')}catch(err){toast('Seu código: '+NV.codigo)}return}
@@ -254,7 +258,7 @@ $('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem'||e.t
 (()=>{
  const b=document.createElement('button');b.id='socB';b.setAttribute('aria-label','Amigos e ranking');b.innerHTML='👥<span class="badge" id="socN"></span>';
  ($('jornB')?.parentNode||document.body).appendChild(b);b.onclick=()=>{sfx('pop');openSheet('nuvem')};
- const en={"Amigos e ranking":"Friends & ranking","Entre para jogar online":"Sign in to play online","Enviar código":"Send code","Entrar":"Sign in","Enviando...":"Sending...","Entrando...":"Signing in...","Usar outro e-mail":"Use another email","Mandar o código de novo":"Send the code again","🏆 Ranking":"🏆 Ranking","☁️ Conta":"☁️ Account","Carregando ranking...":"Loading ranking...","Carregando amigos...":"Loading friends...","Visitar":"Visit","Adicionar":"Add","Copiar":"Copy","🎁 Presente":"🎁 Gift","Enviado hoje":"Sent today","Presentes recebidos":"Gifts received","Pegar":"Claim","Conta conectada":"Account connected","Salvar agora":"Save now","Salvar":"Save","Sair da conta":"Sign out","Sair":"Sign out","Voltar ao meu café":"Back to my café","Qual café você quer usar?":"Which café do you want to use?","Usar o da nuvem":"Use the cloud one","Usar o deste aparelho":"Use this device's","Manter este":"Keep this one","☁️ Conta conectada!":"☁️ Account connected!","Código copiado!":"Code copied!","☁️ Salvo na nuvem!":"☁️ Saved to the cloud!","Sem conexão agora":"No connection right now","Carregando seu café...":"Loading your café...","Código do amigo":"Friend's code","sem estrelas":"no stars","Manda o café deste aparelho para a nuvem":"Sends this device's café to the cloud","O café continua neste aparelho":"The café stays on this device","Cancelar":"Cancel","Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.":"Your email is not shown to other players. They only see your café name.","Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.":"The top 50 cafés by level. Tap Visit to see a café.","Você ainda não tem amigos aqui. Mande seu código para alguém!":"You have no friends here yet. Send your code to someone!","Passe para os amigos. Eles digitam aqui para adicionar você.":"Share it with friends. They type it here to add you.","O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.":"The game saves to the cloud every minute and when you close it. To play on another phone, sign in there with the same email.","Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.":"Your café is saved to the cloud, you join the ranking, add friends, visit their cafés and swap gifts. No password: we email you a sign-in link."};
+ const en={"Amigos e ranking":"Friends & ranking","Entre para jogar online":"Sign in to play online","Enviar código":"Send code","Entrar":"Sign in","Enviando...":"Sending...","Entrando...":"Signing in...","Usar outro e-mail":"Use another email","Mandar o código de novo":"Send the code again","🏆 Ranking":"🏆 Ranking","☁️ Conta":"☁️ Account","Carregando ranking...":"Loading ranking...","Carregando amigos...":"Loading friends...","Visitar":"Visit","O café modelo do Darling Café, tudo no máximo. Entre e se inspire!":"The Darling Café model café, everything maxed out. Come in and get inspired!","amigo de todos":"everyone's friend","O café modelo ainda não abriu":"The model café is not open yet","Adicionar":"Add","Copiar":"Copy","🎁 Presente":"🎁 Gift","Enviado hoje":"Sent today","Presentes recebidos":"Gifts received","Pegar":"Claim","Conta conectada":"Account connected","Salvar agora":"Save now","Salvar":"Save","Sair da conta":"Sign out","Sair":"Sign out","Voltar ao meu café":"Back to my café","Qual café você quer usar?":"Which café do you want to use?","Usar o da nuvem":"Use the cloud one","Usar o deste aparelho":"Use this device's","Manter este":"Keep this one","☁️ Conta conectada!":"☁️ Account connected!","Código copiado!":"Code copied!","☁️ Salvo na nuvem!":"☁️ Saved to the cloud!","Sem conexão agora":"No connection right now","Carregando seu café...":"Loading your café...","Código do amigo":"Friend's code","sem estrelas":"no stars","Manda o café deste aparelho para a nuvem":"Sends this device's café to the cloud","O café continua neste aparelho":"The café stays on this device","Cancelar":"Cancel","Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.":"Your email is not shown to other players. They only see your café name.","Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.":"The top 50 cafés by level. Tap Visit to see a café.","Você ainda não tem amigos aqui. Mande seu código para alguém!":"You have no friends here yet. Send your code to someone!","Passe para os amigos. Eles digitam aqui para adicionar você.":"Share it with friends. They type it here to add you.","O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.":"The game saves to the cloud every minute and when you close it. To play on another phone, sign in there with the same email.","Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.":"Your café is saved to the cloud, you join the ranking, add friends, visit their cafés and swap gifts. No password: we email you a sign-in link."};
  Object.assign(en,{"Criar conta": "Create account", "Esqueci minha senha": "Forgot my password", "Mandar link": "Send link", "Voltar para Entrar": "Back to Sign in", "Salvar senha": "Save password", "Aguarde...": "Please wait...", "Sua senha": "Your password", "Repita a senha": "Repeat the password", "Crie uma senha (mínimo 6)": "Create a password (at least 6)", "Senha nova (mínimo 6)": "New password (at least 6)", "Crie sua senha nova.": "Create your new password.", "Crie uma conta com e-mail e senha.": "Create an account with email and password.", "E-mail ou senha errados.": "Wrong email or password.", "Conta criada!": "Account created!", "☁️ Conta criada!": "☁️ Account created!", "🔑 Senha nova salva!": "🔑 New password saved!", "Digite sua senha.": "Type your password.", "As duas senhas estão diferentes.": "The two passwords don't match.", "A senha precisa ter pelo menos 6 caracteres.": "The password needs at least 6 characters."});
  try{for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
  setTimeout(()=>{if(NV&&nvOk()){nvConferirOutroAparelho();nvPresentes()}},4000);

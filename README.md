@@ -1,4 +1,4 @@
-# Darling Café — 2026.12.21.15
+# Darling Café — 2026.12.21.17
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
@@ -61,3 +61,7 @@ Arquivos novos: `interface.js` e `interface.css`.
 - Barra de baixo na paleta da marca (creme, café, rosa e sálvia), com ícones ilustrados e nome embaixo; o botão da aba aberta fica destacado.
 - Coluna da direita com botões redondos: Missões, Presente, Conquistas e Menu.
 - O Menu (três barrinhas coloridas) abre uma aba com Amigos, Ranking, Jornada, Arrumar e Ajustes.
+
+## King's Café — 2026.12.21.16
+
+Café modelo aberto a todos: o botão 👑 Visitar, na tela Amigos e ranking, funciona até sem login. No banco, o perfil com `destaque = true` é o café modelo.

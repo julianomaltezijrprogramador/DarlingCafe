@@ -44,6 +44,14 @@ const JORNADA=[
  [25,'Cozinha de mestre','Alcance o nível 25','lv',25,'item','fogao3'],
  [25,'Lenda da cafeteria','Alcance o nível 25','lv',25,'chest','diamante']
 ].map(([lv,n,d,k,g,r,v],i)=>({id:'j'+i,lv,n,d,k,g,r,v}));
+// Bancadas de prêmio: ids próprios para não mudar o progresso já salvo
+[[2,'Mais um balcão','Atenda 15 clientes','served',15,'item','balcao'],
+ [6,'Balcão de apoio','Prepare 40 receitas','cooked',40,'item','balcao'],
+ [12,'Linha de serviço','Alcance o nível 12','lv',12,'item','balcao'],
+ [18,'Serviço rápido','Atenda 800 clientes','served',800,'item','balcao'],
+ [24,'Balcão de mestre','Conclua 50 entregas','deliv',50,'item','balcao']
+].forEach(([lv,n,d,k,g,r,v],i)=>JORNADA.push({id:'jb'+i,lv,n,d,k,g,r,v}));
+JORNADA.sort((a,b)=>a.lv-b.lv);
 function jornadaInit(){
  S.jornada??={got:{}};
  // Gerente é um desbloqueio do nível 10, mesmo se o jogador ainda não abrir a jornada.

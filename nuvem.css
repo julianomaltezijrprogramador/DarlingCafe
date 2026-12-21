@@ -36,3 +36,6 @@ body.visitando #bar,body.visitando #zoomCol,body.visitando #misB,body.visitando 
 .nvPw input{padding-right:52px}
 .nvOlho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:36px;border:0;background:none;font-size:20px;cursor:pointer;opacity:.75}
 .nvBig{width:100%;min-height:50px!important;font-size:17px!important}
+.nvRei{background:linear-gradient(135deg,#fff6e6,#f9e0c7)!important;border-color:#c6905a!important;box-shadow:0 3px 0 #c6905a!important}
+.nvRei .t{color:#8b5545}
+.nvTag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#738B72;color:#fff;font-size:11px;vertical-align:2px}
