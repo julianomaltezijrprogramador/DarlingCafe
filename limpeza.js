@@ -2,16 +2,28 @@
 (()=>{
  const temGarcom=()=>ents.some(x=>x.k==='wt'||x.k==='w');
  const menos=()=>!!(S&&S.menosFx);
- // a garçonete "marca" no máximo 2 clientes por vez (os que está levando + os próximos da vez); o resto continua com balão
+ // a garçonete "marca" no máximo 5 clientes por vez (os que está levando + os próximos da vez); o resto continua com balão
  let mkT=-1,mk=new Set();
  function marcados(){
   if(mkT===T)return mk;mkT=T;mk=new Set();
   const g=ents.filter(x=>x.k==='wt'||x.k==='w');if(!g.length)return mk;
   let iLevando=0;for(const w of g){if(w.job&&w.job.c)iLevando++;iLevando+=(w.jobs||[]).filter(j=>j.c).length}
-  const iVagas=Math.max(0,2-iLevando);
+  const iVagas=Math.max(0,5-iLevando);
   ents.filter(c=>c.k==='c'&&c.st==='sit'&&!c.wa&&c.want&&c.wtOk&&custReady(c)).slice(0,iVagas).forEach(c=>mk.add(c));
   return mk
  }
+
+ // quando o jogador toca num balão, o atendimento é dividido entre ele e a garçonete
+ const fila=x=>x?((x.job?1:0)+(x.jobs||[]).length):99;
+ let bVez=0;
+ const scOrig=serveCust;
+ serveCust=function(c,by,quiet){
+  // só passa para ela quem já estava na porcentagem de ajuda dela (wtOk), então a % nunca passa do nível dela
+  if(!by&&c&&!c.wa&&c.wtOk){const w=ents.find(x=>x.k==='wt'),p=player();
+   if(w&&p){const iW=fila(w),iP=fila(p);
+    if(iW<5&&(iW<iP||(iW===iP&&(bVez^=1))))by=w}}
+  return scOrig.call(this,c,by,quiet)
+ };
 
  const qbOrig=queueBub;
  queueBub=function(e,bx,by,em,fade){
