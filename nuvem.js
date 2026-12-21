@@ -177,7 +177,7 @@ async function nvVisitar(id,pub){
  save=()=>{};openSheet=()=>{};
  let v;try{v=migrate({...fresh(),...JSON.parse(JSON.stringify(p.vitrine)),tut:99,wb:1,rv:S.rv,coins:0})}catch(e){VISITA.erro=1}
  if(!v){nvVoltar();return toast('Não deu para abrir esse café')}
- S=v;ents.length=0;try{buildScenery();syncWaiters();STARS=cafeStars();hud();resize();center()}catch(e){console.warn(e)}
+ v.trilha??={lv:1,feitos:0,baus:0};v.jornada??={got:{}};v.stats??={};v.daily??={d:'',m:[],chest:0};S=v;ents.length=0;try{buildScenery();syncWaiters();STARS=cafeStars();hud();resize();center()}catch(e){console.warn(e)}
  document.body.classList.add('visitando');
  let b=$('nvVis');if(!b){b=document.createElement('div');b.id='nvVis';document.body.appendChild(b)}
  b.innerHTML=`<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel} · visitando</span></div><button id="nvVolta">Voltar ao meu café</button>`;
