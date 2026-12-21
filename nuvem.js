@@ -2,7 +2,7 @@
 const NUVEM_URL='https://ojkrljywmrfyvzcfspmn.supabase.co';
 const NUVEM_KEY='sb_publishable__EPy1EA2IkHyOqt0jWQ2pg_wWwBNpGc';
 const NV_SES='dc-sessao',NV_ULT='dc-nuvem-ult',NV_PRESENTE=100;
-let NV=null,nvAba='rank',nvEmail='',nvPasso='email',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
+let nvVer=0,NV=null,nvAba='rank',nvEmail='',nvPasso='entrar',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
 const nvOk=()=>!/COLE_/.test(NUVEM_KEY);
 try{NV=JSON.parse(localStorage.getItem(NV_SES))}catch(e){NV=null}
 const nvGuarda=()=>{try{NV?localStorage.setItem(NV_SES,JSON.stringify(NV)):localStorage.removeItem(NV_SES)}catch(e){}};
@@ -29,18 +29,55 @@ async function nvApi(caminho,{metodo='GET',corpo,prefer,keep}={}){
 }
 
 // ---------- entrar / sair ----------
-async function nvEnviarCodigo(){
- const em=($('nvEm')?.value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
- nvEmail=em;nvBusy=1;nvMsg='';renderSheet();
- try{await nvAuth('otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em,create_user:true});nvPasso='codigo';nvMsg='Enviamos um e-mail para '+em+'. Toque no link do e-mail ou digite aqui o código, se vier um. Pode levar 1 minuto. Olhe também o spam.'}
- catch(e){nvMsg=/rate|seconds|limit/i.test(e.message)?'Muitos pedidos de código. Espere um pouco e tente de novo.':'Não deu para enviar: '+e.message}
+const nvRedir=()=>encodeURIComponent(location.origin+location.pathname);
+function nvErro(m){m=String(m||'');
+ if(/invalid login/i.test(m))return 'E-mail ou senha errados.';
+ if(/already registered|already been registered|exists/i.test(m))return 'Esse e-mail já tem conta. Toque em Entrar.';
+ if(/not confirmed/i.test(m))return 'Falta confirmar o e-mail: toque no link que enviamos (olhe o spam).';
+ if(/password.*(6|short|weak|characters)/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
+ if(/rate|seconds|limit|security purposes/i.test(m))return 'Muitas tentativas. Espere um pouco e tente de novo.';
+ if(/fetch|network/i.test(m))return 'Sem internet agora.';
+ return 'Não deu: '+m}
+const nvCampos=()=>({em:($('nvEm')?.value||'').trim().toLowerCase(),se:$('nvSe')?.value||'',s2:$('nvS2')?.value||''});
+async function nvEntrar(){
+ const {em,se}=nvCampos();nvEmail=em;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
+ if(!se){nvMsg='Digite sua senha.';return renderSheet()}
+ nvBusy=1;nvMsg='';renderSheet();
+ try{nvSessao(await nvAuth('token?grant_type=password',{email:em,password:se}));nvMsg='';sfx('level');toast('☁️ Conta conectada!');nvBusy=0;await nvAoEntrar();nvPresentes()}
+ catch(e){nvMsg=nvErro(e.message)}
  nvBusy=0;renderSheet()
 }
-async function nvConfirmar(){
- const cd=($('nvCd')?.value||'').replace(/\D/g,'');if(cd.length<6){nvMsg='O código tem 6 números.';return renderSheet()}
+async function nvCriar(){
+ const {em,se,s2}=nvCampos();nvEmail=em;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){nvMsg='Digite um e-mail válido.';return renderSheet()}
+ if(se.length<6){nvMsg='A senha precisa ter pelo menos 6 caracteres.';return renderSheet()}
+ if(se!==s2){nvMsg='As duas senhas estão diferentes.';return renderSheet()}
  nvBusy=1;nvMsg='';renderSheet();
- try{nvSessao(await nvAuth('verify',{type:'email',email:nvEmail,token:cd}));nvPasso='email';nvMsg='';sfx('level');toast('☁️ Conta conectada!');await nvAoEntrar()}
- catch(e){nvMsg='Código errado ou vencido. Confira ou peça outro.'}
+ try{const j=await nvAuth('signup?redirect_to='+nvRedir(),{email:em,password:se});
+  if(j.access_token){nvSessao(j);sfx('level');toast('☁️ Conta criada!');nvBusy=0;nvPasso='entrar';await nvAoEntrar();nvPresentes()}
+  else if(j.identities&&!j.identities.length){nvPasso='entrar';nvMsg='Esse e-mail já tem conta. Digite a senha e toque em Entrar.'}
+  else{nvPasso='entrar';nvMsg='Conta criada! Enviamos um link para '+em+'. Toque nele para confirmar e depois entre aqui com a senha.'}
+ }catch(e){nvMsg=nvErro(e.message)}
+ nvBusy=0;renderSheet()
+}
+async function nvEsqueci(){
+ const {em}=nvCampos();nvEmail=em;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){nvMsg='Digite o e-mail da sua conta.';return renderSheet()}
+ nvBusy=1;nvMsg='';renderSheet();
+ try{await nvAuth('recover?redirect_to='+nvRedir(),{email:em});nvMsg='Se esse e-mail tiver conta, chega um link em 1 minuto. Toque nele para criar uma senha nova (olhe o spam).'}
+ catch(e){nvMsg=nvErro(e.message)}
+ nvBusy=0;renderSheet()
+}
+async function nvNovaSenha(){
+ const {se,s2}=nvCampos();
+ if(se.length<6){nvMsg='A senha precisa ter pelo menos 6 caracteres.';return renderSheet()}
+ if(se!==s2){nvMsg='As duas senhas estão diferentes.';return renderSheet()}
+ nvBusy=1;nvMsg='';renderSheet();
+ try{const r=await fetch(NUVEM_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:NUVEM_KEY,Authorization:'Bearer '+await nvToken(),'Content-Type':'application/json'},body:JSON.stringify({password:se})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.message||('Erro '+r.status));
+  nvPasso='entrar';nvMsg='';sfx('level');toast('🔑 Senha nova salva!')
+ }catch(e){nvMsg=nvErro(e.message)}
  nvBusy=0;renderSheet()
 }
 function nvSair(){NV=null;nvGuarda();try{localStorage.removeItem(NV_ULT)}catch(e){}nvRank=nvAmigos=null;nvRec=[];nvBadge();toast('Você saiu da conta. O café continua salvo neste aparelho.');renderSheet()}
@@ -52,7 +89,8 @@ function nvSair(){NV=null;nvGuarda();try{localStorage.removeItem(NV_ULT)}catch(e
  history.replaceState(null,'',location.pathname+location.search);
  try{const r=await fetch(NUVEM_URL+'/auth/v1/user',{headers:{apikey:NUVEM_KEY,Authorization:'Bearer '+at}});const u=await r.json();if(!r.ok||!u.id)throw 0;
   nvSessao({access_token:at,refresh_token:rt,expires_in:+h.get('expires_in')||3600,user:u});
-  setTimeout(async()=>{toast('☁️ Conta conectada!');await nvAoEntrar();nvPresentes()},2500)
+  const rec=h.get('type')==='recovery';if(rec)nvPasso='novasenha';
+  setTimeout(async()=>{toast(rec?'Crie sua senha nova':'☁️ Conta conectada!');if(rec)openSheet('nuvem');await nvAoEntrar();nvPresentes()},2500)
  }catch(e){setTimeout(()=>toast('Não deu para entrar pelo link. Tente de novo.'),2500)}
 })();
 
@@ -154,10 +192,13 @@ function nvVoltar(){
 function nuvemTela(B){
  $('shT').textContent='Amigos e ranking';
  if(!nvOk()){B.innerHTML='<p class="note">A conta online ainda não foi configurada neste jogo.</p>';return}
- if(!NV){
-  B.innerHTML=`<div class="row"><div style="font-size:34px;text-align:center">☁️</div><div><div class="t">Entre para jogar online</div><div class="s">Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.</div></div><span></span></div>`+
-  (nvPasso==='email'?`<div class="nvF"><input id="nvEm" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${nvEsc(nvEmail)}"><button class="btn" data-nv="envia" ${nvBusy?'disabled':''}>${nvBusy?'Enviando...':'Enviar código'}</button></div>`
-  :`<div class="nvF"><input id="nvCd" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código do e-mail (se vier)"><button class="btn" data-nv="confirma" ${nvBusy?'disabled':''}>${nvBusy?'Entrando...':'Entrar'}</button></div><p class="note"><button class="nvLink" data-nv="outro">Usar outro e-mail</button> · <button class="nvLink" data-nv="reenvia">Mandar o código de novo</button></p>`)+
+ if(!NV||nvPasso==='novasenha'){
+  B.innerHTML=`<div class="row"><div style="font-size:34px;text-align:center">☁️</div><div><div class="t">Entre para jogar online</div><div class="s">Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Crie uma conta com e-mail e senha.</div></div><span></span></div>`+
+  (()=>{const olho='<button class="nvOlho" data-nv="olho" aria-label="Mostrar senha">👁</button>',tp=nvVer?'text':'password',em=`<input id="nvEm" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${nvEsc(nvEmail)}">`,bt=(k,t)=>`<button class="btn nvBig" data-nv="${k}" ${nvBusy?'disabled':''}>${nvBusy?'Aguarde...':t}</button>`;
+   if(nvPasso==='criar')return`<div class="nvTabs"><button data-nv="p-entrar">Entrar</button><button class="on">Criar conta</button></div><div class="nvG">${em}<div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6)">${olho}</div><input id="nvS2" type="${tp}" autocomplete="new-password" placeholder="Repita a senha">${bt('criar','Criar conta')}</div>`;
+   if(nvPasso==='esqueci')return`<div class="nvG"><p class="note" style="margin:0">Digite o e-mail da conta. Mandamos um link para você criar uma senha nova.</p>${em}${bt('esqueci','Mandar link')}<p class="note" style="margin:0"><button class="nvLink" data-nv="p-entrar">Voltar para Entrar</button></p></div>`;
+   if(nvPasso==='novasenha')return`<div class="nvG"><p class="note" style="margin:0">Crie sua senha nova.</p><div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="new-password" placeholder="Senha nova (mínimo 6)">${olho}</div><input id="nvS2" type="${tp}" autocomplete="new-password" placeholder="Repita a senha">${bt('novasenha','Salvar senha')}</div>`;
+   return`<div class="nvTabs"><button class="on">Entrar</button><button data-nv="p-criar">Criar conta</button></div><div class="nvG">${em}<div class="nvPw"><input id="nvSe" type="${tp}" autocomplete="current-password" placeholder="Sua senha">${olho}</div>${bt('entrar','Entrar')}<p class="note" style="margin:0;text-align:center"><button class="nvLink" data-nv="p-esqueci">Esqueci minha senha</button></p></div>`})()+
   (nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+'<p class="note">Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.</p>';
   return
  }
@@ -195,22 +236,26 @@ $('shB').addEventListener('click',async e=>{
  if(d.nvgift)return nvPresentear(d.nvgift,d.nome);
  if(d.nvdel){if(t.classList.contains('arm'))return nvTirarAmigo(d.nvdel);t.classList.add('arm');t.textContent='Tirar?';return}
  const a=d.nv;
- if(a==='envia'||a==='reenvia')return nvEnviarCodigo();
- if(a==='confirma')return nvConfirmar();
- if(a==='outro'){nvPasso='email';nvMsg='';return renderSheet()}
+ if(a&&a.startsWith('p-')){const {em}=nvCampos();if(em)nvEmail=em;nvPasso=a.slice(2);nvMsg='';return renderSheet()}
+ if(a==='olho'){const v=[$('nvSe')?.value,$('nvS2')?.value],em=$('nvEm')?.value;nvVer=!nvVer;renderSheet();if($('nvSe'))$('nvSe').value=v[0]||'';if($('nvS2'))$('nvS2').value=v[1]||'';if($('nvEm')&&em!=null)$('nvEm').value=em;return}
+ if(a==='entrar')return nvEntrar();
+ if(a==='criar')return nvCriar();
+ if(a==='esqueci')return nvEsqueci();
+ if(a==='novasenha')return nvNovaSenha();
  if(a==='add')return nvAddAmigo();
  if(a==='pega')return nvPegarPresentes();
  if(a==='copia'){try{await navigator.clipboard.writeText(NV.codigo);toast('Código copiado!')}catch(err){toast('Seu código: '+NV.codigo)}return}
  if(a==='salva'){try{await nvEnviar();toast('☁️ Salvo na nuvem!');renderSheet()}catch(err){toast('Não deu para salvar: '+err.message)}return}
  if(a==='sair')return nvPerguntar('Sair da conta?','O café continua salvo neste aparelho. Para voltar, é só entrar de novo com o mesmo e-mail.','Sair','Cancelar',nvSair)
 });
-$('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem')return;if(e.target.id==='nvEm')nvEnviarCodigo();else if(e.target.id==='nvCd')nvConfirmar();else if(e.target.id==='nvAm')nvAddAmigo()});
+$('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem'||e.target.tagName!=='INPUT')return;if(e.target.id==='nvAm')return nvAddAmigo();({entrar:nvEntrar,criar:nvCriar,esqueci:nvEsqueci,novasenha:nvNovaSenha}[nvPasso]||(()=>{}))()});
 
 // botão lateral e textos em inglês
 (()=>{
  const b=document.createElement('button');b.id='socB';b.setAttribute('aria-label','Amigos e ranking');b.innerHTML='👥<span class="badge" id="socN"></span>';
  ($('jornB')?.parentNode||document.body).appendChild(b);b.onclick=()=>{sfx('pop');openSheet('nuvem')};
  const en={"Amigos e ranking":"Friends & ranking","Entre para jogar online":"Sign in to play online","Enviar código":"Send code","Entrar":"Sign in","Enviando...":"Sending...","Entrando...":"Signing in...","Usar outro e-mail":"Use another email","Mandar o código de novo":"Send the code again","🏆 Ranking":"🏆 Ranking","☁️ Conta":"☁️ Account","Carregando ranking...":"Loading ranking...","Carregando amigos...":"Loading friends...","Visitar":"Visit","Adicionar":"Add","Copiar":"Copy","🎁 Presente":"🎁 Gift","Enviado hoje":"Sent today","Presentes recebidos":"Gifts received","Pegar":"Claim","Conta conectada":"Account connected","Salvar agora":"Save now","Salvar":"Save","Sair da conta":"Sign out","Sair":"Sign out","Voltar ao meu café":"Back to my café","Qual café você quer usar?":"Which café do you want to use?","Usar o da nuvem":"Use the cloud one","Usar o deste aparelho":"Use this device's","Manter este":"Keep this one","☁️ Conta conectada!":"☁️ Account connected!","Código copiado!":"Code copied!","☁️ Salvo na nuvem!":"☁️ Saved to the cloud!","Sem conexão agora":"No connection right now","Carregando seu café...":"Loading your café...","Código do amigo":"Friend's code","sem estrelas":"no stars","Manda o café deste aparelho para a nuvem":"Sends this device's café to the cloud","O café continua neste aparelho":"The café stays on this device","Cancelar":"Cancel","Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.":"Your email is not shown to other players. They only see your café name.","Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.":"The top 50 cafés by level. Tap Visit to see a café.","Você ainda não tem amigos aqui. Mande seu código para alguém!":"You have no friends here yet. Send your code to someone!","Passe para os amigos. Eles digitam aqui para adicionar você.":"Share it with friends. They type it here to add you.","O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.":"The game saves to the cloud every minute and when you close it. To play on another phone, sign in there with the same email.","Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.":"Your café is saved to the cloud, you join the ranking, add friends, visit their cafés and swap gifts. No password: we email you a sign-in link."};
+ Object.assign(en,{"Criar conta": "Create account", "Esqueci minha senha": "Forgot my password", "Mandar link": "Send link", "Voltar para Entrar": "Back to Sign in", "Salvar senha": "Save password", "Aguarde...": "Please wait...", "Sua senha": "Your password", "Repita a senha": "Repeat the password", "Crie uma senha (mínimo 6)": "Create a password (at least 6)", "Senha nova (mínimo 6)": "New password (at least 6)", "Crie sua senha nova.": "Create your new password.", "Crie uma conta com e-mail e senha.": "Create an account with email and password.", "E-mail ou senha errados.": "Wrong email or password.", "Conta criada!": "Account created!", "☁️ Conta criada!": "☁️ Account created!", "🔑 Senha nova salva!": "🔑 New password saved!", "Digite sua senha.": "Type your password.", "As duas senhas estão diferentes.": "The two passwords don't match.", "A senha precisa ter pelo menos 6 caracteres.": "The password needs at least 6 characters."});
  try{for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
  setTimeout(()=>{if(NV&&nvOk()){nvConferirOutroAparelho();nvPresentes()}},4000);
  setInterval(()=>{if(NV&&document.visibilityState==='visible')nvPresentes()},180000);

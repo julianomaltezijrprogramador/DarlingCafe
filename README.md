@@ -1,4 +1,4 @@
-# Darling Café — 2026.12.21.13
+# Darling Café — 2026.12.21.15
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
@@ -40,7 +40,7 @@ O identificador de salvamento `cafe-cantinho-v1` foi mantido. **Não exclua os d
 
 Arquivos novos: `nuvem.js`, `nuvem.css` e `supabase.sql`. O botão 👥 na coluna da esquerda abre **Amigos e ranking**.
 
-- Entrada sem senha: o jogador digita o e-mail e recebe um código de 6 números.
+- Login com e-mail e senha (criar conta, entrar e "esqueci minha senha"). As senhas ficam no Supabase Auth, nunca nas tabelas do jogo.
 - O café é salvo na nuvem a cada minuto e ao fechar o jogo. Em outro aparelho, basta entrar com o mesmo e-mail.
 - Ranking dos 50 melhores cafés por nível, com botão para visitar.
 - Amigos por código, visita ao café deles e presente de 100 moedas por amigo, uma vez por dia.
@@ -54,3 +54,10 @@ Configuração (uma vez):
 ## Verificação
 
 Verificados: sintaxe dos JavaScript, manifesto JSON, nomes dos arquivos usados no HTML, integridade do ZIP e interações básicas (abertura, salão, inventário e Cardápio) em prévia móvel 360/390px via Chromium. É importante validar o comportamento do PWA publicado no Android e no iPhone.
+
+## Interface nova — 2026.12.21.14
+
+Arquivos novos: `interface.js` e `interface.css`.
+- Barra de baixo na paleta da marca (creme, café, rosa e sálvia), com ícones ilustrados e nome embaixo; o botão da aba aberta fica destacado.
+- Coluna da direita com botões redondos: Missões, Presente, Conquistas e Menu.
+- O Menu (três barrinhas coloridas) abre uma aba com Amigos, Ranking, Jornada, Arrumar e Ajustes.
