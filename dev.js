@@ -10,6 +10,7 @@
   <div class="dvInfo"><span>💰 ${fmtN(S.coins)}</span><span>⭐ Nível ${S.lv}</span><span>🏅 ${est}★ · ${S.critOk||0}/${req}</span><span>📦 Caixote ${cx}/2</span></div>`
   +card('💰','Recursos','Moedas, nível e XP',bt('c50k','+50.000 moedas')+bt('c1m','+1.000.000 moedas')+bt('lv1','+1 nível')+bt('lv5','+5 níveis')+bt('xp','+200 XP'))
   +card('🎨','Liberar coisas','Tudo de visual, sem gastar moedas',bt('tudo','Liberar tudo','ok')+bt('skins','Skins de aparelho')+bt('roupas','Roupas')+bt('casa','Paredes, pisos e janelas')+bt('amb','Ambientes')+bt('excl','Exclusivos e raros'))
+  +card('🐾','Pets','Amizade vale para o pet aberto na tela Pets',bt('pt:todos','Liberar pets e roupas')+bt('pt:ami','+100 amizade')+bt('pt:tempo','Zerar esperas')+bt('ptela','Abrir tela Pets'))
   +card('🎁','Baús','Abrir mostra a animação de 4 toques',bt('ab:caixote','Abrir caixote')+bt('ab:bronze','Abrir bronze')+bt('ab:prata','Abrir prata')+bt('ab:ouro','Abrir ouro')+bt('ab:diamante','Abrir diamante')+bt('inv','1 de cada no inventário')+bt('cxcheio','Encher caixote (2/2)'))
   +card('🙋','Clientes especiais','Chamam na hora',bt('heli','🚁 Milionário')+bt('cl:famoso','⭐ Famoso (limusine)')+bt('cl:critico','🧐 Crítico')+bt('cl:disfarcado','🕵️ Crítico disfarçado')+bt('cl:vovo','👵 Vovó')+bt('cl:misterioso','❓ Mistério')+bt('cl:estudante','🎒 Estudante')+bt('amigo','💞 Visita de amigo')+bt('lotar','Encher o salão'))
   +card('🏅','Estrelas do café',`Agora: ${est}★ e ${S.critOk||0} de ${req} aprovações`,bt('st+','+1 estrela')+bt('ap+','+1 aprovação')+bt('rep','Simular reprovação')+bt('st0','Zerar estrelas','no'))
@@ -41,6 +42,8 @@
    case 'casa':liberar({casa:1});toast('Paredes, pisos e janelas liberados');break;
    case 'amb':liberar({amb:1});toast('Ambientes liberados');break;
    case 'excl':liberar({excl:1});toast('Exclusivos e raros liberados');break;
+   case 'pt':petsDev(v);toast('🐾 Feito');break;
+   case 'ptela':openSheet('pets');fecha=1;break;
    case 'ab':closeSheet();setTimeout(()=>abrirBauPremio(v),150);fecha=1;break;
    case 'inv':S.chestInventory=S.chestInventory||{};for(const c of ['bronze','prata','ouro','diamante'])S.chestInventory[c]=(S.chestInventory[c]||0)+1;toast('🎁 Baús no inventário');break;
    case 'cxcheio':S.caixa={n:2,t:Date.now()};toast('📦 Caixote cheio');break;

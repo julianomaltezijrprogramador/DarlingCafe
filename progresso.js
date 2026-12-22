@@ -54,9 +54,10 @@ function raridadeItem(k,d){
 function itensCafe(){
  lembrarItens();let a=[];
  for(const [k,d] of Object.entries(DEF)){
-  if(d.k==='cadeira')continue;
+  if(d.k==='cadeira'||d.pet)continue;
   a.push({k,n:d.n,g:!!S.album[k],r:raridadeItem(k,d),how:d.bau?'Nos baús':d.ev?'Evento de Natal':'Loja · Nv. '+(d.lv||1),icon:()=>img('o'+k)})
  }
+ for(const k in PETS)a.push({k:'pet'+k,n:PETS[k].n,g:petTem(k),r:raridadeItem(k==='dragao'?'':k,PETS[k]),how:'Loja · Pets · Nv. '+PETS[k].lv,icon:()=>'<img src="'+petIcone(k)+'" alt="">'});
  for(const [k,d] of Object.entries(OUTF)){
   if(d.lv===99)continue;
   const ex=[...EX_C,...EX_R].some(e=>e[0]==='out'&&e[1]===k);
@@ -70,7 +71,7 @@ function albumCafe(){
  const a=itensCafe(),n=a.filter(i=>i.g).length;
  const abas=[['todos','Todos'],['faltam','Faltam'],...raridadesCafe.map((r,i)=>[String(i),r])];
  const lista=a.filter(x=>filtroAlbum==='todos'||(filtroAlbum==='faltam'?!x.g:String(x.r)===filtroAlbum)).sort((a,b)=>b.r-a.r);
- return '<section class="casa"><small>ÁLBUM DO CAFÉ</small><strong>'+n+' de '+a.length+' descobertos</strong><progress value="'+n+'" max="'+a.length+'"></progress><div>Móveis, roupas, ambientes e paredes de baús. As cadeiras acompanham as mesas.</div></section><div class="chips">'+abas.map(([k,r])=>'<button class="'+(k===filtroAlbum?'on':'')+'" data-album="'+k+'">'+r+'</button>').join('')+'</div><div class="figurinhas">'+(lista.map(x=>'<article style="--rar:'+coresColecao[x.r]+'" class="'+(x.g?'tenho':'falta')+'"><small>'+raridadesCafe[x.r]+'</small><div>'+x.icon()+'</div><b>'+x.n+'</b><span class="album-owned">'+(x.g?'✓ Descoberto':'🔒 Não descoberto')+'</span><span class="album-source">Como conseguir: '+x.how+'</span></article>').join('')||'Nenhum item pendente.')+'</div>'
+ return '<section class="casa"><small>ÁLBUM DO CAFÉ</small><strong>'+n+' de '+a.length+' descobertos</strong><progress value="'+n+'" max="'+a.length+'"></progress><div>Móveis, pets, roupas, ambientes e paredes de baús. As cadeiras acompanham as mesas.</div></section><div class="chips">'+abas.map(([k,r])=>'<button class="'+(k===filtroAlbum?'on':'')+'" data-album="'+k+'">'+r+'</button>').join('')+'</div><div class="figurinhas">'+(lista.map(x=>'<article style="--rar:'+coresColecao[x.r]+'" class="'+(x.g?'tenho':'falta')+'"><small>'+raridadesCafe[x.r]+'</small><div>'+x.icon()+'</div><b>'+x.n+'</b><span class="album-owned">'+(x.g?'✓ Descoberto':'🔒 Não descoberto')+'</span><span class="album-source">Como conseguir: '+x.how+'</span></article>').join('')||'Nenhum item pendente.')+'</div>'
 }
 function postoCafe(px,py){
  let pos={x:px,y:py},min=Infinity;
