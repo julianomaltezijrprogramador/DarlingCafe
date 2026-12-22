@@ -91,5 +91,5 @@
  // a personagem fica feliz enquanto o amigo está no café
  try{const eoOrig=emoOf;emoOf=function(e){if(e&&e.amigo&&(e.st==='walk'||e.qi!=null))return'😊';return eoOrig.apply(this,arguments)}}catch(e){}
 
- try{const en={'Sem amigos para visitar':'No friends to visit'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
+ try{const en={'RESERVADO':'RESERVED','🪑 Cliente especial esperando uma mesa só para ele':'🪑 Special customer waiting for a table of their own','Sem amigos para visitar':'No friends to visit'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
 })();

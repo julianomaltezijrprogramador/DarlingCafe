@@ -1,7 +1,7 @@
 // Milionário chega de helicóptero: pousa ao lado da calçada, ele desce, toma o café e vai embora voando
 let HELI=null;
 (()=>{
- const HX=()=>F+3.4,HY=()=>DY()+6.2,ALT=300;
+ const HX=()=>F+3.4,HY=()=>Math.min(DY()+6.2,F-.8),ALT=300;
  const ez=k=>1-Math.pow(1-Math.min(1,Math.max(0,k)),3);
  function altura(){if(!HELI)return 0;const t=HELI.t;
   if(HELI.st==='in')return ALT*Math.pow(1-Math.min(1,t/3.6),1.6);
@@ -27,8 +27,8 @@ let HELI=null;
  function descer(){
   const n=ents.length;spawn('normal');if(ents.length===n)return false;
   const e=ents[ents.length-1],hy=HY();
-  e.x=F;e.y=hy;if(e.path)while(e.path.length&&e.path[0][1]>hy)e.path.shift();
-  e.rico=1;e.extraCafe=300;e.pat*=1.5;
+  e.x=F;e.y=hy;
+  e.rico=1;e.extraCafe=300;e.chair=null;const cs=usableChairs(e);if(cs.length)toChair(e,pick(cs));else{e.qi=-1;requeue()}e.pat*=1.5;
   e.look={...e.look,shirt:'#1d1f2b',pants:'#1d1f2b',acc:'oculosescuros'};
   HELI.e=e;
   const p=iso(HX()+.5,HY()+.5);for(let i=0;i<6;i++)part(p[0]-20,p[1]-10,'spark',{vy:rnd(-60,-20),vx:rnd(-30,30),life:.8,col:'#ffd23f'});

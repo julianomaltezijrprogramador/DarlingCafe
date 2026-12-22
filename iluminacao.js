@@ -16,7 +16,7 @@ function nightFx(){const n=LIT.n,du=LIT.dusk,dk=n*.42+WXD*.1,dkIn=n*.08;
  if(n<.05)return;ctx.save();ctx.globalCompositeOperation='lighter';
  const glow=(x,y,r,col,a,sy=1)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,sy);const g=ctx.createRadialGradient(0,0,1,0,0,r);g.addColorStop(0,`rgba(${col},${a*n})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()};
  const m=(b+F)/2,cm=iso(m,m);glow(cm[0],cm[1],N()*HW*.95,'255,185,105',.1,.5);
- const lp=iso(F+1.25,DY()-.8);glow(lp[0],lp[1]-64,60,'255,220,140',.6);glow(lp[0],lp[1],55,'255,210,130',.4,.5);
+ const lp=iso(F+1.25,.2);if(dlvOwn()){const mp=motoPoste();glow(mp[0]-11,mp[1]-84,42,'255,220,140',.36);glow(mp[0]-14,mp[1]+22,84,'255,210,130',.42,.5)}glow(lp[0],lp[1]-64,60,'255,220,140',.6);glow(lp[0],lp[1],55,'255,210,130',.4,.5);
  for(let u=1.2;u<N()-1.6;u+=3.4){const q=WP('L',u+1.4+.7,40);glow(q[0],q[1],42,'255,200,120',.3)}for(let u=4.4;u<N()-1.4;u+=3.4){const q=WP('R',u+.7,40);glow(q[0],q[1],42,'255,200,120',.3)}
  for(const o of S.objs){const c=iso(o.x+.5,o.y+.5);if(o.t==='luminaria'){glow(c[0],c[1]-46,70,'255,210,120',.32);glow(c[0],c[1],50,'255,200,110',.22,.5)}else if(o.t==='arvorenatal'||o.t==='arvoreluz')glow(c[0],c[1]-36,62,'255,150,200',.4);else if(o.t==='jukebox'||o.t==='globo'||o.t==='mesa9')glow(c[0],c[1]-30,52,'210,120,255',.32);else if(isStove(o)&&stoveState(o)==='cozinhando')glow(c[0],c[1]-20,42,'255,140,60',.38);else if(o.t==='mesa8'||o.t==='mesa10')glow(c[0],c[1]-34,30,'255,200,120',.5);else if(o.t==='aquario')glow(c[0],c[1]-30,36,'120,200,255',.35)}
  ctx.restore()}

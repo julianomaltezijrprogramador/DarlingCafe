@@ -42,5 +42,5 @@ function drawOutside(){grassDiamond();const n=N();
 function drawSidewalk(){const n=F,R=ROAD();P([iso(n,0),iso(n+1,0),iso(n+1,R+1),iso(n,R+1)],'#c9bba3',.8);for(let y=0;y<=R;y++)for(let a=0;a<2;a++)for(let c=0;c<2;c++){const x0=n+a*.5+.04,y0=y+c*.5+.04,h=hash(a+y*3,c+y),col=h<.33?'#ece3d3':h<.66?'#e3d8c6':'#f2eadc';P([iso(x0,y0),iso(x0+.42,y0),iso(x0+.42,y0+.42),iso(x0,y0+.42)],col,0);const t1=iso(x0+.03,y0+.03),t2=iso(x0+.39,y0+.03);line([t1,t2],'rgba(255,255,255,.5)',1)}
  line([iso(n+1,0),iso(n+1,R+1)],'#9c8b70',3);line([up(iso(n+1,0),1.5),up(iso(n+1,R+1),1.5)],'#d8ccb4',1.2);
  const lp=iso(n+1.25,.2);line([lp,up(lp,60)],'#3a3a44',3.4);const gl=.35+Math.sin(T*2)*.08,gr=ctx.createRadialGradient(lp[0],lp[1]-64,2,lp[0],lp[1]-64,32);gr.addColorStop(0,`rgba(255,230,140,${gl})`);gr.addColorStop(1,'rgba(255,230,140,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(lp[0],lp[1]-64,32,0,7);ctx.fill();E(lp[0],lp[1]-64,6,7,'#ffe58a',1.6)}
-function drawOutsideFront(){const n=F,cy=DY()+2.8;const bp=iso(n+1.9,cy+.4);box(n+1.4,cy,n+2.5,cy+.6,0,8,'#b8794a','#a86f3c','#8f5a30');drawCat({seed:2,path:[],st:'sleep',fur:'#f4a261',face:1},up(bp,10));
+function drawOutsideFront(){
  const trs=[...SCN.trees].sort((a,b)=>(a.x+a.y+(a.ty==='bld'?5.2:0))-(b.x+b.y+(b.ty==='bld'?5.2:0)));for(const t of trs)if(t.x+t.y>=B()+F&&!inCafe(t))drawTree(t)}
