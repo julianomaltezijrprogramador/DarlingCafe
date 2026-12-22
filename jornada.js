@@ -109,13 +109,13 @@ function jornadaPremiar(m){
 function jornadaPegar(id){
  const m=JORNADA.find(m=>m.id===id);
  if(!m||!jornadaPronta(m))return;
- S.jornada.got[id]=1; // marca antes de conceder, inclusive para baús
+ S.jornada.got[id]=1; // marca antes de conceder, inclusive para moedores
  jornadaPremiar(m);sfx('level');toast('🏆 Jornada: '+m.n+' concluída!');save();hud();renderSheet();
 }
 function jornadaPegarTudo(){
  const prontos=JORNADA.filter(jornadaPronta);
  if(!prontos.length)return toast('Nenhuma recompensa disponível para resgatar.');
- // Marcar antes de pagar impede resgates repetidos, inclusive quando há XP em baús.
+ // Marcar antes de pagar impede resgates repetidos, inclusive quando há XP em moedores.
  for(const m of prontos)S.jornada.got[m.id]=1;
  let totalMoedas=0,baus=0;
  for(const m of prontos){
@@ -124,9 +124,9 @@ function jornadaPegarTudo(){
   jornadaPremiar(m);
  }
  sfx('level');save();hud();renderSheet();
- toast('🏆 '+prontos.length+' prêmios recebidos!'+(totalMoedas?' +'+fmtN(totalMoedas)+' moedas':'')+(baus?' · '+baus+' baú(s)':'') );
+ toast('🏆 '+prontos.length+' prêmios recebidos!'+(totalMoedas?' +'+fmtN(totalMoedas)+' moedas':'')+(baus?' · '+baus+' moedor(es)':'') );
 }
-function jornadaPremio(m){return {item:'📦 '+(DEF[m.v]?.n||m.v)+' grátis (Inventário)',coins:'🪙 '+m.v+' moedas',mast:'⭐ +'+m.v+' maestria',chest:'🎁 Baú '+m.v,moto:'🛵 Melhoria grátis da moto',staff:'👩‍🍳 Melhoria de ajudante',staffge:'💼 Melhoria do gerente',manager:'💼 Gerente grátis'}[m.r]}
+function jornadaPremio(m){return {item:'📦 '+(DEF[m.v]?.n||m.v)+' grátis (Inventário)',coins:'🪙 '+m.v+' moedas',mast:'⭐ +'+m.v+' maestria',chest:'🎁 Moedor '+m.v,moto:'🛵 Melhoria grátis da moto',staff:'👩‍🍳 Melhoria de ajudante',staffge:'💼 Melhoria do gerente',manager:'💼 Gerente grátis'}[m.r]}
 // A lista de objetivos recebidos começa recolhida para priorizar as tarefas úteis.
 let jornadaConcluidasAbertas=false;
 function jornadaCartao(m){

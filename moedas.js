@@ -34,7 +34,7 @@
   for(const d of SCN.drops){if(d.got)continue;d.lim??=20+Math.random()*10;if(d.t>=d.lim)voar(d,true)}
  },400);
 
- // qualquer outro dinheiro pego com um toque (missões, conquistas, baús, presentes...) sai de onde a pessoa tocou
+ // qualquer outro dinheiro pego com um toque (missões, conquistas, moedores, presentes...) sai de onde a pessoa tocou
  document.addEventListener('pointerdown',e=>{iToqueT=Date.now();iToqueX=e.clientX;iToqueY=e.clientY},true);
  const hudOrig=hud;
  hud=function(){

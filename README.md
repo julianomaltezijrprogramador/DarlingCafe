@@ -1,9 +1,18 @@
-# Darling Café — 2026.12.22.78
+# Darling Café — 2026.12.22.79
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
 <!-- NOVIDADES -->
 ## Novidades
+
+### 2026.12.22.79 (22/12): Moedores de café e um aparelho por vez
+
+- Os prêmios agora vêm em moedores de café: gire a manivela 4 vezes, e cada volta pode melhorar o que sai da gaveta
+- Quem já tinha prêmios guardados continua com todos, agora como moedores
+- Moto e entregador redesenhados: ele sobe na moto, dá a partida e sai para entregar
+- Papai Noel, trenó e renas novos. Os presentes caem em lugares livres e ficam mais tempo no chão
+- Abriu o jogo em outro aparelho? O anterior salva e sai, e o café mais atual abre no novo
+- O jogo fica parado enquanto você lê as novidades
 
 ### 2026.12.22.78 (22/12): Café e cenários de cara nova
 
@@ -23,7 +32,7 @@ Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Andro
 
 ### 2026.12.22.76 (22/12): Começo mais claro e mais equilíbrio
 
-- Tutorial com prêmio: 500 moedas e um baú de bronze para quem faz até o final
+- Tutorial com prêmio: 500 moedas e um moedor de bronze para quem faz até o final
 - Pular tutorial disponível desde o primeiro passo
 - Toque na placa do café para ver suas estrelas
 - Melhorias liberadas por nível, com preços novos
@@ -42,7 +51,7 @@ Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Andro
 
 - Veja quais amigos estão jogando agora
 - Visite um café com o seu personagem e o seu pet e sente para tomar café com o amigo
-- Baús respondem mais rápido ao toque
+- Moedores respondem mais rápido ao toque
 
 ### 2026.12.21.70 (21/12): Modo Leve
 
@@ -75,9 +84,9 @@ Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Andro
 - Um milionário pousa perto do café e gasta alto
 - Estrelas do café mais difíceis e com prêmios melhores
 
-### 2026.12.21.52 (21/12): Caixote velho e moedas voando
+### 2026.12.21.52 (21/12): Moedor da vovó e moedas voando
 
-- Caixote velho a cada 15 minutos: 4 toques para abrir
+- Moedor da vovó cheio a cada 15 minutos: 4 voltas para abrir a gaveta
 - Moedas voam até o contador quando você recebe
 
 ### 2026.12.21.44 (21/12): Convide amigos

@@ -1,7 +1,7 @@
 // Ranking: semana (zera toda segunda), geral (pontuação do café) e entre amigos
 (()=>{
  if(typeof nvOk!=='function'||!nvOk())return;
- const RK_PREMIOS=[{ate:1,b:'diamante',c:5000,t:'Baú de diamante + 5.000 moedas'},{ate:2,b:'diamante',c:2500,t:'Baú de diamante + 2.500 moedas'},{ate:3,b:'ouro',c:1500,t:'Baú de ouro + 1.500 moedas'},{ate:10,b:'prata',c:500,t:'Baú de prata + 500 moedas'}];
+ const RK_PREMIOS=[{ate:1,b:'diamante',c:5000,t:'Moedor de diamante + 5.000 moedas'},{ate:2,b:'diamante',c:2500,t:'Moedor de diamante + 2.500 moedas'},{ate:3,b:'ouro',c:1500,t:'Moedor de ouro + 1.500 moedas'},{ate:10,b:'prata',c:500,t:'Moedor de prata + 500 moedas'}];
  let rkAba='semana',rkDados={},rkEu=null,rkCarregando=0,rkFotos=0;
 
  const rkHojeSP=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
@@ -88,7 +88,7 @@
    if(!r||!r.pts||r.pts<=0)return;const p=RK_PREMIOS.find(x=>r.pos<=x.ate);if(!p)return;
    S.coins+=p.c;hud();giveChest(p.b);save();sfx('level');
    let m=$('cvM');if(!m){m=document.createElement('div');m.id='cvM';document.body.appendChild(m)}
-   m.innerHTML=`<div class="bx"><div class="cvIc">${['🥇','🥈','🥉'][r.pos-1]||'🏅'}</div><h3>Você ficou em ${r.pos}º na semana!</h3><p>Fez ${fmtN(r.pts)} pontos no ranking da semana passada. Prêmio: <b>${p.t}</b>. O baú já está no Inventário.</p><button class="ok">Oba!</button></div>`;
+   m.innerHTML=`<div class="bx"><div class="cvIc">${['🥇','🥈','🥉'][r.pos-1]||'🏅'}</div><h3>Você ficou em ${r.pos}º na semana!</h3><p>Fez ${fmtN(r.pts)} pontos no ranking da semana passada. Prêmio: <b>${p.t}</b>. O moedor já está no Inventário.</p><button class="ok">Oba!</button></div>`;
    m.classList.add('on');m.querySelector('button').onclick=()=>{m.classList.remove('on');sfx('pop')};
   }catch(e){rkChecou=''}
  }

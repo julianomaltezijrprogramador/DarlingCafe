@@ -288,3 +288,24 @@ body.leve #guia .gDedo,body.leve #guia .gLuz,body.leve #tarr,body.leve .loot.sha
 .novT{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.novT b{font-size:16.5px;line-height:1.25}.novT small{flex:none;color:#8a6a58;font-weight:700}
 .novL{margin:8px 0 6px;padding-left:20px;text-align:left}.novL li{margin:0 0 6px;font-size:14.5px;line-height:1.4}
 .novV{color:#a08877;font-size:12px}
+
+/* moedor de café: manivela gira a cada volta, a gaveta abre no fim */
+.moe{overflow:visible}
+.moe .maniv{transform-box:view-box;transform-origin:30px 4px}
+.moe .gav{transform-box:fill-box;transform-origin:50% 0}
+.cxRCx.bate .maniv{animation:manivela .42s linear}
+.loot.shake .maniv{animation:manivela .34s linear infinite}
+.loot.boom .gav,.loot.opened .gav{animation:gaveta .5s cubic-bezier(.3,1.5,.5,1) forwards}
+.cxPalco.tem .maniv{animation:manivela 1.6s linear infinite}
+@keyframes manivela{0%{transform:scaleX(1)}25%{transform:scaleX(.02) translateY(1.4px)}50%{transform:scaleX(-1)}75%{transform:scaleX(.02) translateY(-1.4px)}100%{transform:scaleX(1)}}
+@keyframes gaveta{to{transform:translateY(4px) scale(1.16,1.22)}}
+.graoP{position:absolute;z-index:2;left:50%;top:38%;width:15px;height:10px;margin:-5px 0 0 -7px;border-radius:50%;background:linear-gradient(#a5673c,#6b3a1c);border:2px solid #4a3320;opacity:0;animation:graoVoa .75s ease-out forwards;pointer-events:none}
+.graoP::after{content:"";position:absolute;left:1px;right:1px;top:50%;height:1.5px;margin-top:-1px;background:#4a3320;border-radius:2px}
+@keyframes graoVoa{0%{opacity:1;transform:translate(0,0) rotate(0)}45%{opacity:1;transform:translate(calc(var(--gx)*.6),var(--gy)) rotate(calc(var(--gr)*.5))}100%{opacity:0;transform:translate(var(--gx),70px) rotate(var(--gr))}}
+@media (prefers-reduced-motion:reduce){.cxPalco.tem .maniv{animation:none}.graoP{display:none}}
+#dcOutro{position:fixed;inset:0;z-index:900;display:none;place-items:center;background:rgba(58,36,24,.82);padding:20px}
+#dcOutro.on{display:grid}
+#dcOutro .bx{width:min(90vw,360px);background:linear-gradient(#fffaf0,#ffebdb);border:3px solid #704331;border-radius:22px;box-shadow:0 6px 0 #704331;padding:22px 20px;text-align:center}
+#dcOutro h3{margin:8px 0 8px;font-size:21px;line-height:1.25}#dcOutro p{margin:0 0 16px;font-size:15.5px;line-height:1.45;color:#6d4c3d}
+#dcOutro button{width:100%;min-height:50px;border-radius:14px;border:2.5px solid #3c6732;background:linear-gradient(#83aa64,#5c8e42);color:#fff;font:inherit;font-weight:800;font-size:17px}
+#dcOutro.busca button{display:none}#dcOutro .gira{width:40px;height:40px;margin:4px auto 6px;border:5px solid #e6c79c;border-top-color:#8b5545;border-radius:50%;animation:spin 1s linear infinite}

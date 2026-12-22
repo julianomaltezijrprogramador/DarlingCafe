@@ -26,7 +26,7 @@ async function nvToken(){
 }
 async function nvApi(caminho,{metodo='GET',corpo,prefer,keep}={}){
  const h={apikey:NUVEM_KEY,Authorization:'Bearer '+await nvToken(),'Content-Type':'application/json'};if(prefer)h.Prefer=prefer;
- const r=await fetch(NUVEM_URL+'/rest/v1/'+caminho,{method:metodo,headers:h,body:corpo?JSON.stringify(corpo):undefined,keepalive:!!keep});
+ const r=await fetch(NUVEM_URL+'/rest/v1/'+caminho,{method:metodo,headers:h,body:corpo?JSON.stringify(corpo):undefined,...(keep&&(!corpo||JSON.stringify(corpo).length<50000)?{keepalive:true}:{})});
  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('Erro '+r.status))}
  return r.status===204?null:r.json().catch(()=>null)
 }
@@ -50,7 +50,7 @@ const nvCampos=()=>({em:($('nvEm')?.value||'').trim().toLowerCase(),se:$('nvSe')
 async function nvConvidado(silencioso){
  if(NV||!nvOk())return;
  try{const j=await nvAuth('signup',{data:{}});if(!j.access_token)throw new Error('sem sessão');nvSessao(j);nvPasso='criar';try{localStorage.setItem('dc-convidado','1');if(!localStorage.getItem(NV_DONO))localStorage.setItem(NV_DONO,NV.id)}catch(e){}
-  await nvEnviar().catch(()=>{});nvPresentes()}
+  await nvAssumir();nvPresentes()}
  catch(e){try{localStorage.setItem('dc-convidado','local')}catch(x){}if(!silencioso)console.warn('Convidado só neste aparelho:',e.message)}
 }
 async function nvEntrar(){
@@ -99,7 +99,7 @@ async function nvNovaSenha(){
  }catch(e){nvMsg=nvErro(e.message)}
  nvBusy=0;renderSheet()
 }
-async function nvSair(){if(NV&&NV.anon)return;try{if(S&&!VISITA)await nvEnviar()}catch(e){}NV=null;nvGuarda();nvRank=nvAmigos=null;nvRec=[];nvBadge();toast('Você saiu. Seu café ficou salvo na nuvem.');renderSheet()}
+async function nvSair(){if(NV&&NV.anon)return;try{if(S&&!VISITA)await nvEnviar(false,true)}catch(e){}NV=null;ses=0;nvGuarda();nvRank=nvAmigos=null;nvRec=[];nvBadge();toast('Você saiu. Seu café ficou salvo na nuvem.');renderSheet()}
 
 // entrada pelo link do e-mail (o link volta para o jogo com a sessão no endereço)
 (async()=>{const h=new URLSearchParams(location.hash.slice(1));
@@ -117,33 +117,68 @@ async function nvSair(){if(NV&&NV.anon)return;try{if(S&&!VISITA)await nvEnviar()
 const NV_PRIV=['foto','daily','login','wk','adv','tips','inventory','centavos','dlv','jornada','snd','pmenu','seen','nb','news','tut','rv','wb','forceNY'];
 function nvVitrine(){const v=JSON.parse(JSON.stringify(S));for(const k of NV_PRIV)delete v[k];v.coins=0;v.motoN=S.dlv&&S.dlv.lv||1;if(v.objs)for(const o of v.objs){delete o.c;delete o._s;delete o.port}return v}
 const nvResumo=d=>`nível ${d.lv||1} · ${fmtN(d.coins||0)} moedas · ${(d.objs||[]).length} itens`;
-async function nvEnviar(keep){
- if(!NV||VISITA||!nvOk())return;
- S.coins=moedasInteiras(S.coins);
- const ag=new Date().toISOString(),id=NV.id;
- await nvApi('saves?on_conflict=id',{metodo:'POST',corpo:{id,dados:S,versao:APP_VER,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
- await nvApi('perfis?on_conflict=id',{metodo:'POST',corpo:{id,nome:(S.name||'Darling Café').slice(0,30),nivel:S.lv,estrelas:STARS||0,servidos:Math.floor(S.stats?.served||0),vitrine:nvVitrine(),...(typeof rkCampos==='function'?rkCampos():{}),atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
- nvUltEnvio=S.seen;try{localStorage.setItem(NV_ULT,ag)}catch(e){}
- try{const fv=typeof pfValor==='function'?pfValor():'';if(fv&&fv.length<60000&&localStorage.getItem('dc-foto-env')!==id+fv.length+fv.slice(-40)){await nvApi('fotos?on_conflict=id',{metodo:'POST',corpo:{id,foto:fv,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});localStorage.setItem('dc-foto-env',id+fv.length+fv.slice(-40))}}catch(e){}
+// Uma conta joga em um aparelho por vez. Quem abre por último pede a vez: o outro grava tudo, sai, e só então o café mais atual é carregado aqui
+const NV_DONO='dc-nuvem-dono',NV_VOLTA='dc-ses-volta';
+const SES_ID=(()=>{let v='';try{v=sessionStorage.getItem(NV_VOLTA)||'';sessionStorage.removeItem(NV_VOLTA)}catch(e){}return v||(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))})();
+// ses: 0 ainda conferindo, 1 jogando aqui, -1 aberto em outro aparelho
+let ses=0,sesRpc=true,sesOcup=null,ultBase=localStorage.getItem(NV_ULT),seenBase=BOOT_SEEN;
+const espera=ms=>new Promise(r=>setTimeout(r,ms)),mesmaHora=(a,b)=>!!a&&!!b&&Math.abs(Date.parse(a)-Date.parse(b))<2;
+const semFuncao=e=>/could not find|schema cache|PGRST202|does not exist/i.test(e&&e.message||'');
+function sesTela(modo){let m=$('dcOutro');if(!m){m=document.createElement('div');m.id='dcOutro';document.body.appendChild(m)}
+ if(!modo){m.className='';return}
+ m.innerHTML=modo==='busca'?`<div class="bx"><div class="gira"></div><h3>Buscando seu café</h3><p style="margin:0">Carregando o progresso mais recente da sua conta.</p></div>`:`<div class="bx"><div style="font-size:42px">📱</div><h3>Seu café está aberto em outro aparelho</h3><p>O progresso daqui já foi salvo. Só dá para jogar em um lugar por vez com a mesma conta.</p><button id="dcAqui">Jogar aqui</button></div>`;
+ m.className='on '+modo;const b=$('dcAqui');if(b)b.onclick=()=>{ses=0;sesTela('busca');nvAssumir(true)}}
+const sesFora=()=>{if(ses<0)return;ses=-1;save=()=>{};if(VISITA)VISITA.save=()=>{};sesTela('fora')};
+window.jogoParado=()=>!!document.querySelector('#dcOutro.on')||!!document.querySelector('#cvM.on .novL')||sheet==='novidades';
+
+// recarregar mantendo a vez deste aparelho
+function nvRecarregar(){try{sessionStorage.setItem(NV_VOLTA,SES_ID)}catch(e){}save=()=>{};if(VISITA)VISITA.save=()=>{};ses=-2;setTimeout(()=>location.reload(),500)}
+function nvUsarNuvem(c){try{const at=localStorage.getItem(KEY);if(at)localStorage.setItem('dc-copia',at);localStorage.setItem(KEY,JSON.stringify(c.dados));localStorage.setItem(NV_ULT,c.atualizado);localStorage.setItem(NV_DONO,NV.id)}catch(e){}sesTela('busca');nvRecarregar()}
+
+function nvAssumir(mostra){if(sesOcup)return sesOcup;return sesOcup=(async()=>{
+ if(!NV||!nvOk())return;let t=null;
+ try{
+  if(mostra)sesTela('busca');else t=setTimeout(()=>{if(ses===0)sesTela('busca')},900);
+  if(sesRpc){try{
+   for(let i=0;;i++){if(await nvApi('rpc/sessao_pedir',{metodo:'POST',corpo:{p_sessao:SES_ID,p_forcar:i>=9}}))break;await espera(1200)}
+  }catch(e){if(semFuncao(e))sesRpc=false;else throw e}}
+  const r=await nvApi('saves?select=dados,atualizado&id=eq.'+NV.id),c=r&&r[0],dono=localStorage.getItem(NV_DONO),meu=dono===NV.id;
+  if(c&&c.dados&&c.dados.objs){
+   // o da nuvem vale quando é de outra conta, ou quando alguém jogou depois do que está neste aparelho
+   if(!meu||!mesmaHora(c.atualizado,ultBase)&&(c.dados.seen||0)>seenBase)return nvUsarNuvem(c)
+  }else if(dono&&!meu&&localStorage.getItem('dc-dono-anon')!==dono){try{localStorage.removeItem(KEY);localStorage.setItem(NV_DONO,NV.id);localStorage.removeItem(NV_ULT)}catch(e){}toast('Criando seu café...');return nvRecarregar()}
+  try{localStorage.setItem(NV_DONO,NV.id)}catch(e){}
+  // voltou depois de ter saído para outro aparelho e não há nada mais novo: recomeça daqui
+  if(mostra&&S&&save.toString().length<12)return nvRecarregar();
+  ses=1;await nvEnviar().catch(()=>{});nvPing(true)
+ }catch(e){}finally{clearTimeout(t);
+  // sem internet ao tentar voltar: continua bloqueado, porque aqui nada seria salvo
+  if(ses===0&&mostra&&save.toString().length<12&&!VISITA){ses=-1;sesTela('fora');toast('Sem internet agora. Tente de novo.')}else if(ses!==-1&&ses!==-2)sesTela('')}
+})().finally(()=>{sesOcup=null})}
+
+// grava na nuvem. soltar: entrega a vez para outro aparelho logo depois de gravar
+async function nvEnviar(keep,soltar){
+ if(!NV||!nvOk()||ses!==1)return;const vis=!!VISITA,G=vis?VISITA.S:S;if(vis&&!soltar)return;
+ G.coins=moedasInteiras(G.coins);
+ let ag=new Date().toISOString();const id=NV.id,seen=G.seen;
+ if(sesRpc){const at=await nvApi('rpc/salvar_jogo',{metodo:'POST',corpo:{p_sessao:SES_ID,p_dados:G,p_versao:APP_VER,p_soltar:!!soltar},keep});if(!at)return sesFora();ag=at}
+ else await nvApi('saves?on_conflict=id',{metodo:'POST',corpo:{id,dados:G,versao:APP_VER,atualizado:ag},prefer:'resolution=merge-duplicates,return=minimal',keep});
+ nvUltEnvio=seenBase=seen;ultBase=ag;try{localStorage.setItem(NV_ULT,ag)}catch(e){}
+ if(vis)return;
+ await nvApi('perfis?on_conflict=id',{metodo:'POST',corpo:{id,nome:(S.name||'Darling Café').slice(0,30),nivel:S.lv,estrelas:STARS||0,servidos:Math.floor(S.stats?.served||0),vitrine:nvVitrine(),...(typeof rkCampos==='function'?rkCampos():{}),atualizado:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal',keep});
+ try{const fv=typeof pfValor==='function'?pfValor():'';if(fv&&fv.length<60000&&localStorage.getItem('dc-foto-env')!==id+fv.length+fv.slice(-40)){await nvApi('fotos?on_conflict=id',{metodo:'POST',corpo:{id,foto:fv,atualizado:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal',keep});localStorage.setItem('dc-foto-env',id+fv.length+fv.slice(-40))}}catch(e){}
 }
-const NV_DONO='dc-nuvem-dono';
-// Ao entrar: se a conta já tem café na nuvem, ele vira o café do aparelho.
-// Sem café na nuvem: envia o deste aparelho, a não ser que ele seja de outra conta (aí começa um café novo).
-async function nvAoEntrar(){
- nvPing(true);
- let r;try{r=await nvApi('saves?select=dados,atualizado&id=eq.'+NV.id)}catch(e){return}
- const c=r&&r[0],dono=localStorage.getItem(NV_DONO);
- if(c&&c.dados&&c.dados.objs){
-  if(dono===NV.id&&localStorage.getItem(NV_ULT)>=c.atualizado){await nvEnviar().catch(()=>{});return}
-  return nvUsarNuvem(c)
- }
- if(dono&&dono!==NV.id&&localStorage.getItem('dc-dono-anon')!==dono){try{localStorage.removeItem(KEY);localStorage.setItem(NV_DONO,NV.id);localStorage.removeItem(NV_ULT)}catch(e){}save=()=>{};toast('Criando seu café...');setTimeout(()=>location.reload(),600);return}
- try{localStorage.setItem(NV_DONO,NV.id)}catch(e){}
- await nvEnviar().catch(()=>{})
-}
-function nvUsarNuvem(c){try{localStorage.setItem(KEY,JSON.stringify(c.dados));localStorage.setItem(NV_ULT,c.atualizado);localStorage.setItem(NV_DONO,NV.id)}catch(e){}save=()=>{};toast('Carregando seu café...');setTimeout(()=>location.reload(),600)}
-setInterval(()=>{if(NV&&!VISITA&&S&&S.seen!==nvUltEnvio&&document.visibilityState==='visible')nvEnviar().catch(()=>{})},60000);
-document.addEventListener('visibilitychange',()=>{if(!NV||VISITA)return;if(document.hidden){if(S&&S.seen!==nvUltEnvio)nvEnviar(true).catch(()=>{})}else nvPresentes()});
+async function nvAoEntrar(){nvPing(true);ses=0;return nvAssumir(true)}
+// sinal de vida: descobre em poucos segundos se outro aparelho quer entrar
+setInterval(async()=>{if(!NV||!sesRpc||document.hidden||STANDBY&&ses!==1)return;if(ses===0)return;if(ses!==1)return;
+ try{const r=await nvApi('rpc/sessao_bate',{metodo:'POST',corpo:{p_sessao:SES_ID}});if(ses!==1)return;if(r==='fora')sesFora();else if(r==='pedido'){if(!VISITA)save();await nvEnviar(false,true).catch(()=>{});sesFora()}}catch(e){}},4000);
+setInterval(()=>{if(!NV||document.hidden)return;if(ses===0)return void nvAssumir();if(ses===1&&!VISITA&&S&&S.seen!==nvUltEnvio)nvEnviar().catch(()=>{})},25000);
+document.addEventListener('visibilitychange',()=>{if(!NV||ses<0)return;
+ // saiu da tela: grava e entrega a vez. Voltou: confere se alguém jogou enquanto isso
+ if(document.hidden){if(ses===1){if(!VISITA)save();nvEnviar(true,true).catch(()=>{});ses=0}}else{nvAssumir();if(!VISITA)nvPresentes()}});
+addEventListener('pageshow',e=>{if(e.persisted)try{sessionStorage.removeItem(NV_VOLTA)}catch(x){}});
+addEventListener('pagehide',()=>{if(NV&&ses>=0)try{sessionStorage.setItem(NV_VOLTA,SES_ID)}catch(e){}if(NV&&ses===1){if(!VISITA)save();nvEnviar(true,true).catch(()=>{});ses=0}});
+addEventListener('online',()=>{if(NV&&ses===0&&!document.hidden)nvAssumir()});
 
 // ---------- modal ----------
 function nvPerguntar(t,txt,a,b,fa,fb){
@@ -373,8 +408,10 @@ $('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem'||e.t
  const b=document.createElement('button');b.id='socB';b.setAttribute('aria-label','Amigos e ranking');b.innerHTML='👥<span class="badge" id="socN"></span>';
  ($('jornB')?.parentNode||document.body).appendChild(b);b.onclick=()=>{sfx('pop');openSheet('nuvem')};
  const en={"Amigos e ranking":"Friends & ranking","Entre para jogar online":"Sign in to play online","Enviar código":"Send code","Entrar":"Sign in","Enviando...":"Sending...","Entrando...":"Signing in...","Usar outro e-mail":"Use another email","Mandar o código de novo":"Send the code again","🏆 Ranking":"🏆 Ranking","☁️ Conta":"☁️ Account","Carregando ranking...":"Loading ranking...","Carregando amigos...":"Loading friends...","Visitar":"Visit","Salve seu café com e-mail":"Save your café with email","Criar conta ou entrar":"Create account or sign in","Jogar como convidado":"Play as guest","Você está como convidado":"You are playing as a guest","☁️ Conta criada! Seu café continua o mesmo.":"☁️ Account created! Your café stays the same.","➕ Pedir amizade":"➕ Add friend","🎁 Mandar presente":"🎁 Send gift","Presente enviado hoje":"Gift sent today","Pedido enviado":"Request sent","Aceitar amizade":"Accept friend","Pedir":"Request","Aceitar":"Accept","Recusar":"Decline","📨 Pedidos de amizade":"📨 Friend requests","cancelar":"cancel","Seu amigo precisa abrir o jogo atualizado uma vez para receber presentes":"Your friend needs to open the updated game once to receive gifts","Presentes recebidos":"Gifts received","Criando seu café...":"Creating your café...","Você saiu. Seu café ficou salvo na nuvem.":"Signed out. Your café was saved to the cloud.","O café modelo do Darling Café, tudo no máximo. Entre e se inspire!":"The Darling Café model café, everything maxed out. Come in and get inspired!","amigo de todos":"everyone's friend","O café modelo ainda não abriu":"The model café is not open yet","Adicionar":"Add","Copiar":"Copy","🎁 Presente":"🎁 Gift","Enviado hoje":"Sent today","Presentes recebidos":"Gifts received","Pegar":"Claim","Conta conectada":"Account connected","Salvar agora":"Save now","Salvar":"Save","Sair da conta":"Sign out","Sair":"Sign out","Voltar ao meu café":"Back to my café","Qual café você quer usar?":"Which café do you want to use?","Usar o da nuvem":"Use the cloud one","Usar o deste aparelho":"Use this device's","Manter este":"Keep this one","☁️ Conta conectada!":"☁️ Account connected!","Código copiado!":"Code copied!","☁️ Salvo na nuvem!":"☁️ Saved to the cloud!","Sem conexão agora":"No connection right now","Carregando seu café...":"Loading your café...","Código do amigo":"Friend's code","sem estrelas":"no stars","Manda o café deste aparelho para a nuvem":"Sends this device's café to the cloud","O café continua neste aparelho":"The café stays on this device","Cancelar":"Cancel","Seu e-mail não aparece para os outros jogadores. Eles veem só o nome do seu café.":"Your email is not shown to other players. They only see your café name.","Os 50 melhores cafés, por nível. Toque em Visitar para conhecer o café.":"The top 50 cafés by level. Tap Visit to see a café.","Você ainda não tem amigos aqui. Mande seu código para alguém!":"You have no friends here yet. Send your code to someone!","Passe para os amigos. Eles digitam aqui para adicionar você.":"Share it with friends. They type it here to add you.","O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.":"The game saves to the cloud every minute and when you close it. To play on another phone, sign in there with the same email.","Seu café fica salvo na nuvem, você entra no ranking, adiciona amigos, visita os cafés deles e troca presentes. Sem senha: mandamos um e-mail para você entrar.":"Your café is saved to the cloud, you join the ranking, add friends, visit their cafés and swap gifts. No password: we email you a sign-in link."};
- Object.assign(en,{"Criar conta": "Create account", "Esqueci minha senha": "Forgot my password", "Mandar link": "Send link", "Voltar para Entrar": "Back to Sign in", "Salvar senha": "Save password", "Aguarde...": "Please wait...", "Sua senha": "Your password", "Repita a senha": "Repeat the password", "Crie uma senha (mínimo 6)": "Create a password (at least 6)", "Senha nova (mínimo 6)": "New password (at least 6)", "Crie sua senha nova.": "Create your new password.", "Crie uma conta com e-mail e senha.": "Create an account with email and password.", "E-mail ou senha errados.": "Wrong email or password.", "Conta criada!": "Account created!", "☁️ Conta criada!": "☁️ Account created!", "🔑 Senha nova salva!": "🔑 New password saved!", "Digite sua senha.": "Type your password.", "As duas senhas estão diferentes.": "The two passwords don't match.", "A senha precisa ter pelo menos 6 caracteres.": "The password needs at least 6 characters."});
+ Object.assign(en,{"Seu café está aberto em outro aparelho":"Your café is open on another device","O progresso daqui já foi salvo. Só dá para jogar em um lugar por vez com a mesma conta.":"Your progress here is saved. You can only play in one place at a time with the same account.","Jogar aqui":"Play here","Buscando seu café":"Fetching your café","Carregando o progresso mais recente da sua conta.":"Loading the latest progress from your account.","Criar conta": "Create account", "Esqueci minha senha": "Forgot my password", "Mandar link": "Send link", "Voltar para Entrar": "Back to Sign in", "Salvar senha": "Save password", "Aguarde...": "Please wait...", "Sua senha": "Your password", "Repita a senha": "Repeat the password", "Crie uma senha (mínimo 6)": "Create a password (at least 6)", "Senha nova (mínimo 6)": "New password (at least 6)", "Crie sua senha nova.": "Create your new password.", "Crie uma conta com e-mail e senha.": "Create an account with email and password.", "E-mail ou senha errados.": "Wrong email or password.", "Conta criada!": "Account created!", "☁️ Conta criada!": "☁️ Account created!", "🔑 Senha nova salva!": "🔑 New password saved!", "Digite sua senha.": "Type your password.", "As duas senhas estão diferentes.": "The two passwords don't match.", "A senha precisa ter pelo menos 6 caracteres.": "The password needs at least 6 characters."});
  try{for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
- setTimeout(()=>{if(!NV&&nvOk()&&localStorage.getItem('dc-convidado')==='1')nvConvidado(1);if(NV&&nvOk()){if(!localStorage.getItem(NV_DONO))try{localStorage.setItem(NV_DONO,NV.id)}catch(e){}nvEnviar().catch(()=>{});nvPresentes()}},4000);
+ setTimeout(()=>{if(!NV&&nvOk()&&localStorage.getItem('dc-convidado')==='1')nvConvidado(1);if(NV&&nvOk()){nvPresentes()}},4000);
+ // quem já tem conta: confere o café mais atual assim que o jogo abre, antes de começar a jogar
+ if(NV&&nvOk()){if(!localStorage.getItem(NV_DONO))try{localStorage.setItem(NV_DONO,NV.id)}catch(e){}nvAssumir()}
  setInterval(()=>{if(NV&&document.visibilityState==='visible')nvPresentes()},180000);
 })();

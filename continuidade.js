@@ -46,8 +46,8 @@ function atendimentoFora(){
   else toast(`+${fmtN(ganho)} moedas: sua equipe atendeu ${feitos} clientes`)},1800)
 }
 
-// baús antigos da trilha de XP vão para o Inventário
-function bausDaTrilha(){const m=S.trilha;if(!m||!(m.baus>0))return;S.chestInventory=S.chestInventory||{};S.chestInventory.bronze=(S.chestInventory.bronze||0)+m.baus;toast('🎁 '+m.baus+' baú'+(m.baus>1?'s':'')+' de bronze foram para o Inventário');m.baus=0;save()}
+// moedores antigos da trilha de XP vão para o Inventário
+function bausDaTrilha(){const m=S.trilha;if(!m||!(m.baus>0))return;S.chestInventory=S.chestInventory||{};S.chestInventory.bronze=(S.chestInventory.bronze||0)+m.baus;toast('🎁 '+m.baus+' moedor'+(m.baus>1?'s':'')+' de bronze foram para o Inventário');m.baus=0;save()}
 try{if(S){bausDaTrilha();atendimentoFora();voltarClientes()}}catch(e){console.warn(e)}
 
 // voltar do fundo (celular bloqueado) também conta como tempo fora

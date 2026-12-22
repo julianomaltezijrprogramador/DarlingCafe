@@ -30,7 +30,7 @@ function premiarTrechos(){
   if(i===1)S.coins+=25;
   if(i===2)giveChest('bronze');
   if(i===3)addMast(receitaMarco(S.lv),5);
-  if(S.xp<needXP(S.lv))if(i!==2)toast(['','🪙 +25 moedas','🎁 Baú de bronze! Ele foi para o Inventário','⭐ +5 de maestria em '+REC[receitaMarco(S.lv)].n][i]);
+  if(S.xp<needXP(S.lv))if(i!==2)toast(['','🪙 +25 moedas','🎁 Moedor de bronze! Ele foi para o Inventário','⭐ +5 de maestria em '+REC[receitaMarco(S.lv)].n][i]);
  }
 }
 function protegerCozinha(desde){
@@ -98,12 +98,12 @@ function atualizarRota(){
  if(b.dataset.etapa===key)return;
  b.dataset.etapa=key;
  b.innerHTML='<span>Nv. '+l+' · '+destaqueNivel(l)+'</span><strong>'+(n-S.xp)+' XP</strong>'+(m.baus?'<em>🎁 '+m.baus+'</em>':'');
- b.setAttribute('aria-label','Ver trilha. Faltam '+(n-S.xp)+' XP para o nível '+l+'. Baús disponíveis: '+m.baus);
+ b.setAttribute('aria-label','Ver trilha. Faltam '+(n-S.xp)+' XP para o nível '+l+'. Moedores disponíveis: '+m.baus);
 }
 function mostrarTrilha(B){
  const l=S.lv,n=needXP(l),m=S.trilha;
  $('shT').textContent='Trilha do café';
- const etapas=['25 moedas','Baú de bronze','+5 de maestria em '+REC[receitaMarco(l)].n,'Nível '+(l+1)+' · '+destaqueNivel(l+1)];
+ const etapas=['25 moedas','Moedor de bronze','+5 de maestria em '+REC[receitaMarco(l)].n,'Nível '+(l+1)+' · '+destaqueNivel(l+1)];
  const linhas=etapas.map((t,i)=>{
   const falta=Math.ceil(n*(i+1)/4)-S.xp;
   return '<li><b>'+25*(i+1)+'%</b><span>'+t+'</span><small>'+(falta<=0?'✓ Ganho':falta+' XP')+'</small></li>';
@@ -114,6 +114,6 @@ function mostrarTrilha(B){
   futuro+='<p><b>Nível '+v+' · +'+LVREW(v)+' moedas</b><br>'+itens.join(' · ')+'</p>';
  }
  B.innerHTML='<section class="trilha"><header>Nível '+l+'<strong>'+S.xp+' / '+n+' XP</strong></header><progress max="'+n+'" value="'+S.xp+'"></progress><ol>'+linhas+'</ol>'+
- (m.baus?'<button class="btn" data-abrirtrilha>Abrir baú de bronze ('+m.baus+')</button>':'')+
+ (m.baus?'<button class="btn" data-abrirtrilha>Abrir moedor de bronze ('+m.baus+')</button>':'')+
  '<h4>Próximos níveis</h4>'+futuro+'<small>Itens e contratações aparecem na loja ao liberar. A primeira moto é grátis.</small></section>';
 }

@@ -3,12 +3,12 @@
  if(typeof nvOk!=='function'||!nvOk())return;
  const CV_SITE='https://darlingcafe.vercel.app',CV_KEY='dc-convite';
  const CV_PREMIOS=[
-  {n:1,c:500,b:'prata',t:'500 moedas + baú de prata'},
+  {n:1,c:500,b:'prata',t:'500 moedas + moedor de prata'},
   {n:2,f:5,t:'5 fragmentos do Colar da amizade'},
-  {n:3,c:1000,b:'ouro',t:'1.000 moedas + baú de ouro'},
+  {n:3,c:1000,b:'ouro',t:'1.000 moedas + moedor de ouro'},
   {n:5,c:2000,f:5,t:'2.000 moedas + 5 fragmentos do Colar da amizade'},
-  {n:10,c:5000,b:'diamante',t:'5.000 moedas + baú de diamante'},
-  {n:20,c:10000,b:'diamante',b2:1,t:'10.000 moedas + 2 baús de diamante'}];
+  {n:10,c:5000,b:'diamante',t:'5.000 moedas + moedor de diamante'},
+  {n:20,c:10000,b:'diamante',b2:1,t:'10.000 moedas + 2 moedores de diamante'}];
  let CV=null,cvBusy=0,cvTentou=0,cvPing='',cvUlt=0;
 
  // guarda o código que veio no link e limpa o endereço

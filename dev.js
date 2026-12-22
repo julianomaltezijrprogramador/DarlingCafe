@@ -7,16 +7,16 @@
  function tela(){
   const est=S.cs||0,req=typeof critReq==='function'?critReq():0,cx=S.caixa?S.caixa.n:0;
   return `<div class="dvTopo"><div><b>Versão ${APP_VER}</b><small>Só aparece neste aparelho, com o modo desenvolvedor ativo.</small></div></div>
-  <div class="dvInfo"><span>💰 ${fmtN(S.coins)}</span><span>⭐ Nível ${S.lv}</span><span>🏅 ${est}★ · ${S.critOk||0}/${req}</span><span>📦 Caixote ${cx}/2</span></div>`
+  <div class="dvInfo"><span>💰 ${fmtN(S.coins)}</span><span>⭐ Nível ${S.lv}</span><span>🏅 ${est}★ · ${S.critOk||0}/${req}</span><span>📦 Vovó ${cx}/2</span></div>`
   +card('💰','Recursos','Moedas, nível e XP',bt('c50k','+50.000 moedas')+bt('c1m','+1.000.000 moedas')+bt('lv1','+1 nível')+bt('lv5','+5 níveis')+bt('xp','+200 XP'))
   +card('🎨','Liberar coisas','Tudo de visual, sem gastar moedas',bt('tudo','Liberar tudo','ok')+bt('roupas','Roupas')+bt('casa','Paredes, pisos e janelas')+bt('amb','Ambientes')+bt('excl','Exclusivos e raros'))
   +card('🐾','Pets','Amizade vale para o pet aberto na tela Pets',bt('pt:todos','Liberar pets e roupas')+bt('pt:ami','+100 amizade')+bt('pt:tempo','Zerar esperas')+bt('ptela','Abrir tela Pets'))
-  +card('🎁','Baús','Abrir mostra a animação de 4 toques',bt('ab:caixote','Abrir caixote')+bt('ab:bronze','Abrir bronze')+bt('ab:prata','Abrir prata')+bt('ab:ouro','Abrir ouro')+bt('ab:diamante','Abrir diamante')+bt('inv','1 de cada no inventário')+bt('cxcheio','Encher caixote (2/2)'))
+  +card('🎁','Moedores','Abrir mostra a animação de 4 toques',bt('ab:caixote','Abrir da vovó')+bt('ab:bronze','Abrir bronze')+bt('ab:prata','Abrir prata')+bt('ab:ouro','Abrir ouro')+bt('ab:diamante','Abrir diamante')+bt('inv','1 de cada no inventário')+bt('cxcheio','Encher caixote (2/2)'))
   +card('🙋','Clientes especiais','Chamam na hora',bt('heli','🚁 Milionário')+bt('cl:famoso','⭐ Famoso (limusine)')+bt('cl:critico','🧐 Crítico')+bt('cl:disfarcado','🕵️ Crítico disfarçado')+bt('cl:vovo','👵 Vovó')+bt('cl:misterioso','❓ Mistério')+bt('cl:estudante','🎒 Estudante')+bt('amigo','💞 Visita de amigo')+bt('lotar','Encher o salão'))
   +card('🏅','Estrelas do café',`Agora: ${est}★ e ${S.critOk||0} de ${req} aprovações`,bt('st+','+1 estrela')+bt('ap+','+1 aprovação')+bt('rep','Simular reprovação')+bt('st0','Zerar estrelas','no'))
   +card('🎉','Eventos e ambiente','',bt('pico','☕ Horário de pico')+bt('ny',liga(S.forceNY,'Fogos: ligado','Fogos de Ano Novo'))+bt('xmas',liga(S.forceXmas,'Natal: forçado','Natal: automático'))+bt('treno','Trenó do Noel')+bt('disco','Discoteca')+bt('arraia','Arraiá')+bt('tempo',liga(S.tfast,'Dia/noite: rápido','Dia/noite: normal'))+bt('clima','Trocar clima'))
   +card('🧭','Telas e guias','Para ver de novo o que o jogador novo vê',bt('tut','Rever tutorial')+bt('ck','Guia do cozinheiro')+bt('nome','Tela de nome do café')+bt('conta','Aviso de criar conta')+bt('semana','Prêmio da semana'))
-  +card('⏱️','Tempo','',bt('desc','Modo descanso')+bt('fora','Simular 2h fora')+bt('cx15','Avançar caixote 15 min')+bt('meta','Completar meta da semana'));
+  +card('⏱️','Tempo','',bt('desc','Modo descanso')+bt('fora','Simular 2h fora')+bt('cx15','Avançar vovó 15 min')+bt('meta','Completar meta da semana'));
  }
 
  function liberar(o){
@@ -43,9 +43,9 @@
    case 'pt':petsDev(v);toast('🐾 Feito');break;
    case 'ptela':openSheet('pets');fecha=1;break;
    case 'ab':closeSheet();setTimeout(()=>abrirBauPremio(v),150);fecha=1;break;
-   case 'inv':S.chestInventory=S.chestInventory||{};for(const c of ['bronze','prata','ouro','diamante'])S.chestInventory[c]=(S.chestInventory[c]||0)+1;toast('🎁 Baús no inventário');break;
-   case 'cxcheio':S.caixa={n:2,t:Date.now()};toast('📦 Caixote cheio');break;
-   case 'cx15':if(S.caixa)S.caixa.t-=15*60000;toast('⏱️ Caixote adiantado 15 min');break;
+   case 'inv':S.chestInventory=S.chestInventory||{};for(const c of ['bronze','prata','ouro','diamante'])S.chestInventory[c]=(S.chestInventory[c]||0)+1;toast('🎁 Moedores no inventário');break;
+   case 'cxcheio':S.caixa={n:2,t:Date.now()};toast('📦 Vovó cheio');break;
+   case 'cx15':if(S.caixa)S.caixa.t-=15*60000;toast('⏱️ Moedor adiantado 15 min');break;
    case 'heli':closeSheet();if(!heliChegar())toast('Já tem um helicóptero no café');fecha=1;break;
    case 'cl':closeSheet();spawn(v);toast('Cliente a caminho!');fecha=1;break;
    case 'amigo':closeSheet();if(typeof amigoVisitar==='function')amigoVisitar();else toast('Precisa estar conectado');fecha=1;break;
