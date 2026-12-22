@@ -263,3 +263,18 @@ body.leve #guia .gDedo,body.leve #guia .gLuz,body.leve #tarr,body.leve .loot.sha
 .trava{font-size:12px;font-weight:800;line-height:1.25;text-align:center;color:#8a6a58;padding:6px 8px;border-radius:12px;border:2px dashed #d2a48c}
 .viraN{display:flex;align-items:center;gap:4px;color:#578c41;font-size:20px}.viraN img{width:60px;height:60px}
 [data-evo]{white-space:normal!important;line-height:1.2;max-width:100%}
+
+/* pet sempre visível enquanto escolhe a roupa */
+.palcoFixo{position:sticky;top:46px;z-index:2;margin:-8px -12px 8px;padding:8px 12px;background:#fff1e2;border-bottom:1px solid #edc8b3;box-shadow:0 5px 8px -4px #5f302233}
+.palcoFixo .ptPalco{height:146px;border-radius:18px}.palcoFixo .ptPalco canvas{width:209px;height:146px}
+/* estrelas do café */
+.estr{text-align:center;padding:14px 12px;margin-bottom:8px;border-radius:18px;border:2px solid #d9b45b;background:linear-gradient(#fff8e2,#fbe7bd);color:#6b4422}
+.estS{font-size:38px;line-height:1.05;letter-spacing:3px}.estS span{color:#dcc9a4}.estS .on{color:#ffb800;text-shadow:0 2px 0 #b97f0c}
+.estr>b{font-size:16px}.estG{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.estG div{background:#fffaf0;border:1.5px solid #e6cf98;border-radius:12px;padding:7px 4px}.estG b{display:block;font-size:17px;color:#578c41}.estG span{font-size:12px;line-height:1.2;display:block}
+
+.dlvPz{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;padding:9px 12px;margin-bottom:8px;border-radius:14px;border:2px solid #8fae8c;background:#eef5ec;color:#3f5b3d;font-weight:700}
+.dlvPz b{font-size:19px}.dlvPz .pb{grid-column:1/-1}.dlvPz .pb i{background:#5aa847!important}
+.dlvPz.fim{border-color:#d9696f;background:#fdeceb;color:#a2333a}.dlvPz.fim .pb i{background:#e63946!important}
+
+#nvM{z-index:700!important}

@@ -82,3 +82,11 @@ function postoCafe(px,py){
  }
  return pos
 }
+
+// estrelas do café: aparece ao tocar na placa com o nome e no fim do perfil
+function painelEstrelas(cheio){
+ const st=STARS,min=Math.max(1,Math.round((S.critIn==null?240:S.critIn)/60));
+ return '<div class="estr"><div class="estS">'+[1,2,3,4,5].map(i=>'<span class="'+(i<=st?'on':'')+'">★</span>').join('')+'</div><b>'+(st>=5?'Seu café tem todas as estrelas!':st?st+(st>1?' de 5 estrelas':' de 5 estrelas'):'Seu café ainda não tem estrelas')+'</b><div class="estG"><div><b>+'+st*10+'%</b><span>de gorjeta</span></div><div><b>+'+st*6+'%</b><span>de clientes</span></div><div><b>+'+st*3+'</b><span>de renda por minuto</span></div></div></div>'+
+ '<div class="row"><div style="font-size:30px;text-align:center">🧐</div><div><div class="t">Próximo crítico em cerca de '+min+' min</div><div class="s">Nota necessária: '+critNeed()+' de 100</div><button class="btn b2" data-rev style="margin-top:7px">Última avaliação</button></div><span></span></div>'+
+ (cheio?'<p class="note">As estrelas vêm do crítico gastronômico, que visita o café a cada 8 a 12 minutos de jogo. Ele avalia rapidez, prato, ambiente e satisfação, e fica mais exigente a cada visita. Mais estrelas também atraem mais famosos.</p>':'')
+}

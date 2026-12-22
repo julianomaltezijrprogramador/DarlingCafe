@@ -38,10 +38,11 @@
   };
   $('nmOk').onclick=salvar;inp.onkeydown=e=>{if(e.key==='Enter')salvar()};
  }
- setInterval(()=>{if(!S||aberto||!nomePadrao(S.name)||!livre())return;
+ window.nomePendente=()=>!!S&&nomePadrao(S.name);
+ setInterval(()=>{if(!S||aberto||!nomePadrao(S.name)||!livre()||sheet)return;
   // jogador novo: só depois de escolher entre conta e convidado
-  if(!localStorage.getItem('dc-aviso-conta')&&!(typeof NV!=='undefined'&&NV))return;
-  abrir()},1200);
+  if(window.contaPendente&&contaPendente())return;
+  abrir()},700);
 
  // o campo de nome do perfil também não aceita o nome padrão
  document.addEventListener('click',e=>{const b=e.target.closest('[data-pf="nome"]');if(!b)return;const i=$('pfNome');if(!i)return;

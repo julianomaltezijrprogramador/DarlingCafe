@@ -57,7 +57,7 @@ function proximoInventarioIgual(it){
  return (S.inventory||[]).findIndex(x=>x&&chave(x)===chave(it));
 }
 function colocarInventario(i,chain=0){
- const it=(S.inventory||[])[i];if(!it||!DEF[it.t])return;
+ const it=(S.inventory||[])[i];if(!it||!DEF[it.t]||maqCheio(it.t))return;
  const pos=freeTile(DEF[it.t].k==='mesa'?'pair':false);
  if(!pos)return toast('Sem espaço para colocar. Amplie o café ou guarde outro item.');
  if(PEND)cancelBuy();const o={...it,id:S.uid++,x:pos.x,y:pos.y,pend:1};delete o.c;

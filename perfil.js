@@ -42,7 +42,7 @@ function perfilTela(B){
   <div><b>${S.lv}</b><span>Nível</span></div><div><b>${'★'.repeat(STARS||0)||'0'}</b><span>Estrelas</span></div>
   <div><b>${fmtN(st.served||0)}</b><span>Clientes</span></div><div><b>${fmtN(st.cooked||0)}</b><span>Pratos</span></div>
   <div><b>${fmtN(st.earned||0)}</b><span>Moedas ganhas</span></div><div><b>${S.n}x${S.n}</b><span>Terreno</span></div></div>
-`;
+ <h4>Estrelas do café</h4>${painelEstrelas(1)}`;
  const a=$('pfArq');if(a)a.onchange=()=>trocarFoto(a.files&&a.files[0]);
 }
 function trocarFoto(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const t=160,c=document.createElement('canvas');c.width=c.height=t;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,t,t);S.foto=c.toDataURL('image/jpeg',.82);save();sfx('level');toast('📷 Foto atualizada!');renderSheet()};im.onerror=()=>toast('Não deu para abrir essa imagem');im.src=r.result};r.readAsDataURL(f)}

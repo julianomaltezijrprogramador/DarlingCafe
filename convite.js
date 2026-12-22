@@ -74,6 +74,7 @@
  setInterval(()=>{if(typeof NV==='undefined'||!S)return;if(!NV){if(!cvAuto&&localStorage.getItem(CV_KEY)&&localStorage.getItem('dc-aviso-conta')){cvAuto=1;nvConvidado(1)}return}if(localStorage.getItem(CV_KEY))cvAceitar();if((!CV||Date.now()-cvUlt>45000)&&!cvBusy){cvBusy=1;cvCarregar().finally(()=>cvBusy=0)}},3000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NV&&cvPing!==cvHoje())cvCarregar()});
 
+ window.cvModal=cvModal;
  function cvModal(ic,tt,tx,bt,fn){
   let m=$('cvM');if(!m){m=document.createElement('div');m.id='cvM';document.body.appendChild(m)}
   m.innerHTML=`<div class="bx"><div class="cvIc">${ic}</div><h3>${tt}</h3><p>${tx}</p><button class="ok">${bt||'Oba!'}</button></div>`;

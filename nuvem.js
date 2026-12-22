@@ -157,9 +157,15 @@ let nvOn=new Set();
 const nvPing=(on,keep)=>NV&&nvOk()?nvApi('rpc/presenca_ping',{metodo:'POST',corpo:{ligado:on},keep}).catch(()=>{}):null;
 setInterval(()=>{if(!document.hidden&&!STANDBY)nvPing(true)},45000);setTimeout(()=>{if(!document.hidden)nvPing(true)},5000);
 document.addEventListener('visibilitychange',()=>nvPing(!document.hidden,document.hidden));
-async function nvOlhaOnline(){try{const r=await nvApi('rpc/amigos_online',{metodo:'POST',corpo:{}});nvOn=new Set((r||[]).map(x=>typeof x==='string'?x:x.amigos_online))}catch(e){}
- if(Array.isArray(nvAmigos))nvAmigos.sort((a,b)=>nvOn.has(b.id)-nvOn.has(a.id)||b.nivel-a.nivel);
- document.querySelectorAll('#shB [data-amg]').forEach(el=>el.classList.toggle('online',nvOn.has(el.dataset.amg)));const q=$('nvQtdOn');if(q)q.textContent=nvTxtOn()}
+let nvVisto={},nvVistoT=0;
+async function nvOlhaOnline(){try{const r=await nvApi('rpc/amigos_presenca',{metodo:'POST',corpo:{}})||[];nvOn=new Set(r.filter(x=>x.online).map(x=>x.id));nvVisto={};for(const x of r)nvVisto[x.id]=x.segundos;nvVistoT=Date.now()}catch(e){}
+ const q0=id=>nvOn.has(id)?-1:nvVisto[id]??1e12;if(Array.isArray(nvAmigos))nvAmigos.sort((a,b)=>q0(a.id)-q0(b.id)||b.nivel-a.nivel);
+ nvPintaOnline()}
+// "há 30 min", "há 1 dia": conta a partir do que o servidor respondeu
+function nvHa(id){if(nvOn.has(id))return'Online agora';const v=nvVisto[id];if(v==null)return'';const m=Math.floor((v+(Date.now()-nvVistoT)/1000)/60),h=Math.floor(m/60),d=Math.floor(h/24);
+ const en=LANG==='en',n=(v,um,mais)=>v+' '+(v>1?mais:um);if(m<2)return en?'Left just now':'Saiu agora há pouco';
+ const t=m<60?m+' min':h<24?(en?n(h,'hour','hours'):n(h,'hora','horas')):d<30?(en?n(d,'day','days'):n(d,'dia','dias')):d<365?(en?n(Math.floor(d/30),'month','months'):n(Math.floor(d/30),'mês','meses')):en?'over a year':'mais de 1 ano';return en?'Seen '+t+' ago':'Visto há '+t}
+function nvPintaOnline(){document.querySelectorAll('#shB [data-amg]').forEach(el=>{const id=el.dataset.amg;el.classList.toggle('online',nvOn.has(id));const t=el.querySelector('.nvOnT'),x=nvHa(id);if(t&&t.textContent!==x)t.textContent=x});const q=$('nvQtdOn');if(q)q.textContent=nvTxtOn()}
 const nvTxtOn=()=>{const n=Array.isArray(nvAmigos)?nvAmigos.filter(a=>nvOn.has(a.id)).length:0;return n?`🟢 ${n} ${n>1?'amigos online':'amigo online'} agora`:'Nenhum amigo online agora'};
 setInterval(()=>{if(NV&&sheet==='nuvem'&&nvAba==='amigos'&&Array.isArray(nvAmigos)&&nvAmigos.length&&!document.hidden)nvOlhaOnline()},15000);
 
@@ -300,7 +306,7 @@ function nuvemTela(B){
    if(nvRec.length)h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🎁</div><div><div class="t">Presentes recebidos</div><div class="s">${nvRec.length} presente${nvRec.length>1?'s':''} · ${nvTemSkin()?'+'+fmtN(nvRec.length*NV_PRESENTE)+' moedas':nvRec.length+' fragmento'+(nvRec.length>1?'s':'')+' do Colar da amizade'}</div></div><button class="btn" data-nv="pega">Pegar</button></div>`;
    if(nvAmigos.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvAmigos.erro)}</p>`;
    else if(!nvAmigos.length)h+='<p class="note">Você ainda não tem amigos aqui. Mande seu código para alguém!</p>';
-   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento do Colar da amizade para ele.</p><div class="nvQtd" id="nvQtdOn">${nvTxtOn()}</div>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row nvAmg ${nvOn.has(p.id)?'online':''}" data-amg="${p.id}"><div class="nvFt"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><i></i></div><div><div class="t">${nvEsc(p.nome)}<em class="nvOnT">Online agora</em></div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
+   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento do Colar da amizade para ele.</p><div class="nvQtd" id="nvQtdOn">${nvTxtOn()}</div>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row nvAmg ${nvOn.has(p.id)?'online':''}" data-amg="${p.id}"><div class="nvFt"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><i></i></div><div><div class="t">${nvEsc(p.nome)}</div><em class="nvOnT">${nvHa(p.id)}</em><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
   }
  }
  else if(NV.anon){
@@ -342,7 +348,11 @@ $('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem'||e.t
 
 // primeira tela: avisa que dá para criar conta, ou seguir como convidado
 (()=>{
- if(!nvOk())return;let feito=0;
+ if(!nvOk())return;let feito=0,decidindo=0;
+ // enquanto a pessoa não escolhe entre conta e convidado, nada mais aparece por cima
+ window.contaPendente=()=>decidindo||!NV&&!localStorage.getItem('dc-convidado')&&!localStorage.getItem('dc-aviso-conta');
+ // abriu a tela de conta: se entrou, segue; se fechou sem entrar, a escolha volta
+ setInterval(()=>{if(!decidindo)return;if(NV){decidindo=0;try{localStorage.setItem('dc-aviso-conta','1')}catch(e){}setTimeout(()=>{if(sheet==='nuvem')closeSheet()},900)}else if(sheet!=='nuvem'){decidindo=0;mostrar()}},500);
  const livre=()=>{const sp=$('splash');return!sp||sp.style.display==='none'||!sp.isConnected||getComputedStyle(sp).display==='none'};
  const t=setInterval(()=>{if(feito)return clearInterval(t);if(NV||localStorage.getItem('dc-convidado')||localStorage.getItem('dc-aviso-conta')){feito=1;return}if(!livre())return;feito=1;mostrar()},700);
  function mostrar(){
@@ -353,7 +363,7 @@ $('shB').addEventListener('keydown',e=>{if(e.key!=='Enter'||sheet!=='nuvem'||e.t
   <p>Convidado também aparece no ranking. Dá para criar a conta depois, em Ajustes ou no seu perfil, sem perder o café.</p></div>`;
   m.classList.add('on');document.body.classList.add('nvBoasOn');
   const fecha=()=>{m.classList.remove('on');document.body.classList.remove('nvBoasOn');try{localStorage.setItem('dc-aviso-conta','1')}catch(e){}};
-  $('nvBoasCria').onclick=()=>{fecha();sfx('pop');nvPasso='criar';nvMsg='';openSheet('nuvem')};
+  $('nvBoasCria').onclick=()=>{m.classList.remove('on');document.body.classList.remove('nvBoasOn');decidindo=1;sfx('pop');if(sheet)closeSheet();nvPasso='criar';nvMsg='';openSheet('nuvem')};
   $('nvBoasConv').onclick=()=>{fecha();sfx('pop');nvConvidado();toast('🙋 Jogando como convidado. Crie a conta quando quiser!')};
  }
 })();
