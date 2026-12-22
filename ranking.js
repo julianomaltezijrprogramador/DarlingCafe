@@ -18,7 +18,7 @@
  }
  function rkPts(){const a=rkStat(),b=(S.rk&&S.rk.base)||a;return Math.max(0,Math.round((a.sv-b.sv)*10+(a.ck-b.ck)*3+(a.dv-b.dv)*40+(a.er-b.er)/50))}
  function rkPontos(){
-  const decor=S.objs.filter(o=>DEF[o.t]&&DEF[o.t].k==='decor').length,col=(S.ownO||[]).length+(S.ownW||[]).length+(S.decGot||[]).length+(S.ownSk||[]).length;
+  const decor=S.objs.filter(o=>DEF[o.t]&&DEF[o.t].k==='decor').length,col=(S.ownO||[]).length+(S.ownW||[]).length+(S.decGot||[]).length+Object.keys(S.pets||{}).length+(S.petRoupas||[]).length;
   return Math.round((S.lv||1)*100+(typeof STARS!=='undefined'?STARS:0)*300+(S.stats?.served||0)+decor*20+col*50)
  }
  window.rkCampos=()=>{rkAtualiza();return{semana:S.rk.sem,pts_semana:rkPts(),semana_ant:S.rk.ant?S.rk.ant.sem:null,pts_ant:S.rk.ant?S.rk.ant.pts:0,pontos:rkPontos()}};

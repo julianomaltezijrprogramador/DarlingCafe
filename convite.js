@@ -4,9 +4,9 @@
  const CV_SITE='https://darlingcafe.vercel.app',CV_KEY='dc-convite';
  const CV_PREMIOS=[
   {n:1,c:500,b:'prata',t:'500 moedas + baú de prata'},
-  {n:2,f:5,t:'5 fragmentos da skin Amizade'},
+  {n:2,f:5,t:'5 fragmentos do Colar da amizade'},
   {n:3,c:1000,b:'ouro',t:'1.000 moedas + baú de ouro'},
-  {n:5,c:2000,f:5,t:'2.000 moedas + 5 fragmentos Amizade'},
+  {n:5,c:2000,f:5,t:'2.000 moedas + 5 fragmentos do Colar da amizade'},
   {n:10,c:5000,b:'diamante',t:'5.000 moedas + baú de diamante'},
   {n:20,c:10000,b:'diamante',b2:1,t:'10.000 moedas + 2 baús de diamante'}];
  let CV=null,cvBusy=0,cvTentou=0,cvPing='',cvUlt=0;
@@ -112,7 +112,7 @@
   const p=cvPremioPronto();if(!p)return;
   S.convPremio=(S.convPremio||0)+1;
   if(p.c)S.coins+=p.c;
-  if(p.f){S.frag=S.frag||{};let m=0;for(let i=0;i<p.f;i++){if(nvTemSkin())m+=NV_PRESENTE;else{S.frag[NV_FRAG]=nvFrag()+1;if(nvFrag()>=NV_FRAG_N){S.ownSk=S.ownSk||[];S.ownSk.push('amizade');delete S.frag[NV_FRAG];toast('💞 Skin Amizade liberada!')}}}S.coins+=m}
+  if(p.f){S.frag=S.frag||{};let m=0;for(let i=0;i<p.f;i++){if(nvTemSkin())m+=NV_PRESENTE;else{S.frag[NV_FRAG]=nvFrag()+1;if(nvFrag()>=NV_FRAG_N){S.petRoupas=S.petRoupas||[];S.petRoupas.push('amizade');delete S.frag[NV_FRAG];toast('💞 Colar da amizade liberado para os pets!')}}}S.coins+=m}
   save();hud();sfx('level');toast('🎉 Prêmio de convite: '+p.t);
   if(p.b){giveChest(p.b);if(p.b2)giveChest(p.b)}
   renderSheet()

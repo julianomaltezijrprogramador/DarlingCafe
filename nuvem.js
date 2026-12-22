@@ -2,7 +2,7 @@
 const NUVEM_URL='https://ojkrljywmrfyvzcfspmn.supabase.co';
 const NUVEM_KEY='sb_publishable__EPy1EA2IkHyOqt0jWQ2pg_wWwBNpGc';
 const NV_SES='dc-sessao',NV_ULT='dc-nuvem-ult',NV_PRESENTE=100,NV_FRAG='sk:amizade',NV_FRAG_N=10;
-const nvFrag=()=>(S.frag&&S.frag[NV_FRAG])||0,nvTemSkin=()=>(S.ownSk||[]).includes('amizade');
+const nvFrag=()=>(S.frag&&S.frag[NV_FRAG])||0,nvTemSkin=()=>(S.petRoupas||[]).includes('amizade');
 const NV_FOTOS={},NV_AV={};
 const nvFotoDe=id=>NV_FOTOS[id]||(NV_AV[id]?'av:'+JSON.stringify(NV_AV[id]):'');
 const nvGuardaAv=L=>{for(const p of L||[])if(p&&p.av)NV_AV[p.id]=p.av};let nvVer=0,NV=null,nvAba='rank',nvEmail='',nvPasso='entrar',nvMsg='',nvRank=null,nvAmigos=null,nvRec=[],nvEnviou=0,nvBusy=0,nvUltEnvio=0,VISITA=null;
@@ -197,10 +197,10 @@ async function nvPegarPresentes(){
  try{const r=await nvApi(`presentes?para=eq.${NV.id}&pego=eq.false`,{metodo:'PATCH',corpo:{pego:true},prefer:'return=representation'});
   const n=(r||[]).length;if(!n){nvRec=[];nvBadge();return renderSheet()}
   S.frag=S.frag||{};let moedas=0,fr=0;
-  for(let i=0;i<n;i++){if(nvTemSkin())moedas+=NV_PRESENTE;else{S.frag[NV_FRAG]=nvFrag()+1;fr++;if(nvFrag()>=NV_FRAG_N){S.ownSk=S.ownSk||[];S.ownSk.push('amizade');delete S.frag[NV_FRAG]}}}
+  for(let i=0;i<n;i++){if(nvTemSkin())moedas+=NV_PRESENTE;else{S.frag[NV_FRAG]=nvFrag()+1;fr++;if(nvFrag()>=NV_FRAG_N){S.petRoupas=S.petRoupas||[];S.petRoupas.push('amizade');delete S.frag[NV_FRAG]}}}
   if(moedas){S.coins+=moedas;coinPop()}sfx('level');
-  if(nvTemSkin()&&fr)toast('💞 Skin Amizade liberada! Aplique em Loja, Skins ou no lápis, em Trocar.');
-  else toast(fr?`💞 +${fr} fragmento${fr>1?'s':''} da skin Amizade (${nvFrag()}/${NV_FRAG_N})`:`🎁 +${fmtN(moedas)} moedas de presentes dos amigos!`);
+  if(nvTemSkin()&&fr)toast('💞 Colar da amizade liberado! Vista em Pets, Roupas.');
+  else toast(fr?`💞 +${fr} fragmento${fr>1?'s':''} do Colar da amizade (${nvFrag()}/${NV_FRAG_N})`:`🎁 +${fmtN(moedas)} moedas de presentes dos amigos!`);
   save();hud();nvRec=[];nvBadge();renderSheet()
  }catch(e){toast('Não deu para pegar os presentes agora')}
 }
@@ -217,7 +217,7 @@ async function nvVisitar(id,pub){
  VISITA={S:S,ents:ents.slice(),save:save,open:openSheet,nome:p.nome,T:T,t0:now()};
  save=()=>{};openSheet=()=>{};
  let v;try{const vit=JSON.parse(JSON.stringify(p.vitrine));for(const k of['daily','login','wk','jornada','trilha','agenda','tips','inventory','centavos','adv','seen','tut','rv','wb','snd','pmenu','critIn','wx','free'])delete vit[k];
-  v=JSON.parse(JSON.stringify(S));Object.assign(v,{pets:{gato:{a:0}},petAtivos:[],petComp:'gato'},vit);v.tut=99;v.coins=0;v=migrate(v)}catch(e){console.warn(e);v=null}
+  v=JSON.parse(JSON.stringify(S));Object.assign(v,{pets:{gato:{a:0}},petComp:'gato'},vit);v.tut=99;v.coins=0;v=migrate(v)}catch(e){console.warn(e);v=null}
  if(!v){nvVoltar();return toast('Não deu para abrir esse café')}
  S=v;F=S.n||8;ents.length=0;
  const recs=Object.keys(REC).filter(k=>typeof recOk!=='function'||recOk(k));let ri=0;for(const o of S.objs)if(o.t==='balcao'){o.dish=recs[ri++%recs.length];o.serv=99}
@@ -281,13 +281,13 @@ function nuvemTela(B){
   if(!nvAmigos){h+='<p class="note">Carregando amigos...</p>';nvCarregarAmigos()}
   else{
    h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🔑</div><div><div class="t">Seu código: <span class="nvCod">${nvEsc(NV.codigo||'...')}</span></div><div class="s">Passe para os amigos. Eles digitam aqui e você aceita o pedido.</div></div><button class="btn b2" data-nv="copia">Copiar</button></div>`+
-   `<div class="nvF"><input id="nvAm" maxlength="8" placeholder="Código do amigo" autocapitalize="characters"><button class="btn" data-nv="add">Pedir</button></div>`+(nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+`<div class="row"><div class="nvAmz">💞</div><div><div class="t">Skin Amizade ${nvTemSkin()?'· liberada!':`· ${nvFrag()}/${NV_FRAG_N} fragmentos`}</div><div class="s">${nvTemSkin()?'Aplique em fogões, fornos, geladeiras, bancadas e mesas (lápis, Trocar). Presentes novos viram moedas.':'Só vem de presentes dos amigos. Junte '+NV_FRAG_N+' para liberar.'}</div>${nvTemSkin()?'':`<div class="pb"><i style="width:${nvFrag()/NV_FRAG_N*100}%;background:#E8A4A7"></i></div>`}</div><span></span></div>`;
+   `<div class="nvF"><input id="nvAm" maxlength="8" placeholder="Código do amigo" autocapitalize="characters"><button class="btn" data-nv="add">Pedir</button></div>`+(nvMsg?`<p class="note nvMsg">${nvEsc(nvMsg)}</p>`:'')+`<div class="row"><div class="nvAmz">💞</div><div><div class="t">Colar da amizade ${nvTemSkin()?'· liberado!':`· ${nvFrag()}/${NV_FRAG_N} fragmentos`}</div><div class="s">${nvTemSkin()?'Vista no seu pet em Pets, Roupas. Presentes novos viram moedas.':'Só vem de presentes dos amigos. Junte '+NV_FRAG_N+' para liberar.'}</div>${nvTemSkin()?'':`<div class="pb"><i style="width:${nvFrag()/NV_FRAG_N*100}%;background:#E8A4A7"></i></div>`}</div><span></span></div>`;
    if(nvPedRec.length)h+=`<h4>📨 Pedidos de amizade</h4>`+nvPedRec.map(p=>`<div class="row cur"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Quer ser seu amigo${p.nivel?' · nível '+p.nivel:''}</div><div class="nvBts"><button class="btn" data-nvaceita="${p.id}" data-nome="${nvEsc(p.nome)}">Aceitar</button><button class="btn b3" data-nvrecusa="${p.id}">Recusar</button></div></div><span></span></div>`).join('');
    if(nvPedEnv.length)h+=`<p class="note">Esperando resposta: ${nvPedEnv.map(p=>`${nvEsc(p.nome)} <button class="nvLink" data-nvcancela="${p.id}">cancelar</button>`).join(' · ')}</p>`;
-   if(nvRec.length)h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🎁</div><div><div class="t">Presentes recebidos</div><div class="s">${nvRec.length} presente${nvRec.length>1?'s':''} · ${nvTemSkin()?'+'+fmtN(nvRec.length*NV_PRESENTE)+' moedas':nvRec.length+' fragmento'+(nvRec.length>1?'s':'')+' da skin Amizade'}</div></div><button class="btn" data-nv="pega">Pegar</button></div>`;
+   if(nvRec.length)h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🎁</div><div><div class="t">Presentes recebidos</div><div class="s">${nvRec.length} presente${nvRec.length>1?'s':''} · ${nvTemSkin()?'+'+fmtN(nvRec.length*NV_PRESENTE)+' moedas':nvRec.length+' fragmento'+(nvRec.length>1?'s':'')+' do Colar da amizade'}</div></div><button class="btn" data-nv="pega">Pegar</button></div>`;
    if(nvAmigos.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvAmigos.erro)}</p>`;
    else if(!nvAmigos.length)h+='<p class="note">Você ainda não tem amigos aqui. Mande seu código para alguém!</p>';
-   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento da skin Amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
+   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento do Colar da amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
   }
  }
  else if(NV.anon){

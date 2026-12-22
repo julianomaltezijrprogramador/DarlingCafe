@@ -9,7 +9,7 @@
   return `<div class="dvTopo"><div><b>Versão ${APP_VER}</b><small>Só aparece neste aparelho, com o modo desenvolvedor ativo.</small></div></div>
   <div class="dvInfo"><span>💰 ${fmtN(S.coins)}</span><span>⭐ Nível ${S.lv}</span><span>🏅 ${est}★ · ${S.critOk||0}/${req}</span><span>📦 Caixote ${cx}/2</span></div>`
   +card('💰','Recursos','Moedas, nível e XP',bt('c50k','+50.000 moedas')+bt('c1m','+1.000.000 moedas')+bt('lv1','+1 nível')+bt('lv5','+5 níveis')+bt('xp','+200 XP'))
-  +card('🎨','Liberar coisas','Tudo de visual, sem gastar moedas',bt('tudo','Liberar tudo','ok')+bt('skins','Skins de aparelho')+bt('roupas','Roupas')+bt('casa','Paredes, pisos e janelas')+bt('amb','Ambientes')+bt('excl','Exclusivos e raros'))
+  +card('🎨','Liberar coisas','Tudo de visual, sem gastar moedas',bt('tudo','Liberar tudo','ok')+bt('roupas','Roupas')+bt('casa','Paredes, pisos e janelas')+bt('amb','Ambientes')+bt('excl','Exclusivos e raros'))
   +card('🐾','Pets','Amizade vale para o pet aberto na tela Pets',bt('pt:todos','Liberar pets e roupas')+bt('pt:ami','+100 amizade')+bt('pt:tempo','Zerar esperas')+bt('ptela','Abrir tela Pets'))
   +card('🎁','Baús','Abrir mostra a animação de 4 toques',bt('ab:caixote','Abrir caixote')+bt('ab:bronze','Abrir bronze')+bt('ab:prata','Abrir prata')+bt('ab:ouro','Abrir ouro')+bt('ab:diamante','Abrir diamante')+bt('inv','1 de cada no inventário')+bt('cxcheio','Encher caixote (2/2)'))
   +card('🙋','Clientes especiais','Chamam na hora',bt('heli','🚁 Milionário')+bt('cl:famoso','⭐ Famoso (limusine)')+bt('cl:critico','🧐 Crítico')+bt('cl:disfarcado','🕵️ Crítico disfarçado')+bt('cl:vovo','👵 Vovó')+bt('cl:misterioso','❓ Mistério')+bt('cl:estudante','🎒 Estudante')+bt('amigo','💞 Visita de amigo')+bt('lotar','Encher o salão'))
@@ -21,7 +21,6 @@
 
  function liberar(o){
   const add=(arr,v)=>{if(!arr.includes(v))arr.push(v)};
-  if(o.skins){S.ownSk=Object.keys(MSKIN)}
   if(o.roupas){S.ownO=S.ownO||[];Object.keys(OUTF).forEach(k=>add(S.ownO,k))}
   if(o.casa){S.ownW=S.ownW||[];WALLS.forEach((_,i)=>add(S.ownW,i));S.ownF=S.ownF||[];FLOORS.forEach((_,i)=>add(S.ownF,i));S.ownWin=S.ownWin||[];WINS.forEach((_,i)=>add(S.ownWin,i))}
   if(o.amb){S.ownEnv=S.ownEnv||[];Object.keys(ENVS).forEach(k=>add(S.ownEnv,k))}
@@ -36,8 +35,7 @@
    case 'lv1':gainXP(needXP(S.lv)-S.xp);break;
    case 'lv5':for(let i=0;i<5;i++)gainXP(needXP(S.lv)-S.xp);break;
    case 'xp':gainXP(200);break;
-   case 'tudo':liberar({skins:1,roupas:1,casa:1,amb:1,excl:1});toast('🎨 Tudo de visual liberado!');break;
-   case 'skins':liberar({skins:1});toast('Skins de aparelho liberadas');break;
+   case 'tudo':liberar({roupas:1,casa:1,amb:1,excl:1});toast('🎨 Tudo de visual liberado!');break;
    case 'roupas':liberar({roupas:1});toast('Roupas liberadas');break;
    case 'casa':liberar({casa:1});toast('Paredes, pisos e janelas liberados');break;
    case 'amb':liberar({amb:1});toast('Ambientes liberados');break;

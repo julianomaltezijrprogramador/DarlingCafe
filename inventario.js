@@ -3,7 +3,7 @@ function guardarSelecionado(){
  if(!sel||PEND)return;
  const o=sel;if(isChair(o))return toast('Guarde a mesa para levar as cadeiras juntas.');
  if(isStove(o)&&o.c)return toast('Finalize a receita antes de guardar o aparelho.');
- const item={t:o.t,lv:o.lv||1,r:o.r||0,sk:o.sk||'',sp:o.sp||0};
+ const item={t:o.t,lv:o.lv||1,r:o.r||0,sp:o.sp||0};
  if(isTable(o))item.ax=o.ax;
  S.inventory??=[];S.inventory.push(item);
  for(const e of ents)if(e.k==='c'&&e.table===o)e.table=null;
@@ -16,7 +16,7 @@ function gruposInventario(itens){
  const grupos=new Map();
  itens.forEach((it,i)=>{
   if(!it||!DEF[it.t])return;
-  const chave=JSON.stringify([it.t,it.lv||1,it.r||0,it.sk||'',it.sp||0,it.ax??null]);
+  const chave=JSON.stringify([it.t,it.lv||1,it.r||0,it.sp||0,it.ax??null]);
   if(!grupos.has(chave))grupos.set(chave,{item:it,indice:i,qtd:0});
   grupos.get(chave).qtd++;
  });
@@ -53,7 +53,7 @@ function mostrarInventario(B){
  (livres.length?'<h4>Presentes disponíveis</h4>'+livres.map(([k,n])=>'<div class="row"><div>'+img('o'+k)+'</div><div><div class="t">'+DEF[k].n+(n>1?' <span class="inv-stack">x'+n+'</span>':'')+'</div><div class="s">Disponível para colocar</div></div><button class="btn" data-buy="'+k+'">Colocar</button></div>').join(''):'');
 }
 function proximoInventarioIgual(it){
- const chave=x=>JSON.stringify([x.t,x.lv||1,x.r||0,x.sk||'',x.sp||0,x.ax??null]);
+ const chave=x=>JSON.stringify([x.t,x.lv||1,x.r||0,x.sp||0,x.ax??null]);
  return (S.inventory||[]).findIndex(x=>x&&chave(x)===chave(it));
 }
 function colocarInventario(i,chain=0){
