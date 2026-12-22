@@ -1,9 +1,16 @@
-# Darling Café — 2026.12.22.79
+# Darling Café — 2026.12.22.80
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
 <!-- NOVIDADES -->
 ## Novidades
+
+### 2026.12.22.80 (22/12): Ajude os seus amigos
+
+- Na visita, toque em Ajudar no café e faça 5 tarefas: limpar mesas, regar plantas, varrer e mais
+- Você ganha moedas e XP, e o seu amigo também recebe um agradecimento
+- Meta da semana com amigos: cada ajuda e cada presente enchem a barra de todos, com 3 moedores de prêmio
+- Dá para ajudar cada amigo uma vez por dia, até 5 amigos
 
 ### 2026.12.22.79 (22/12): Moedores de café e um aparelho por vez
 
