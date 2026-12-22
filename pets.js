@@ -129,7 +129,7 @@ function bonusCafe(t){
  function desenhaPalco(c){const x=c.getContext('2d'),k=petSel;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,600,420);
   try{withCtx(x,()=>{x.scale(2,2);x.fillStyle='rgba(139,85,69,.16)';x.beginPath();x.ellipse(150,190,76,13,0,0,7);x.fill();petArte(k,150,190,2.95,S.pets[k]&&S.pets[k].r,{t:performance.now()/1000,feliz:performance.now()<felT})})}catch(e){}}
  function telaPets(B){
-  $('shT').textContent='Pets';if(!petTem(petSel))petSel=atual();
+  $('shT').textContent='Pets';if(!petTem(petSel)||aba==='roupas')petSel=atual();
   const k=petSel,p=S.pets[k],n=petNv(k),comp=atual()===k,fc=espera(k,'tc',T_CAR),fp=espera(k,'tp',T_PET);
   const abas=`<div class="chips">${[['cuidar','Cuidar'],['roupas','Roupas'],['loja','Comprar pets']].map(([a,t])=>`<button data-ptaba="${a}" class="${aba===a?'on':''}">${t}</button>`).join('')}</div>`;
   const lista=`<div class="ptLista">${Object.keys(PETS).filter(petTem).map(x=>`<button data-ptsel="${x}" class="${x===k?'on':''}"><img src="${petIcone(x,S.pets[x].r)}" alt=""><span>${nvEsc(petNome(x))}</span>${atual()===x?'<em>⭐</em>':''}</button>`).join('')}</div>`;
@@ -142,7 +142,7 @@ function bonusCafe(t){
    h=palco()+`<p class="note">Cada roupa que o pet veste pela primeira vez dá +20 de amizade. Comprou uma vez, todos os pets podem usar.</p><div class="ptRs">${rs.map(([r,R])=>{const tem=S.petRoupas.includes(r),us=p.r&&p.r[R.s]===r,lk=!tem&&(R.pres||R.lv>S.lv);return`<button data-ptr="${r}" class="${us?'on':''}" ${lk||(!tem&&S.coins<R.p)?'disabled':''}><img src="${roupaIcone(r)}" alt=""><b>${R.n}</b><small class="${tem?'az':''}">${us?'Tirar':tem?'Vestir':R.pres?'Presentes de amigos':lk?'Nível '+R.lv:fmtN(R.p)}</small></button>`}).join('')}</div>`}
   else h=`<p class="note">Só o pet atual passeia no café e dá bônus. Quanto maior a amizade, maior o bônus.</p>`+Object.entries(PETS).map(([x,D])=>{const t=petTem(x),lk=!t&&D.lv>S.lv;return`<div class="row ptLoja ${lk?'lock':''} ${t?'cur':''}" data-k="pet${x}"><img src="${petIcone(x,t?S.pets[x].r:null)}" alt=""><div><div class="t">${t?nvEsc(petNome(x)):D.n}</div><div class="s">${lk?'Libera no nível '+D.lv:D.d}<br><b>${petBonusT(x,t?petNv(x):1)}</b>${t?'':` até ${String(petBonusV(x,5)).replace('.',',')}%`}</div></div>${lk?'<span></span>':t?`<button class="btn b2" data-ptver="${x}">Cuidar</button>`:`<button class="btn" data-ptcompra="${x}" ${S.coins<D.p?'disabled':''}>${fmtN(D.p)}</button>`}</div>`}).join('')
    +`<h4>Acessórios</h4>`+itemRow('pote',DEF.pote,`<button class="btn" data-buy="pote" ${S.coins<DEF.pote.p?'disabled':''}>${DEF.pote.p}</button>`);
-  B.innerHTML=abas+(aba==='loja'?'':lista)+h;
+  B.innerHTML=abas+(aba==='cuidar'?lista:'')+h;
   const q=(s,f)=>B.querySelectorAll(s).forEach(b=>b.onclick=e=>{e.stopPropagation();f(b);if(sheet==='pets')renderSheet()});
   q('[data-ptaba]',b=>{sfx('pop');aba=b.dataset.ptaba;B.scrollTop=0});
   q('[data-ptsel]',b=>{sfx('pop');petSel=b.dataset.ptsel});

@@ -11,12 +11,18 @@ function nightFx(){const n=LIT.n,du=LIT.dusk,dk=n*.42+WXD*.1,dkIn=n*.08;
  // por dentro o café fica bem iluminado; só a área de fora escurece
  const b=B(),cafe=()=>{const q=[iso(b,F+.1),up(iso(b,F+.1),WH+10),up(iso(b,b),WH+10),up(iso(F+.1,b),WH+10),iso(F+.1,b),iso(F+.1,F+.1)];ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath()};
  const big=()=>{const a=toWorld(-50,-50),c=toWorld(W+50,H+50);ctx.rect(a[0],a[1],c[0]-a[0],c[1]-a[1])};
- if(dk>.005){ctx.beginPath();big();cafe();ctx.fillStyle=`rgba(16,22,64,${dk})`;ctx.fill('evenodd');if(dkIn>.005){ctx.beginPath();cafe();ctx.fillStyle=`rgba(30,30,70,${dkIn})`;ctx.fill()}}
- if(du>.01){ctx.beginPath();big();cafe();ctx.fillStyle=`rgba(255,120,60,${.1*du})`;ctx.fill('evenodd');ctx.beginPath();cafe();ctx.fillStyle=`rgba(255,150,80,${.04*du})`;ctx.fill()}
+ // embaixo do poste do delivery a noite clareia aos poucos, sem recorte duro
+ const sombra=(r,g,b2,al)=>{ctx.save();ctx.beginPath();big();cafe();ctx.clip('evenodd');ctx.fillStyle=`rgba(${r},${g},${b2},${al})`;ctx.beginPath();big();
+  if(!dlvOwn()){ctx.fill();ctx.restore();return}
+  const p=iso(MOTO.x+.5,MOTO.y+.4),y=p[1]-26,R=118;
+  const gr=ctx.createRadialGradient(p[0],y,30,p[0],y,R);gr.addColorStop(0,`rgba(${r},${g},${b2},${al*.12})`);gr.addColorStop(.45,`rgba(${r},${g},${b2},${al*.42})`);gr.addColorStop(1,`rgba(${r},${g},${b2},${al})`);ctx.fillStyle=gr;ctx.fill();ctx.restore()};
+ if(dk>.005){sombra(16,22,64,dk);if(dkIn>.005){ctx.beginPath();cafe();ctx.fillStyle=`rgba(30,30,70,${dkIn})`;ctx.fill()}}
+ if(du>.01){sombra(255,120,60,.1*du);ctx.beginPath();cafe();ctx.fillStyle=`rgba(255,150,80,${.04*du})`;ctx.fill()}
+ if(dk>.03){WB=B();if(n>.05){const q=up(iso(WB,WB),WH+28),g=ctx.createRadialGradient(q[0],q[1],8,q[0],q[1],96);g.addColorStop(0,`rgba(255,214,130,${.42*n})`);g.addColorStop(1,'rgba(255,214,130,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(q[0],q[1],96,46,0,0,7);ctx.fill()}placaCafe()}
  if(n<.05||LEVE)return;ctx.save();ctx.globalCompositeOperation='lighter';
  const glow=(x,y,r,col,a,sy=1)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,sy);const g=ctx.createRadialGradient(0,0,1,0,0,r);g.addColorStop(0,`rgba(${col},${a*n})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()};
  const m=(b+F)/2,cm=iso(m,m);glow(cm[0],cm[1],N()*HW*.95,'255,185,105',.1,.5);
- const lp=iso(F+1.25,.2);if(dlvOwn()){const mp=motoPoste();glow(mp[0]-11,mp[1]-84,42,'255,220,140',.36);glow(mp[0]-14,mp[1]+22,84,'255,210,130',.42,.5)}glow(lp[0],lp[1]-64,60,'255,220,140',.6);glow(lp[0],lp[1],55,'255,210,130',.4,.5);
+ const lp=iso(F+1.25,.2);if(dlvOwn()){const mp=motoPoste();glow(mp[0]-11,mp[1]-84,42,'255,220,140',.36);glow(mp[0]-14,mp[1]+22,84,'255,210,130',.16,.5)}glow(lp[0],lp[1]-64,60,'255,220,140',.6);glow(lp[0],lp[1],55,'255,210,130',.4,.5);
  for(let u=1.2;u<N()-1.6;u+=3.4){const q=WP('L',u+1.4+.7,40);glow(q[0],q[1],42,'255,200,120',.3)}for(let u=4.4;u<N()-1.4;u+=3.4){const q=WP('R',u+.7,40);glow(q[0],q[1],42,'255,200,120',.3)}
  for(const o of S.objs){const c=iso(o.x+.5,o.y+.5);if(o.t==='luminaria'){glow(c[0],c[1]-46,70,'255,210,120',.32);glow(c[0],c[1],50,'255,200,110',.22,.5)}else if(o.t==='arvorenatal'||o.t==='arvoreluz')glow(c[0],c[1]-36,62,'255,150,200',.4);else if(o.t==='jukebox'||o.t==='globo'||o.t==='mesa9')glow(c[0],c[1]-30,52,'210,120,255',.32);else if(isStove(o)&&stoveState(o)==='cozinhando')glow(c[0],c[1]-20,42,'255,140,60',.38);else if(o.t==='mesa8'||o.t==='mesa10')glow(c[0],c[1]-34,30,'255,200,120',.5);else if(o.t==='aquario')glow(c[0],c[1]-30,36,'120,200,255',.35)}
  ctx.restore()}

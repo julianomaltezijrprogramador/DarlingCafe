@@ -251,3 +251,15 @@ body.guiaOn #tut,body.guiaOn #tarr{display:none!important}
 /* modo leve */
 body.leve *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation-iteration-count:1!important}
 body.leve #guia .gDedo,body.leve #guia .gLuz,body.leve #tarr,body.leve .loot.shake .lchest{animation-iteration-count:infinite!important}
+
+.row.fach{grid-template-columns:46px minmax(0,1fr);align-items:start}.fach .e{font-size:30px;text-align:center}
+.fach summary{cursor:pointer;font-weight:800;font-size:13px;color:#7b4736;padding:8px 0 2px}.fach details div{font-size:12.5px;line-height:1.35;color:#956e5d;padding:6px 0;border-top:1px solid #edd3c0}.fach details .ok{color:#4d7f46;font-weight:700}
+
+/* grupos de funcionários */
+.grupo{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:14px 0 8px;padding:9px 12px;border-radius:13px;background:linear-gradient(#e6efe2,#d3e2ce);border:1.5px solid #8fae8c;color:#3f5b3d}
+.grupo b{font-size:15.5px;font-weight:800}.grupo small{font-size:12.5px}
+.grupo.pas{background:linear-gradient(#fbe7e6,#f4cfd0);border-color:#d9979b;color:#8a4348}
+.sh-b>.chips+.grupo{margin-top:4px}
+.trava{font-size:12px;font-weight:800;line-height:1.25;text-align:center;color:#8a6a58;padding:6px 8px;border-radius:12px;border:2px dashed #d2a48c}
+.viraN{display:flex;align-items:center;gap:4px;color:#578c41;font-size:20px}.viraN img{width:60px;height:60px}
+[data-evo]{white-space:normal!important;line-height:1.2;max-width:100%}

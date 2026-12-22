@@ -33,9 +33,9 @@ function equipeInfo(k,l){
  if(k==='wt')return 'Atende '+Math.round(STAFF.wt.pct[l-1]*100)+'% dos clientes e anda '+Math.round((STAFF.wt.sp[l-1]-1)*100)+'% mais rápido';
  return {ba:'Café e cappuccino valem mais '+p+'% no salão',ge:'Aumenta a renda offline em '+p+'%',en:'Reduz o tempo de novas viagens em '+p+'%'}[k]
 }
-function painelCategoria(){
- const i=classeCafe(),e=etapasCafe[i],prox=etapasCafe[i+1],amb=S.env||'campo';
- return '<section class="casa" style="--tinta:'+e[2]+'"><small>FACHADA · NÍVEL '+S.lv+'</small><strong>'+e[1]+'</strong><div>'+e[4]+'</div><p>'+ENVS[amb].i+' '+ENVS[amb].n+' · '+vantagensCafe[amb]+'</p><details><summary>'+(prox?'Próxima fachada no nível '+prox[0]:'Todas as fachadas liberadas')+'</summary>'+etapasCafe.map(([l,n,a,b,d])=>'<div class="marco">'+(S.lv>=l?'✓ ':'')+l+' · '+n+' — '+d+'</div>').join('')+'</details></section>'
+function painelFachada(){
+ const i=classeCafe(),e=etapasCafe[i],prox=etapasCafe[i+1];
+ return '<h4>Fachada do café</h4><div class="row fach" data-k="fachada"><span class="e">🏡</span><div><div class="t">'+e[1]+'</div><div class="s">'+e[4]+'. Muda sozinha quando você sobe de nível.</div><details><summary>'+(prox?'Próxima fachada no nível '+prox[0]:'Todas as fachadas liberadas')+'</summary>'+etapasCafe.map(([l,n,a,b,d])=>'<div class="'+(S.lv>=l?'ok':'')+'">'+(S.lv>=l?'✓ ':'')+'Nível '+l+' · '+n+': '+d+'</div>').join('')+'</details></div></div>'
 }
 const raridadesCafe=['Comum','Incomum','Raro','Épico','Lendário','Mítico'];
 const coresColecao=['#5c6572','#2a7355','#2a63a1','#834898','#955412','#b6335b'];

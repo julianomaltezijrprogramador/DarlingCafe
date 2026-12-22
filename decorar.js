@@ -18,7 +18,7 @@
   // a ordem é decidida ao abrir a aba, para nada pular de lugar depois do toque
   if(!ordem)ordem=[...L].sort((a,b)=>b.on-a.on||b.own-a.own||a.bau-b.bau||a.lv-b.lv).map(x=>x.k);
   B.innerHTML=`<div class="chips">${ABAS.map(([k,t])=>`<button data-dea="${k}" class="${k===aba?'on':''}">${t}</button>`).join('')}</div><p class="note">Toque para trocar e veja o café mudar ali em cima. Você tem <b>${tem} de ${L.length}</b>.</p>
-  <div class="deGr">${ordem.map(k=>L.find(x=>x.k===k)).filter(Boolean).map(x=>{const lk=!x.own&&(x.bau||x.lv>S.lv);return`<button data-k="${x.k}" data-${x.a}="${x.i}" class="${x.on?'on':''}" ${lk||x.on||(!x.own&&S.coins<x.p)?'disabled':''}>${x.im}<b>${x.n}</b>${x.b?`<small>${x.b}</small>`:''}<em class="${x.on?'uso':x.own?'az':lk?'tr':''}">${x.on?'Em uso':x.own?'Usar':x.bau?'Nos baús':lk?'Nível '+x.lv:x.p?fmtN(x.p):'Grátis'}</em></button>`}).join('')}</div>`;
+  <div class="deGr">${ordem.map(k=>L.find(x=>x.k===k)).filter(Boolean).map(x=>{const lk=!x.own&&(x.bau||x.lv>S.lv);return`<button data-k="${x.k}" data-${x.a}="${x.i}" class="${x.on?'on':''}" ${lk||x.on||(!x.own&&S.coins<x.p)?'disabled':''}>${x.im}<b>${x.n}</b>${x.b?`<small>${x.b}</small>`:''}<em class="${x.on?'uso':x.own?'az':lk?'tr':''}">${x.on?'Em uso':x.own?'Usar':x.bau?'Nos baús':lk?'Nível '+x.lv:x.p?fmtN(x.p):'Grátis'}</em></button>`}).join('')}</div>${aba==='ambiente'?painelFachada():''}`;
   B.querySelectorAll('[data-dea]').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx('pop');aba=b.dataset.dea;ordem=null;B.scrollTop=0;renderSheet()});
  };
  const mi=document.querySelector('#menuP [data-m="decorar"]');
