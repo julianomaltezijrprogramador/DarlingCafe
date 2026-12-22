@@ -217,7 +217,9 @@ async function nvVisitar(id,pub){
  VISITA={S:S,ents:ents.slice(),save:save,open:openSheet,nome:p.nome,T:T,t0:now()};
  save=()=>{};openSheet=()=>{};
  let v;try{const vit=JSON.parse(JSON.stringify(p.vitrine));for(const k of['daily','login','wk','jornada','trilha','agenda','tips','inventory','centavos','adv','seen','tut','rv','wb','snd','pmenu','critIn','wx','free'])delete vit[k];
-  v=JSON.parse(JSON.stringify(S));Object.assign(v,{pets:{gato:{a:0}},petComp:'gato'},vit);v.tut=99;v.coins=0;v=migrate(v)}catch(e){console.warn(e);v=null}
+  v=JSON.parse(JSON.stringify(S));Object.assign(v,{pets:{gato:{a:0}},petComp:'gato'},vit);v.tut=99;v.coins=0;v=migrate(v);
+  // quem ainda não abriu a versão com pets de verdade: o cachorro ou papagaio antigo vira o pet do café
+  if(!vit.pets){const o=v.objs.find(o=>o.t==='cachorro'||o.t==='papagaio');if(o){v.pets[o.t]={a:0};v.petComp=o.t}}v.objs=v.objs.filter(o=>!(DEF[o.t]&&DEF[o.t].pet))}catch(e){console.warn(e);v=null}
  if(!v){nvVoltar();return toast('Não deu para abrir esse café')}
  S=v;F=S.n||8;ents.length=0;
  const recs=Object.keys(REC).filter(k=>typeof recOk!=='function'||recOk(k));let ri=0;for(const o of S.objs)if(o.t==='balcao'){o.dish=recs[ri++%recs.length];o.serv=99}

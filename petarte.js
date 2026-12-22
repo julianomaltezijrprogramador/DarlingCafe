@@ -86,7 +86,7 @@
   else if(r.pescoco==='gravata'){for(const s of [-1,1])forma([[0,y+1.4],[s*7.6,y-2.8],[s*8.4,y+5.4],[0,y+2.6]],bola(s*5,y,7,'#7552c9',.3),1.1);el(0,y+1.8,2.1,2.3,'#5b3fa0',1);for(const s of [-1,1])el(s*5,y+1.4,.8,.8,'#fff',0)}
   else if(r.pescoco==='cachecol'){forma([[3,y+1],[8.4,y+1],[8.8,y+11],[3.4,y+11.6]],'#8fae8d',1.1);traco([[3.6,y+8.4],[8.4,y+8]],'#fff6e6',1.5);forma([[-a-1.6,y-3],[0,y+.6],[a+1.6,y-3],[a+1,y+3],[0,y+5.6],[-a-1,y+3]],'#9dbb9b',1.2);for(const x of [-6,-1.4,3.4])traco([[x,y-.4],[x+.8,y+4.2]],'#fff6e6',1.5)}
   else if(r.pescoco==='amizade'){traco([[-a,y-1],[0,y+3.4],[a,y-1]],L,4);const cs=['#ff8fb0','#ffd34d','#8fd3ff','#9be0a8'];for(let i=0;i<9;i++){const t=i/8,x=-a+2*a*t,yy=(1-t)*(1-t)*(y-1)+2*t*(1-t)*(y+3.4)+t*t*(y-1);el(x,yy,1.5,1.5,cs[i%4],.5)}heart(0,y+4.4,1.05,'#ff4f7b')}}
- function rosto(k,r,o){if(!r||r.rosto!=='oculos')return;const m=M[k],y=m.oy+.2,d=m.od;
+ function rosto(k,r,o){if(!r||!r.rosto)return;const m=M[k],y=m.oy+.2,d=m.od;if(r.rosto==='pixel')return pixelOculos(0,y,d/5*1.04);if(r.rosto!=='oculos')return;
   traco([[-m.a*1.12,y-2],[-d-4.6,y-1.6]],'#c99a2e',1.4);traco([[m.a*1.12,y-2],[d+4.6,y-1.6]],'#c99a2e',1.4);
   for(const s of [-1,1]){const x=s*d,g=ctx.createLinearGradient(x-4,y-5,x+3,y+5);g.addColorStop(0,'#4a2b6b');g.addColorStop(.5,'#b0487f');g.addColorStop(1,'#ffab7a');
    const f=[[x-s*4.6,y-4.4],[x+s*5,y-5],[x+s*6,y+.4],[x+s*2,y+5.6],[x-s*3.4,y+4.6],[x-s*5.2,y]];forma(f,g,0);ctx.beginPath();const br=((o.t*.35)%1)*26-13;ctx.save();{const n=f.length,q=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],p0=q(f[n-1],f[0]);ctx.moveTo(p0[0],p0[1]);for(let i=0;i<n;i++){const e=q(f[i],f[(i+1)%n]);ctx.quadraticCurveTo(f[i][0],f[i][1],e[0],e[1])}ctx.closePath();ctx.clip()}
@@ -104,7 +104,7 @@
 
  // o: {t, anda, feliz, come, dorme}
  window.petArte=(k,x,y,esc,r,op)=>{const m=M[k];if(!m)return;const o={t:T,...op};o.pisca=o.t%3.7<.13||o.t%8.3<.12;
-  const re=o.feliz?Math.abs(Math.sin(o.t*8))*5:o.anda?Math.abs(Math.sin(o.t*11))*(k==='coelho'?5:1.6):0,am=o.anda||o.feliz?1:1+Math.sin(o.t*2.2)*.014;
+  const re=o.feliz?Math.abs(Math.sin(o.t*8))*5:o.anda?Math.abs(Math.sin(o.t*11))*(k==='coelho'?5:1.6):0,am=o.anda||o.feliz?1:r&&r.rosto==='pixel'?1+Math.sin(o.t*8)*.035:1+Math.sin(o.t*2.2)*.014;
   ctx.save();ctx.translate(x,y-re*esc);ctx.scale(esc*(op&&op.dir||1)*(2-am),esc*am);if(o.anda)ctx.rotate(Math.sin(o.t*11)*.05);if(o.come){ctx.translate(0,1);ctx.rotate(Math.sin(o.t*12)*.04)}
   costas(k,r,o);m.des(o);pescoco(k,r,o);m.cara(o);rosto(k,r,o);chapeu(k,r,o);ctx.restore()};
 })();

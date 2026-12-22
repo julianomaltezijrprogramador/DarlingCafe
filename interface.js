@@ -43,7 +43,7 @@ const mb=document.createElement('button');mb.id='menuB';mb.className='dcR';mb.se
 
 // caixa do menu: cresce para baixo, 3 por linha
 const P=document.createElement('div');P.id='menuP';
-const it=[['mis','Missões',IC.mis],['trof','Conquistas',IC.trof],['cal','Presente',IC.gift],['caixote','Caixote',''],['pets','Pets',''],['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['disco','Discoteca',IC.disco],['arraia','Arraiá',IC.arraia]];
+const it=[['mis','Missões',IC.mis],['trof','Conquistas',IC.trof],['cal','Presente',IC.gift],['caixote','Caixote',''],['pets','Pets',''],['decorar','Decorar',''],['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['disco','Discoteca',IC.disco],['arraia','Arraiá',IC.arraia]];
 P.innerHTML=it.map(([k,t,i])=>`<button data-m="${k}">${i}<b>${t}</b><span class="badge" id="mb_${k}"></span></button>`).join('');
 $('app')?$('app').appendChild(P):document.body.appendChild(P);
 const fecha=()=>{P.classList.remove('on');mb.classList.remove('aberto')};
@@ -56,6 +56,7 @@ P.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return
  else if(k==='jorn')openSheet('jornada');
  else if(k==='caixote')openSheet('caixote');
  else if(k==='pets')openSheet('pets');
+ else if(k==='decorar')openSheet('decorar');
  else if(k==='disco')$('disco')?.click();
  else if(k==='arraia')$('arraia')?.click()});
 document.addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))fecha()},true);

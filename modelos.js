@@ -88,5 +88,5 @@ function drawPerson(bx,by,L,A){const Of=OUTF[L.out]||OUTF.casual,cas=L.out==='ca
  else if(L.acc==='oculosescuros'){[-4.4,4.4].forEach(a=>rr(bx+a-3.4,hy-.6,6.8,4.4,1.8,'#1a1a22',1));line([[bx-1,hy+.6],[bx+1,hy+.6]],O,1);E(bx-5.6,hy+.4,1.2,.7,'rgba(255,255,255,.7)',0)}
  else if(L.acc==='boina'){E(bx-2,hy-9,12.5,4.6,'#c1121f',1.4);E(bx+5,hy-13,2,2,'#c1121f',1)}
  else if(L.acc==='detetive'){E(bx,hy-8,16,4,'#6b4a33',1.4);rr(bx-9,hy-18,18,10,4,'#6b4a33',1.4);rr(bx-9,hy-11.5,18,2.6,1,'#2b2b33',0)}
- if(fem&&!hat&&!Of.ears&&L.acc!=='boina'&&L.acc!=='detetive'){const x0=bx+9,y0=hy-9;P([[x0,y0],[x0-6.5,y0-4.5],[x0-6.5,y0+4.5]],'#ff6fae',1.2);P([[x0,y0],[x0+6.5,y0-4.5],[x0+6.5,y0+4.5]],'#ff6fae',1.2);E(x0,y0,2.2,2.2,'#ff94c2',1)};ctx.restore()}
+ if(fem&&!hat&&!Of.ears&&L.acc!=='boina'&&L.acc!=='detetive'){const x0=bx+9,y0=hy-9;P([[x0,y0],[x0-6.5,y0-4.5],[x0-6.5,y0+4.5]],'#ff6fae',1.2);P([[x0,y0],[x0+6.5,y0-4.5],[x0+6.5,y0+4.5]],'#ff6fae',1.2);E(x0,y0,2.2,2.2,'#ff94c2',1)};if(L.oc==='pixel'&&window.pixelOculos)pixelOculos(bx,hy+1.6,.98);ctx.restore()}
 function lookOf(e){return e.look}

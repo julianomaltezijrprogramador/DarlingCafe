@@ -17,7 +17,7 @@ const PETS={
  dragao:{n:'Dragãozinho',p:9000,lv:20,b:['pratos',.5],cor:'#52b788',d:'Esquenta os pratos no capricho.'}};
 const PET_ROUPAS={
  guizo:{n:'Coleira com guizo',p:100,lv:1,s:'pescoco'},laco:{n:'Laço rosa',p:150,lv:1,s:'cabeca'},gravata:{n:'Gravata borboleta',p:200,lv:2,s:'pescoco'},cachecol:{n:'Cachecol',p:250,lv:3,s:'pescoco'},
- bone:{n:'Boné',p:300,lv:4,s:'cabeca'},oculos:{n:'Óculos escuros',p:400,lv:5,s:'rosto'},flor:{n:'Coroa de flores',p:450,lv:6,s:'cabeca'},chef:{n:'Chapéu de chef',p:600,lv:8,s:'cabeca'},
+ bone:{n:'Boné',p:300,lv:4,s:'cabeca'},oculos:{n:'Óculos escuros',p:400,lv:5,s:'rosto'},pixel:{n:'Óculos Turn Down',p:1200,lv:5,s:'rosto'},flor:{n:'Coroa de flores',p:450,lv:6,s:'cabeca'},chef:{n:'Chapéu de chef',p:600,lv:8,s:'cabeca'},
  noel:{n:'Gorro de Noel',p:300,lv:1,s:'cabeca',ev:1},capa:{n:'Capa de herói',p:900,lv:10,s:'costas'},coroa:{n:'Coroa de ouro',p:2000,lv:15,s:'cabeca'},amizade:{n:'Colar da amizade',p:0,lv:1,s:'pescoco',pres:1}};
 const PET_NV=[0,40,120,260,450],PET_NVN=['Conhecido','Colega','Amigo','Grande amigo','Melhor amigo'];
 
@@ -116,7 +116,7 @@ function bonusCafe(t){
  function comprar(k){const D=PETS[k];if(petTem(k)||S.lv<D.lv||S.coins<D.p)return;gastar(D.p);S.pets[k]={a:0};S.petComp=k;petSel=k;aba='cuidar';sfx('level');save();hud();renderSheet();$('shB').scrollTop=0;toast(`🐾 ${D.n} chegou ao café! Escolha um nome para ele.`)}
  function vestir(k,r){const R=PET_ROUPAS[r],p=S.pets[k];
   if(!S.petRoupas.includes(r)){if(R.pres||S.lv<R.lv||S.coins<R.p)return;gastar(R.p);S.petRoupas.push(r);hud()}
-  p.r=p.r||{};if(p.r[R.s]===r)delete p.r[R.s];else{p.r[R.s]=r;p.v=p.v||[];if(!p.v.includes(r)){p.v.push(r);const n=petNv(k),g=amiga(k,20);if(petNv(k)===n)toast(`👗 ${petNome(k)} amou a roupa nova: +${g} de amizade`);felPalco()}}
+  p.r=p.r||{};if(p.r[R.s]===r)delete p.r[R.s];else{p.r[R.s]=r;if(r==='pixel')pixelCai();p.v=p.v||[];if(!p.v.includes(r)){p.v.push(r);const n=petNv(k),g=amiga(k,20);if(petNv(k)===n)toast(`👗 ${petNome(k)} amou a roupa nova: +${g} de amizade`);felPalco()}}
   sfx('pop');save()}
 
  // ---------- tela Pets: cuidar, roupas e comprar no mesmo lugar ----------
