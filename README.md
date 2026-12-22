@@ -1,9 +1,15 @@
-# Darling Café — 2026.12.22.80
+# Darling Café — 2026.12.22.81
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
 <!-- NOVIDADES -->
 ## Novidades
+
+### 2026.12.22.81 (22/12): Botão de Amigos na tela
+
+- Amigos saiu do Menu e ganhou um botão próprio, logo acima do Inventário
+- O botão avisa quando tem presente, pedido de amizade ou prêmio, e mostra quantos amigos estão online
+- O Ranking continua no Menu
 
 ### 2026.12.22.80 (22/12): Ajude os seus amigos
 

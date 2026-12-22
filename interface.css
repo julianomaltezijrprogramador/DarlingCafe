@@ -330,3 +330,11 @@ body.leve #guia .gDedo,body.leve #guia .gLuz,body.leve #tarr,body.leve .loot.sha
 #nvVis #nvAjuda.faz:disabled{background:#fff3c9;border-color:#d9a441;color:#6b4a16}
 #nvVis.ajuda #nvCafe,#nvVis.ajuda #nvVisAc{display:none}
 #nvVis #nvCafe,#nvVis #nvCafe.rosa{min-height:46px;flex:1 1 100%;background:#f6e6d6;border-color:#8B5545;color:#8B5545}
+
+/* botão de Amigos, acima do Inventário */
+#amgB{position:absolute;left:14px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:4;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 35%,#fffaf3,var(--dcCreme));border:3px solid var(--dcCafe);box-shadow:0 4px 0 var(--dcCafe),0 6px 10px #5e372c33}
+#amgB svg{width:38px;height:38px}#amgB:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dcCafe)}
+#amgB .badge{position:absolute;top:-5px;right:-5px}
+#amgB i{display:none;position:absolute;right:-5px;bottom:-4px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#35a84a;border:2px solid #fff;box-shadow:0 0 0 1.5px #2b7a38;color:#fff;font-style:normal;font-weight:900;font-size:12.5px;line-height:17px;text-align:center}
+#amgB i.on{display:block}
+#amgB.some,body.visitando #amgB{display:none}

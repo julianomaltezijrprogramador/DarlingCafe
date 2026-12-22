@@ -78,7 +78,7 @@ let GUIA=null;
   {t:'Em Melhorias você contrata a equipe (garçonete, cozinheiro e mais), aumenta o terreno, compra a moto e melhora seus aparelhos. Tem até um botão Melhorar tudo!',guia:[naBarra('melhor','Toque em Melhorias')],ok:1,fecha:1},
   {t:'No Delivery chegam pedidos grandes que pagam muito bem (abre no nível 5). Prepare os pratos e mande a moto entregar.',guia:[naBarra('delivery','Toque no Delivery')],ok:1,fecha:1},
   {t:'No Inventário ficam os itens que você guarda ou ganha de prêmio. Toque em um item para colocar no café.',guia:[naBarra('inventario','Toque no Inventário')],ok:1,fecha:1},
-  {t:'No Menu ficam as Missões do dia, Conquistas, Presente diário, o Moedor da vovó, Amigos e ranking e a Jornada com prêmios únicos.',guia:[{sel:'#menuB',txt:'Toque no Menu',antes:()=>{if(sheet)closeSheet()}}],ok:1,fecha:'menu'},
+  {t:'No Menu ficam as Missões do dia, Conquistas, Presente diário, o Moedor da vovó, o Ranking e a Jornada com prêmios únicos. Os Amigos têm um botão só deles, acima do Inventário.',guia:[{sel:'#menuB',txt:'Toque no Menu',antes:()=>{if(sheet)closeSheet()}}],ok:1,fecha:'menu'},
   {t:'Na sua foto fica o seu perfil: personagem e roupas, nome do café e convite para amigos. Bom trabalho e bom jogo!',guia:[{sel:'.pfLogo',txt:'Toque na sua foto',antes:()=>{fechaMenu();if(sheet)closeSheet()}}],ok:1,last:1,fecha:1}];
  if(S&&S.tut!=null&&S.tut>=11&&S.tut<TUT.length)S.tut=S.tut>=14?12:11;
  for(const st of NOVO)if(st.ok){st.guia=[...(st.guia||[]),{info:1,txt:st.t,bt:st.last?'Começar!':'Próximo'}];st.infoFim=1}

@@ -41,15 +41,22 @@ pega('editB',IC.lapis);
 const mb=document.createElement('button');mb.id='menuB';mb.className='dcR';mb.setAttribute('aria-label','Menu');mb.innerHTML=IC.ham+'<span class="badge" id="menuN">!</span>';col.appendChild(mb);
 ['disco','arraia'].forEach(id=>{const e=$(id);if(e)e.classList.add('dcEvt')});
 
+// Amigos: botão próprio, no canto de baixo à esquerda, logo acima do Inventário
+const amB=document.createElement('button');amB.id='amgB';amB.setAttribute('aria-label','Amigos');amB.innerHTML=IC.amigos+'<span class="badge" id="amgN"></span><i id="amgOn"></i>';
+($('app')||document.body).appendChild(amB);
+const abreSocial=k=>{if(typeof nvAba!=='undefined'){nvAba=k;nvMsg='';if(k==='rank')nvRank=null;else{nvAmigos=null;try{nvPresentes()}catch(err){}}}openSheet('nuvem')};
+amB.onclick=e=>{e.stopPropagation();sfx('pop');abreSocial('amigos')};
+const olhaOn=()=>{try{if(NV&&!document.hidden&&!VISITA&&!sheet)nvOlhaOnline()}catch(e){}};setTimeout(olhaOn,9000);setInterval(olhaOn,120000);
+
 // caixa do menu: cresce para baixo, 3 por linha
 const P=document.createElement('div');P.id='menuP';
-const it=[['mis','Missões',IC.mis],['trof','Conquistas',IC.trof],['cal','Presente',IC.gift],['caixote','Moedor',''],['pets','Pets',''],['decorar','Decorar',''],['amigos','Amigos',IC.amigos],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['disco','Discoteca',IC.disco],['arraia','Arraiá',IC.arraia]];
+const it=[['mis','Missões',IC.mis],['trof','Conquistas',IC.trof],['cal','Presente',IC.gift],['caixote','Moedor',''],['pets','Pets',''],['decorar','Decorar',''],['rank','Ranking',IC.rank],['jorn','Jornada',IC.jorn],['disco','Discoteca',IC.disco],['arraia','Arraiá',IC.arraia]];
 P.innerHTML=it.map(([k,t,i])=>`<button data-m="${k}">${i}<b>${t}</b><span class="badge" id="mb_${k}"></span></button>`).join('');
 $('app')?$('app').appendChild(P):document.body.appendChild(P);
 const fecha=()=>{P.classList.remove('on');mb.classList.remove('aberto')};
 mb.onclick=e=>{e.stopPropagation();sfx('pop');const r=mb.getBoundingClientRect();P.style.top=Math.max(60,Math.min(r.top,innerHeight-P.offsetHeight-110))+'px';P.classList.toggle('on');mb.classList.toggle('aberto',P.classList.contains('on'))};
 P.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;e.stopPropagation();fecha();sfx('pop');const k=b.dataset.m;
- if(k==='amigos'||k==='rank'){if(typeof nvAba!=='undefined'){nvAba=k==='rank'?'rank':'amigos';nvMsg='';if(k==='rank')nvRank=null;else{nvAmigos=null;try{nvPresentes()}catch(err){}}}openSheet('nuvem')}
+ if(k==='rank')abreSocial('rank')
  else if(k==='mis')$('misB')?.click();
  else if(k==='trof')$('trofB')?.click();
  else if(k==='cal')$('advB')?.click();
@@ -62,9 +69,10 @@ P.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return
 document.addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))fecha()},true);
 setInterval(()=>{const num=id=>{const b=$(id);if(!b)return 0;const on=b.classList.contains('on')||b.style.display==='block';return on?(parseInt(b.textContent)||1):0};
  const adv=$('advB'),cal=P.querySelector('[data-m=cal]'),vis=adv&&adv.style.display!=='none';if(cal)cal.style.display=vis?'':'none';
- const v={mis:num('misN'),trof:num('trofN'),cal:vis&&adv.classList.contains('on')?1:0,amigos:num('socN')+(window.cvPend?window.cvPend():0),caixote:S&&S.caixa?S.caixa.n:0,rank:0,jorn:num('jornN')};let tot=0;
+ const v={mis:num('misN'),trof:num('trofN'),cal:vis&&adv.classList.contains('on')?1:0,caixote:S&&S.caixa?S.caixa.n:0,rank:0,jorn:num('jornN')};let tot=0;
  for(const k in v){const g=$('mb_'+k);if(g){g.textContent=k==='cal'?'!':v[k];g.classList.toggle('on',v[k]>0)}tot+=v[k]}
  $('menuN').classList.toggle('on',tot>0);
+ {const n=num('socN')+(window.cvPend?window.cvPend():0),g=$('amgN'),o=$('amgOn'),q=typeof nvOn!=='undefined'?nvOn.size:0;g.textContent=n;g.classList.toggle('on',n>0);o.textContent=q;o.classList.toggle('on',q>0);amB.classList.toggle('some',!!edit)}
  let pend=0;try{pend=jornadaPendentes()}catch(e){}
  
  ['disco','arraia'].forEach(k=>{const o=$(k),i=P.querySelector('[data-m='+k+']');if(i)i.style.display=o&&o.style.display!=='none'?'':'none';if(i&&o)i.classList.toggle('ativo',k==='disco'?(typeof DISCO!=='undefined'&&DISCO):(typeof ARRAIA!=='undefined'&&ARRAIA))})},900);
