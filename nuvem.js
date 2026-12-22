@@ -115,7 +115,7 @@ async function nvSair(){if(NV&&NV.anon)return;try{if(S&&!VISITA)await nvEnviar()
 
 // ---------- salvar / carregar ----------
 const NV_PRIV=['foto','daily','login','wk','adv','tips','inventory','centavos','dlv','jornada','snd','pmenu','seen','nb','news','tut','rv','wb','forceNY'];
-function nvVitrine(){const v=JSON.parse(JSON.stringify(S));for(const k of NV_PRIV)delete v[k];v.coins=0;if(v.objs)for(const o of v.objs){delete o.c;delete o._s;delete o.port}return v}
+function nvVitrine(){const v=JSON.parse(JSON.stringify(S));for(const k of NV_PRIV)delete v[k];v.coins=0;v.motoN=S.dlv&&S.dlv.lv||1;if(v.objs)for(const o of v.objs){delete o.c;delete o._s;delete o.port}return v}
 const nvResumo=d=>`nível ${d.lv||1} · ${fmtN(d.coins||0)} moedas · ${(d.objs||[]).length} itens`;
 async function nvEnviar(keep){
  if(!NV||VISITA||!nvOk())return;
@@ -130,6 +130,7 @@ const NV_DONO='dc-nuvem-dono';
 // Ao entrar: se a conta já tem café na nuvem, ele vira o café do aparelho.
 // Sem café na nuvem: envia o deste aparelho, a não ser que ele seja de outra conta (aí começa um café novo).
 async function nvAoEntrar(){
+ nvPing(true);
  let r;try{r=await nvApi('saves?select=dados,atualizado&id=eq.'+NV.id)}catch(e){return}
  const c=r&&r[0],dono=localStorage.getItem(NV_DONO);
  if(c&&c.dados&&c.dados.objs){
@@ -151,12 +152,23 @@ function nvPerguntar(t,txt,a,b,fa,fb){
  m.classList.add('on');$('nvMa').onclick=()=>{m.classList.remove('on');fa&&fa()};$('nvMb').onclick=()=>{m.classList.remove('on');fb&&fb()}
 }
 
+// ---------- quem está online ----------
+let nvOn=new Set();
+const nvPing=(on,keep)=>NV&&nvOk()?nvApi('rpc/presenca_ping',{metodo:'POST',corpo:{ligado:on},keep}).catch(()=>{}):null;
+setInterval(()=>{if(!document.hidden&&!STANDBY)nvPing(true)},45000);setTimeout(()=>{if(!document.hidden)nvPing(true)},5000);
+document.addEventListener('visibilitychange',()=>nvPing(!document.hidden,document.hidden));
+async function nvOlhaOnline(){try{const r=await nvApi('rpc/amigos_online',{metodo:'POST',corpo:{}});nvOn=new Set((r||[]).map(x=>typeof x==='string'?x:x.amigos_online))}catch(e){}
+ if(Array.isArray(nvAmigos))nvAmigos.sort((a,b)=>nvOn.has(b.id)-nvOn.has(a.id)||b.nivel-a.nivel);
+ document.querySelectorAll('#shB [data-amg]').forEach(el=>el.classList.toggle('online',nvOn.has(el.dataset.amg)));const q=$('nvQtdOn');if(q)q.textContent=nvTxtOn()}
+const nvTxtOn=()=>{const n=Array.isArray(nvAmigos)?nvAmigos.filter(a=>nvOn.has(a.id)).length:0;return n?`🟢 ${n} ${n>1?'amigos online':'amigo online'} agora`:'Nenhum amigo online agora'};
+setInterval(()=>{if(NV&&sheet==='nuvem'&&nvAba==='amigos'&&Array.isArray(nvAmigos)&&nvAmigos.length&&!document.hidden)nvOlhaOnline()},15000);
+
 // ---------- ranking, amigos, presentes ----------
 async function nvCarregarRank(){try{nvRank=await nvApi('perfis?select=id,nome,nivel,estrelas,servidos&order=nivel.desc,servidos.desc&limit=50');try{const f=await nvApi('fotos?select=id,foto');for(const x of f||[])NV_FOTOS[x.id]=x.foto}catch(e){}}catch(e){nvRank={erro:e.message}}if(sheet==='nuvem')renderSheet()}
 async function nvCarregarAmigos(){
  try{const me=await nvApi('perfis?select=codigo&id=eq.'+NV.id);NV.codigo=me?.[0]?.codigo||'';nvGuarda();
   await nvCarregarPedidos().catch(()=>{});const a=await nvApi('amigos?select=amigo&dono=eq.'+NV.id),ids=(a||[]).map(x=>x.amigo);
-  nvAmigos=ids.length?await nvApi('perfis?select=id,nome,nivel,estrelas,av:vitrine->av&id=in.('+ids.join(',')+')&order=nivel.desc'):[];nvGuardaAv(nvAmigos);
+  nvAmigos=ids.length?await nvApi('perfis?select=id,nome,nivel,estrelas,av:vitrine->av&id=in.('+ids.join(',')+')&order=nivel.desc'):[];nvGuardaAv(nvAmigos);await nvOlhaOnline();
   if(ids.length){try{const f=await nvApi('fotos?select=id,foto&id=in.('+ids.join(',')+')');for(const x of f||[])NV_FOTOS[x.id]=x.foto}catch(e){}}
   const hj=new Date().toISOString().slice(0,10),env=await nvApi(`presentes?select=para&de=eq.${NV.id}&dia=eq.${hj}`);nvEnviou=new Set((env||[]).map(x=>x.para))
  }catch(e){nvAmigos={erro:e.message}}
@@ -217,22 +229,21 @@ async function nvVisitar(id,pub){
  VISITA={S:S,ents:ents.slice(),save:save,open:openSheet,nome:p.nome,T:T,t0:now()};
  save=()=>{};openSheet=()=>{};
  let v;try{const vit=JSON.parse(JSON.stringify(p.vitrine));for(const k of['daily','login','wk','jornada','trilha','agenda','tips','inventory','centavos','adv','seen','tut','rv','wb','snd','pmenu','critIn','wx','free'])delete vit[k];
-  v=JSON.parse(JSON.stringify(S));Object.assign(v,{pets:{gato:{a:0}},petComp:'gato'},vit);v.tut=99;v.coins=0;v=migrate(v);
+  v=JSON.parse(JSON.stringify(S));Object.assign(v,{pets:{gato:{a:0}},petComp:'gato'},vit);v.tut=99;v.coins=0;v.dlv=(v.lv||1)>=5?{own:1,st:'idle',order:null,lv:vit.motoN||1,nextAt:9e15}:null;v=migrate(v);
   // quem ainda não abriu a versão com pets de verdade: o cachorro ou papagaio antigo vira o pet do café
   if(!vit.pets){const o=v.objs.find(o=>o.t==='cachorro'||o.t==='papagaio');if(o){v.pets[o.t]={a:0};v.petComp=o.t}}v.objs=v.objs.filter(o=>!(DEF[o.t]&&DEF[o.t].pet))}catch(e){console.warn(e);v=null}
  if(!v){nvVoltar();return toast('Não deu para abrir esse café')}
  S=v;F=S.n||8;ents.length=0;
  const recs=Object.keys(REC).filter(k=>typeof recOk!=='function'||recOk(k));let ri=0;for(const o of S.objs)if(o.t==='balcao'){o.dish=recs[ri++%recs.length];o.serv=99}
  try{buildScenery();syncWaiters();STARS=cafeStars();hud();resize();nvLeve();center()}catch(e){console.warn(e)}
- for(let i=0;i<8;i++)setTimeout(()=>{if(VISITA)try{spawn()}catch(e){}},300+i*450);
  document.body.classList.add('visitando');
  let b=$('nvVis');if(!b){b=document.createElement('div');b.id='nvVis';document.body.appendChild(b)}
- b.innerHTML=`${nvFotoDe(id)&&typeof pfImg==='function'?`<span class="nvFoto">${pfImg(nvFotoDe(id))}</span>`:''}<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel} · só para olhar</span></div><button id="nvVolta">Voltar ao meu café</button>`;
+ b.innerHTML=`${nvFotoDe(id)&&typeof pfImg==='function'?`<span class="nvFoto">${pfImg(nvFotoDe(id))}</span>`:''}<div><b>☕ ${nvEsc(p.nome)}</b><span>Nível ${p.nivel}</span></div><button id="nvVolta">Voltar ao meu café</button>`;
  $('nvVolta').onclick=nvVoltar;sfx('pop');VISITA.id=id;VISITA.pub=!!pub;nvVisBotao()
 }
-// visita mais leve em cafés grandes e sempre movimentada
+// visita mais leve em cafés grandes
 function nvLeve(){if(VISITA&&S.n>=24){DPR=1;cv.width=W;cv.height=H}}
-setInterval(()=>{if(!VISITA)return;try{const c=ents.filter(e=>e.k==='c').length,lim=Math.min(36,S.objs.filter(isChair).length);if(c<lim)spawn();for(const o of S.objs)if(o.t==='balcao'&&(o.serv||0)<20){o.serv=99}}catch(e){}},900);
+setInterval(()=>{if(!VISITA)return;try{for(const o of S.objs)if(o.t==='balcao'&&(o.serv||0)<20){o.serv=99}}catch(e){}},900);
 // visita é só para ver: nada de pegar moedas ou atender
 (()=>{const t0=tap,c0=collectDrop;tap=function(){if(VISITA)return;return t0.apply(this,arguments)};collectDrop=function(d,auto){if(VISITA&&!auto)return;return c0.apply(this,arguments)}})();
 // um quadro com erro não pode travar o jogo
@@ -289,7 +300,7 @@ function nuvemTela(B){
    if(nvRec.length)h+=`<div class="row cur"><div style="font-size:30px;text-align:center">🎁</div><div><div class="t">Presentes recebidos</div><div class="s">${nvRec.length} presente${nvRec.length>1?'s':''} · ${nvTemSkin()?'+'+fmtN(nvRec.length*NV_PRESENTE)+' moedas':nvRec.length+' fragmento'+(nvRec.length>1?'s':'')+' do Colar da amizade'}</div></div><button class="btn" data-nv="pega">Pegar</button></div>`;
    if(nvAmigos.erro)h+=`<p class="note">Não deu para carregar: ${nvEsc(nvAmigos.erro)}</p>`;
    else if(!nvAmigos.length)h+='<p class="note">Você ainda não tem amigos aqui. Mande seu código para alguém!</p>';
-   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento do Colar da amizade para ele.</p>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><div><div class="t">${nvEsc(p.nome)}</div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
+   else h+=`<p class="note">Mande um presente para cada amigo, uma vez por dia. Cada presente é um fragmento do Colar da amizade para ele.</p><div class="nvQtd" id="nvQtdOn">${nvTxtOn()}</div>`+nvAmigos.map(p=>{const foi=nvEnviou.has&&nvEnviou.has(p.id);return`<div class="row nvAmg ${nvOn.has(p.id)?'online':''}" data-amg="${p.id}"><div class="nvFt"><div class="nvFoto">${typeof pfImg==='function'?pfImg(nvFotoDe(p.id)):'☕'}</div><i></i></div><div><div class="t">${nvEsc(p.nome)}<em class="nvOnT">Online agora</em></div><div class="s">Nível ${p.nivel} · ${'★'.repeat(p.estrelas||0)||'sem estrelas'}</div><div class="nvBts"><button class="btn b2" data-nvvis="${p.id}">Visitar</button><button class="btn" data-nvgift="${p.id}" data-nome="${nvEsc(p.nome)}" ${foi?'disabled':''}>${foi?'Enviado hoje':'🎁 Presente'}</button></div></div><button class="nvX" data-nvdel="${p.id}" aria-label="Remover">✕</button></div>`}).join('')
   }
  }
  else if(NV.anon){

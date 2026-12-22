@@ -137,6 +137,7 @@ body.guiaOn #tut,body.guiaOn #tarr{display:none!important}
 #guia.tut .gPula{display:block}
 
 /* caixote: abrir com 4 toques */
+#cxR,#cxR *{touch-action:none}#loot,button{touch-action:manipulation}
 #cxR{position:fixed;inset:0;z-index:520;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(90,55,35,.78),rgba(30,16,10,.92));cursor:pointer;user-select:none;-webkit-user-select:none}
 #cxR.on{display:grid}
 .cxRBox{width:min(92vw,380px);text-align:center;color:#fff}

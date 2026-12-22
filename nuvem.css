@@ -111,3 +111,12 @@ body.nvBoasOn #lvup{visibility:hidden!important;pointer-events:none!important}
 .nmErro{min-height:18px;color:#c0392b;font-weight:800;font-size:13px;margin:4px 0}
 #nmM button.ok{width:100%;min-height:52px;border-radius:15px;border:2.5px solid #4d8a3f;background:linear-gradient(#7dc86a,#5aa847);color:#fff;font:inherit;font-weight:900;font-size:18px;text-shadow:0 1px 0 #3d6e31;box-shadow:0 3px 0 #4d8a3f}
 body.nmOn #lvup{visibility:hidden!important;pointer-events:none!important}
+
+/* amigos online */
+.nvFt{position:relative;width:46px}.nvFt i{display:none;position:absolute;right:-3px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:#35c24a;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #2b8a3a}
+.nvAmg .nvOnT{display:none;font-style:normal;font-size:11.5px;font-weight:800;color:#2b8a3a;margin-left:6px}
+.nvAmg.online .nvFt i{display:block}.nvAmg.online .nvOnT{display:inline}
+.nvQtd{font-weight:800;font-size:14px;color:#6b4a3e;margin:2px 2px 8px}
+#nvVis #nvCafe{order:3;flex:1 1 100%;min-height:48px;border-radius:14px;border:2.5px solid #8B5545;background:#f6e6d6;color:#8B5545;font:inherit;font-weight:800;font-size:16px}
+#nvVis #nvCafe.rosa{background:linear-gradient(#83aa64,#5c8e42);border-color:#3c6732;color:#fff}
+#nvVis #nvVisAc,#nvVis #nvVolta{order:4}

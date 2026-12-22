@@ -81,7 +81,7 @@ function vidaCafe(){
  ctx.restore()
 }
 function gestosCafe(e,x,y){
- if(e.k!=='c'||movCafe())return;
+ if((e.k!=='c'&&!e.visita)||movCafe())return;
  const phase=T+e.seed;
  if(e.st==='sit'&&!e.wa&&e.chair&&Math.floor(T/4)%3===1){
   const tb=tableOf(e.chair);if(!tb)return;

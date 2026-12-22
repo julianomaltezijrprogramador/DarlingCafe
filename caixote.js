@@ -83,7 +83,9 @@
    m.dataset.est=iEstr;
   };
   pinta();m.classList.add('on');
-  m.onclick=()=>{
+  // pointerdown conta todo toque na hora; o click some quando a pessoa toca rápido no celular
+  m.onpointerdown=e=>{
+   e.preventDefault();
    if(bTrava||iToq>=CX_TOQ)return;iToq++;
    const cx=$('cxRCx');cx.classList.remove('bate');void cx.offsetWidth;cx.classList.add('bate');
    const msg=$('cxRMsg');msg.classList.remove('sobe');void msg.offsetWidth;
@@ -91,7 +93,7 @@
     const es=$('cxREst');es.classList.remove('pula');void es.offsetWidth;es.classList.add('pula')}
    else{sfx('pop')}
    pinta();
-   if(iToq>=CX_TOQ){bTrava=1;setTimeout(()=>{m.classList.remove('on');fim(iEstr)},900)}
+   if(iToq>=CX_TOQ){bTrava=1;m.onpointerdown=null;setTimeout(()=>{m.classList.remove('on');fim(iEstr)},650)}
   };
  }
 

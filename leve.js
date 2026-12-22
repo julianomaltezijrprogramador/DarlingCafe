@@ -29,7 +29,7 @@
  // 2) móveis: cada um é desenhado uma vez e reaproveitado enquanto não mudar
  const OX=66,OY=152,OH=196,doOrig=drawObj;
  drawObj=function(o,a){
-  if(!LEVE||edit||a!==undefined||!cv||ctx.canvas!==cv||!o.id||o.c||o.pend||(o.pop&&now()-o.pop<900)||(o.drop&&now()-o.drop<900)||(o.hop&&now()-o.hop<500))return doOrig.apply(this,arguments);
+  if(!LEVE||edit||a!==undefined||!cv||ctx.canvas!==cv||!o.id||o.c||o.pend||(o.pop&&now()-o.pop<900)||(o.drop&&now()-o.drop<900)||(o.hop&&now()-o.hop<500)||(isTable(o)&&ents.some(e=>e.table===o&&(e.st==='eat'||e.st==='hap'))))return doOrig.apply(this,arguments);
   const tb=isChair(o)?tableOf(o):null,k=o.t+'|'+o.x+'|'+o.y+'|'+(o.lv||1)+'|'+(o.dish||'')+'|'+(o.serv||0)+'|'+(o.food?1:0)+'|'+(o.rot||0)+'|'+(tb?tb.x+','+tb.y:'')+'|'+(o.on?1:0),z=escala(),p=iso(o.x+.5,o.y+.5);
   let s=OBJ.get(o.id);
   if(!s||s.k!==k||(s.z!==z&&parado()&&nNovos<10)){nNovos++;const c=s&&s.z===z?s.c:tela(OX*2*z,OH*z);c.getContext('2d').setTransform(1,0,0,1,0,0);c.getContext('2d').clearRect(0,0,c.width,c.height);
