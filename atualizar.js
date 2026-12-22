@@ -12,7 +12,8 @@ function tentar(){
  const ocupado=(typeof edit!=='undefined'&&edit)||(typeof PEND!=='undefined'&&PEND)||(typeof VISITA!=='undefined'&&VISITA)||(typeof sheet!=='undefined'&&sheet&&document.visibilityState==='visible'&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
  if(ocupado){setTimeout(tentar,4000);return}
  if(!avisou){avisou=1;try{toast('✨ Nova versão do Darling Café! Atualizando...')}catch(e){}}
- try{save()}catch(e){}
+ // só grava quem está com a vez: um aparelho parado não pode fingir que jogou agora
+ try{if(typeof NV==='undefined'||!NV||ses===1)save()}catch(e){}
  setTimeout(()=>location.reload(),1500);
 }
 setInterval(conferir,90000);

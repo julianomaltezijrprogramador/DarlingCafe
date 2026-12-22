@@ -1,9 +1,15 @@
-# Darling Café — 2026.12.22.81
+# Darling Café — 2026.12.22.82
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 
 <!-- NOVIDADES -->
 ## Novidades
+
+### 2026.12.22.82 (22/12): Seu café mais protegido
+
+- Corrigido: abrir o jogo em outro aparelho podia trazer de volta um café mais antigo
+- Agora vale sempre o café mais adiantado, e o outro fica guardado como cópia
+- Se este aparelho tiver uma cópia mais adiantada do seu café, o jogo oferece para recuperar
 
 ### 2026.12.22.81 (22/12): Botão de Amigos na tela
 

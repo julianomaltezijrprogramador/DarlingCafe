@@ -133,7 +133,25 @@ window.jogoParado=()=>!!document.querySelector('#dcOutro.on')||!!document.queryS
 
 // recarregar mantendo a vez deste aparelho
 function nvRecarregar(){try{sessionStorage.setItem(NV_VOLTA,SES_ID)}catch(e){}save=()=>{};if(VISITA)VISITA.save=()=>{};ses=-2;setTimeout(()=>location.reload(),500)}
-function nvUsarNuvem(c){try{const at=localStorage.getItem(KEY);if(at)localStorage.setItem('dc-copia',at);localStorage.setItem(KEY,JSON.stringify(c.dados));localStorage.setItem(NV_ULT,c.atualizado);localStorage.setItem(NV_DONO,NV.id)}catch(e){}sesTela('busca');nvRecarregar()}
+// quem está mais adiantado: nível, depois clientes servidos, depois XP. A hora do aparelho não serve: abrir um café parado já deixa ela nova
+const nvAdiante=(a,b)=>{const p=d=>[+d.lv||1,+(d.stats&&d.stats.served)||0,+d.xp||0],x=p(a),y=p(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+// cópias deste aparelho: o café que perde a vez nunca é jogado fora. A mais adiantada de cada conta sempre fica
+const NV_COP='dc-copias',nvCopias=()=>{try{return JSON.parse(localStorage.getItem(NV_COP))||[]}catch(e){return[]}};
+function nvGuardaCopia(txt,id){try{const d=JSON.parse(txt);if(!d||!d.objs)return;let L=nvCopias();
+  // a cópia única das versões anteriores entra na lista antes de qualquer coisa
+  const v=localStorage.getItem('dc-copia');if(v){const o=JSON.parse(v);if(o&&o.objs)L.push({id:'',t:o.seen||0,d:o})}
+  L.push({id:id||'',t:Date.now(),d});L=L.filter((c,i)=>!L.some((o,j)=>j>i&&o.id===c.id&&o.d.seen===c.d.seen));
+  const m=L.filter(c=>!L.some(o=>o.id===c.id&&nvAdiante(o.d,c.d)>0)),r=L.filter(c=>!m.includes(c)).sort((a,b)=>b.t-a.t);L=[...m.slice(-4),...r.slice(0,2)];
+  for(;L.length;L.pop())try{localStorage.setItem(NV_COP,JSON.stringify(L));localStorage.removeItem('dc-copia');return}catch(e){}}catch(e){}}
+// existe aqui uma cópia mais adiantada deste mesmo café?
+function nvCopiaMelhor(todas){if(!NV||!S||VISITA)return null;const v=localStorage.getItem('dc-copia'),L=nvCopias();if(v)try{L.push({id:'',t:0,d:JSON.parse(v)})}catch(e){}
+ return L.filter(c=>c.d&&c.d.objs&&(c.id?c.id===NV.id:!!c.d.name&&c.d.name===S.name)&&(todas||!c.nao)&&((c.d.lv||1)>(S.lv||1)||(c.d.lv||1)===(S.lv||1)&&(c.d.stats?.served||0)>(S.stats?.served||0)+20)).sort((a,b)=>nvAdiante(b.d,a.d))[0]||null}
+function nvRecuperar(c){nvPerguntar('Recuperar seu café?',`Este aparelho guardou uma cópia mais adiantada: <b>${nvResumo(c.d)}</b>.<br><br>O café de agora: ${nvResumo(S)}. Ele também fica guardado.`,'Recuperar','Agora não',()=>{
+  if(ses!==1)return toast('Sem conexão agora. Tente de novo.');const atual=JSON.stringify(S);
+  try{nvGuardaCopia(atual,NV.id);localStorage.setItem(KEY,JSON.stringify({...c.d,seen:Date.now()}));localStorage.setItem(NV_DONO,NV.id);localStorage.setItem(NV_ULT,ultBase)}catch(e){try{localStorage.setItem(KEY,atual)}catch(x){}return toast('Não deu para recuperar neste aparelho')}
+  sesTela('busca');nvRecarregar()},()=>{const v=localStorage.getItem('dc-copia');if(v)nvGuardaCopia(JSON.stringify(S),NV.id);const L=nvCopias();for(const x of L)if((!x.id||x.id===NV.id)&&nvAdiante(x.d,S)>0)x.nao=1;try{localStorage.setItem(NV_COP,JSON.stringify(L))}catch(e){}})}
+let copT=0;setInterval(()=>{if(copT||ses!==1||!S||VISITA||sheet||document.hidden||tutOn()||document.getElementById('splash')||document.querySelector('#news.on,#cvM.on,#lvup.on,#nvM.on,#loot.on'))return;copT=1;const c=nvCopiaMelhor();if(c)nvRecuperar(c)},1500);
+function nvUsarNuvem(c){try{const at=localStorage.getItem(KEY);if(at)nvGuardaCopia(at,localStorage.getItem(NV_DONO)||'');localStorage.setItem(KEY,JSON.stringify(c.dados));localStorage.setItem(NV_ULT,c.atualizado);localStorage.setItem(NV_DONO,NV.id)}catch(e){}sesTela('busca');nvRecarregar()}
 
 function nvAssumir(mostra){if(sesOcup)return sesOcup;return sesOcup=(async()=>{
  if(!NV||!nvOk())return;let t=null;
@@ -144,8 +162,11 @@ function nvAssumir(mostra){if(sesOcup)return sesOcup;return sesOcup=(async()=>{
   }catch(e){if(semFuncao(e))sesRpc=false;else throw e}}
   const r=await nvApi('saves?select=dados,atualizado&id=eq.'+NV.id),c=r&&r[0],dono=localStorage.getItem(NV_DONO),meu=dono===NV.id;
   if(c&&c.dados&&c.dados.objs){
-   // o da nuvem vale quando é de outra conta, ou quando alguém jogou depois do que está neste aparelho
-   if(!meu||!mesmaHora(c.atualizado,ultBase)&&(c.dados.seen||0)>seenBase)return nvUsarNuvem(c)
+   // o da nuvem vale quando é de outra conta, ou quando outro aparelho gravou depois da última gravação deste e está igual ou mais adiantado
+   if(!meu)return nvUsarNuvem(c);
+   if(!mesmaHora(c.atualizado,ultBase)){const G=VISITA?VISITA.S:S,igual=(c.dados.seen||0)===seenBase;
+    // igual: é a própria gravação deste aparelho, só faltou a confirmação chegar. Empate: fica o da nuvem
+    if(!igual){if(nvAdiante(c.dados,G)>=0)return nvUsarNuvem(c);nvGuardaCopia(JSON.stringify(c.dados),NV.id)}}
   }else if(dono&&!meu&&localStorage.getItem('dc-dono-anon')!==dono){try{localStorage.removeItem(KEY);localStorage.setItem(NV_DONO,NV.id);localStorage.removeItem(NV_ULT)}catch(e){}toast('Criando seu café...');return nvRecarregar()}
   try{localStorage.setItem(NV_DONO,NV.id)}catch(e){}
   // voltou depois de ter saído para outro aparelho e não há nada mais novo: recomeça daqui
@@ -352,6 +373,7 @@ function nuvemTela(B){
   h+=`<div class="row"><div style="font-size:30px;text-align:center">☁️</div><div><div class="t">Conta conectada</div><div class="s">E-mail: ${nvEsc(nvNomeConta(NV.email))}<br>${ult?'Último salvamento: '+new Date(ult).toLocaleString(LANG==='en'?'en-US':'pt-BR',{dateStyle:'short',timeStyle:'short'}):'Ainda não salvou'}</div></div><span></span></div>`+
   `<p class="note">O jogo salva na nuvem sozinho a cada minuto e quando você fecha. Para jogar em outro celular, entre lá com o mesmo e-mail.</p>`+
   `<div class="row"><div style="font-size:28px;text-align:center">💾</div><div><div class="t">Salvar agora</div><div class="s">Manda o café deste aparelho para a nuvem</div></div><button class="btn" data-nv="salva">Salvar</button></div>`+
+  (nvCopiaMelhor(1)?`<div class="row cur"><div style="font-size:28px;text-align:center">🛟</div><div><div class="t">Recuperar café</div><div class="s">Há uma cópia mais adiantada neste aparelho: ${nvResumo(nvCopiaMelhor(1).d)}</div></div><button class="btn" data-nv="recupera">Ver</button></div>`:'')+
   `<div class="row"><div style="font-size:28px;text-align:center">🚪</div><div><div class="t">Sair da conta</div><div class="s">O café continua neste aparelho</div></div><button class="btn b3" data-nv="sair">Sair</button></div>`
  }
  B.innerHTML=h
@@ -372,6 +394,7 @@ $('shB').addEventListener('click',async e=>{
  if(a==='criar')return nvCriar();
  if(a==='esqueci')return nvEsqueci();
  if(a==='novasenha')return nvNovaSenha();
+ if(a==='recupera'){const c=nvCopiaMelhor(1);if(c){closeSheet();nvRecuperar(c)}return}
  if(a==='rei')return nvVisitarDestaque();
  if(a==='add')return nvAddAmigo();
  if(a==='pega')return nvPegarPresentes();
