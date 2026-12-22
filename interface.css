@@ -282,3 +282,9 @@ body.leve #guia .gDedo,body.leve #guia .gLuz,body.leve #tarr,body.leve .loot.sha
 .btn.perigo{background:linear-gradient(#ee6a5f,#cf3b34)!important;border-color:#8f221d!important;color:#fff!important}
 .limL{display:flex;align-items:center;gap:12px;background:#fff6e6;border:2px solid #e6c79c;border-radius:14px;padding:10px 12px;margin:0 0 10px}
 .limL b{flex:none;font-size:16px;white-space:nowrap}.limL small{font-size:13px;line-height:1.35;color:#7a5a48}
+
+.novC{background:#fffaf0;border:2px solid #e6c79c;border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.novC.nv0{border-color:#c98aa0;background:#fff3f4}
+.novT{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.novT b{font-size:16.5px;line-height:1.25}.novT small{flex:none;color:#8a6a58;font-weight:700}
+.novL{margin:8px 0 6px;padding-left:20px;text-align:left}.novL li{margin:0 0 6px;font-size:14.5px;line-height:1.4}
+.novV{color:#a08877;font-size:12px}

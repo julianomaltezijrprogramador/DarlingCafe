@@ -1,6 +1,95 @@
-# Darling Café — 2026.12.22.77
+# Darling Café — 2026.12.22.78
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
+
+<!-- NOVIDADES -->
+## Novidades
+
+### 2026.12.22.78 (22/12): Café e cenários de cara nova
+
+- Mesas e cadeiras redesenhadas, com um conjunto que combina para cada modelo
+- Pisos, paredes e janelas novos. A vista da janela mostra o cenário do seu café
+- Os 5 cenários foram refeitos: campo, floresta, praia, montanha nevada e cidade, de dia e de noite
+- Tocou no crítico? Ele passa na frente de todos os pedidos
+- Placa de ampliar maior e sempre legível, até de noite
+- Esta tela de Novidades, em Configurações
+
+### 2026.12.22.77 (22/12): Personagens novos e cozinha equilibrada
+
+- Jogador, clientes e equipe redesenhados. Quem anda para o fundo aparece de costas
+- 6 cortes de cabelo novos
+- Limite de fogões, fornos e geladeiras por nível, e 1 bancada para cada receita. Quem passou do limite recebeu as moedas de volta
+- Botão de recusar entrega em vermelho
+
+### 2026.12.22.76 (22/12): Começo mais claro e mais equilíbrio
+
+- Tutorial com prêmio: 500 moedas e um baú de bronze para quem faz até o final
+- Pular tutorial disponível desde o primeiro passo
+- Toque na placa do café para ver suas estrelas
+- Melhorias liberadas por nível, com preços novos
+- Balcões de venda novos, com limite por nível
+- Entregas com prazo de 2 minutos
+- Veja quando cada amigo jogou pela última vez
+
+### 2026.12.21.73 (21/12): Comidas e aparelhos com arte nova
+
+- Pratos redesenhados
+- Fogões, fornos e geladeiras mudam de visual a cada nível
+- Nível 6 nos aparelhos industriais, com modo turbo
+- Equipe separada em ativos no salão e bônus passivo
+
+### 2026.12.21.71 (21/12): Amigos online
+
+- Veja quais amigos estão jogando agora
+- Visite um café com o seu personagem e o seu pet e sente para tomar café com o amigo
+- Baús respondem mais rápido ao toque
+
+### 2026.12.21.70 (21/12): Modo Leve
+
+- Opção para celulares mais simples: menos efeitos e jogo mais fluido
+
+### 2026.12.21.69 (21/12): Moto e atendimento
+
+- Moto e entregador novos, com vaga fixa e poste de luz
+- Clientes especiais têm uma mesa só para eles
+
+### 2026.12.21.68 (21/12): Decorar e visitas
+
+- Menu Decorar com fachada, paredes, pisos, janelas e cenários
+- Óculos Turn Down para você e para o pet
+
+### 2026.12.21.66 (21/12): Pets
+
+- Pets com amizade, nome e roupas
+- Cada roupa do personagem dá um bônus
+- Arte nova de todos os pets
+
+### 2026.12.21.65 (21/12): Ranking e horário de pico
+
+- Ranking da semana, geral e entre amigos
+- Aviso quando começa o horário de pico
+- Amigos aparecem para visitar o seu café
+
+### 2026.12.21.60 (21/12): Milionário de helicóptero
+
+- Um milionário pousa perto do café e gasta alto
+- Estrelas do café mais difíceis e com prêmios melhores
+
+### 2026.12.21.52 (21/12): Caixote velho e moedas voando
+
+- Caixote velho a cada 15 minutos: 4 toques para abrir
+- Moedas voam até o contador quando você recebe
+
+### 2026.12.21.44 (21/12): Convide amigos
+
+- Convite pelo WhatsApp, bônus de amizade e prêmios para os dois
+- Tutorial com o dedinho mostrando cada passo
+
+### 2026.12.21.41 (21/12): Conta e convidado
+
+- Jogue como convidado ou crie uma conta com e-mail
+- Convidado também aparece no ranking
+<!-- /NOVIDADES -->
 
 ## Otimização de imagens — 2026.12.21.40
 
@@ -13,7 +102,7 @@ Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Andro
 
 **Para aproveitar a redução também no repositório:** ao enviar o ZIP para o GitHub, exclua os arquivos antigos que foram substituídos (se o GitHub não os apagar automaticamente): `loading-*.png`, `loading-grinder.gif`, `darling-logo.png` e `mesa*.png`. Os novos `.webp` já estão incluídos. **Não apague** `icon-192.png`, `icon-512.png`, `maskable-512.png` ou `apple-touch-icon.png`.
 
-## O que mudou nesta versão
+## Base visual (2026.12.21)
 
 - Identidade visual Darling Café aplicada à interface interna: barra de navegação, HUD, botões, inventário, Cardápio, Jornada, Loja, melhorias, coleção/álbum, modais, tutorial e notificações.
 - Cores unificadas: creme, café, rosa, caramelo e verde-sálvia. Ações positivas em verde, ações de venda em vermelho, colocação em azul.
@@ -82,6 +171,7 @@ Café modelo aberto a todos: o botão 👑 Visitar, na tela Amigos e ranking, fu
 - `version.json` diz qual é a versão publicada. O jogo confere a cada 90 segundos e sempre que volta para a tela; se mudou, salva e recarrega sozinho (espera você sair do modo edição, de uma visita ou de um campo de texto).
 - Os arquivos no `index.html` levam `?v=versão`, então o navegador sempre baixa os novos.
 - `vercel.json` pede para o navegador sempre conferir os arquivos com o servidor.
+- Toda versão nova entra primeiro no topo de `novidades.js`: a tela Novidades do jogo e a lista deste README saem de lá.
 - Toda versão nova precisa trocar o número em: `jogo.js` (APP_VER), `sw.js` (CACHE), `version.json` e os `?v=` do `index.html`.
 
 ### Correção 2026.12.21.40
