@@ -48,8 +48,8 @@ const JORNADA=[
 [[2,'Mais um balcão','Atenda 15 clientes','served',15,'item','balcao'],
  [6,'Balcão de apoio','Prepare 40 receitas','cooked',40,'item','balcao'],
  [12,'Linha de serviço','Alcance o nível 12','lv',12,'item','balcao'],
- [18,'Serviço rápido','Atenda 800 clientes','served',800,'item','balcao'],
- [24,'Balcão de mestre','Conclua 50 entregas','deliv',50,'item','balcao']
+ [18,'Serviço rápido','Atenda 800 clientes','served',800,'chest','prata'],
+ [24,'Mestre das entregas','Conclua 50 entregas','deliv',50,'chest','ouro']
 ].forEach(([lv,n,d,k,g,r,v],i)=>JORNADA.push({id:'jb'+i,lv,n,d,k,g,r,v}));
 JORNADA.sort((a,b)=>a.lv-b.lv);
 function jornadaInit(){

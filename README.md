@@ -1,4 +1,4 @@
-# Darling Café — 2026.12.22.76
+# Darling Café — 2026.12.22.77
 
 Jogo de gerenciamento de cafeteria para navegador e instalação como PWA (Android/iPhone).
 

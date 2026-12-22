@@ -3,7 +3,7 @@
  const KEY_L='dc-leve';
  const emVisita=()=>typeof VISITA!=='undefined'&&!!VISITA;
  const tela=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
- let fundo=null,fKey='',fCam=null,fT=0,OBJ=new Map(),PES=new WeakMap(),CERCA={},atual=null,nNovos=0,zAnt=0,zT=0;
+ let fundo=null,fKey='',fCam=null,fT=0,OBJ=new Map(),PES=new WeakMap(),CERCA={},atual=null,nNovos=0,nPes=0,zAnt=0,zT=0;
  const limpar=()=>{fundo=null;fKey='';OBJ.clear();PES=new WeakMap();CERCA={}};
  window.leveLigar=v=>{LEVE=!!v;try{localStorage.setItem(KEY_L,LEVE?'1':'0')}catch(e){}if(S)delete S.menosFx;limpar();document.body.classList.toggle('leve',LEVE);resize();if(typeof nvLeve==='function')nvLeve()};
  // roda um desenho em outra tela, com o relógio parado para nada pular quando for refeito
@@ -36,14 +36,16 @@
    pintar(c,()=>{ctx.setTransform(z,0,0,z,(OX-p[0])*z,(OY-p[1])*z);doOrig(o)});s={k,z,c};OBJ.set(o.id,s)}
   ctx.globalAlpha=1;ctx.drawImage(s.c,p[0]-OX,p[1]-OY,s.c.width/s.z,s.c.height/s.z)};
 
- // 3) pessoas: o corpo é redesenhado umas 8 vezes por segundo, mas anda liso
+ // 3) pessoas: o corpo é redesenhado algumas vezes por segundo (8 no Modo Leve, até 25 no normal), mas anda liso
  const PX=46,PY=92,PH=124,dpOrig=drawPerson,dcOrig=drawChar;
- drawChar=function(e){atual=LEVE&&!edit&&e.k!=='g'&&e.k!=='petv'?e:null;try{return dcOrig.apply(this,arguments)}finally{atual=null}};
+ drawChar=function(e){atual=!edit&&e.k!=='g'&&e.k!=='petv'?e:null;try{return dcOrig.apply(this,arguments)}finally{atual=null}};
  drawPerson=function(bx,by,L,A){
   const e=atual;if(!e||ctx.canvas!==cv||(e.k==='p'&&L.oc))return dpOrig.apply(this,arguments);
-  const k=[A.sf,A.costas,A.sit,A.eat,A.stir,A.happy,A.carry,A.mood,A.walk,L.out,L.hs,L.hc,L.skin,L.shirt,L.pants,L.acc,L.g,L.oc].join('|'),z=escala(),ag=performance.now();let s=PES.get(e);
-  if(!s||s.k!==k||ag-s.t>(A.walk?110:A.eat||A.happy||A.stir?140:260)||(s.z!==z&&parado())){
-   const c=s&&s.z===z?s.c:tela(PX*2*z,PH*z),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);
+  const k=[A.sf,A.costas,A.tras,A.vira,L.mod,L.brb,L.laco,A.sit,A.eat,A.stir,A.happy,A.carry,A.mood,A.walk,L.out,L.hs,L.hc,L.skin,L.shirt,L.pants,L.acc,L.g,L.oc].join('|'),z=LEVE?escala():Math.min(3.4,Math.max(.6,cam.z*DPR)),ag=performance.now();let s=PES.get(e);
+  // no modo normal só um terço das pessoas é refeito por quadro, assim celular fraco não engasga
+  const vez=LEVE||nPes<Math.max(3,ents.length/3)||s&&ag-s.t>260;
+  if(!s||s.k!==k||vez&&ag-s.t>(LEVE?A.walk?110:A.eat||A.happy||A.stir?140:260:A.walk?38:A.eat||A.happy||A.stir?55:95)||(s.z!==z&&parado())){
+   nPes++;const c=s&&s.z===z?s.c:tela(PX*2*z,PH*z),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);
    withCtx(x,()=>{ctx.setTransform(z,0,0,z,PX*z,PY*z);dpOrig(0,0,L,A)});s={k,z,c,t:s&&s.k===k?ag:ag-Math.random()*80};PES.set(e,s)}
   ctx.drawImage(s.c,bx-PX,by-PY,s.c.width/s.z,s.c.height/s.z)};
 
@@ -62,7 +64,7 @@
  const diOrig=discoFx;discoFx=function(){if(!LEVE)return diOrig.apply(this,arguments);luzes(['rgba(255,0,110,.2)','rgba(58,134,255,.2)','rgba(131,56,236,.22)','rgba(6,214,160,.18)'][Math.floor(T/.76)%4])};
  const arOrig=arraiaFx;arraiaFx=function(){if(!LEVE)return arOrig.apply(this,arguments);luzes('rgba(255,140,40,.1)')};
  const upOrig=update;
- update=function(){nNovos=0;const r=upOrig.apply(this,arguments);if(LEVE&&SCN){if(SCN.wxp)SCN.wxp.length=0;if(edit&&OBJ.size)OBJ.clear();if(OBJ.size>S.objs.length+40)OBJ.clear()}return r};
+ update=function(){nNovos=nPes=0;const r=upOrig.apply(this,arguments);if(LEVE&&SCN){if(SCN.wxp)SCN.wxp.length=0;if(edit&&OBJ.size)OBJ.clear();if(OBJ.size>S.objs.length+40)OBJ.clear()}return r};
 
  // celular sofrendo: avisa uma vez que o Modo Leve existe
  let ult=0,soma=0,nq=0;

@@ -28,14 +28,35 @@ function maqInfo(o){const M=MAQ[o.t],b=maqFonte(o);return`${DEF[o.t].n}: vende $
 function maqLoja(){const n=temMaq(),L=limMaq(),px=MAQ_LIM[L];
  return`<div class="grupo pas"><b>💰 Vendem sozinhos</b><small>${L?`Você usa ${n} de ${L}`:'Liberam no nível '+MAQ_LIM[0]}${px?` · mais um no nível ${px}`:''}</small></div><p class="note">Pegam porções das suas bancadas e vendem por um preço maior. Cada um vende um tipo de prato e sempre deixa ${MAQ_RESERVA} porções para os clientes.</p>`}
 
-// quem passou do limite: sai do café e o valor pago volta inteiro
+// Cozinha: quantos aparelhos cabem em cada nível do café. Sempre menos aparelhos do que receitas, para ter o que escolher
+const LIM_COZ={fogao:[1,1,4,8,13,20,29,40],forno:[2,5,10,17,26,38],gelo:[3,6,12,19,28,40]};
+const LIM_NM={fogao:['fogão','fogões','🔥'],forno:['forno','fornos','♨️'],gelo:['geladeira','geladeiras','❄️'],balcao:['bancada','bancadas','📥'],venda:['balcão de venda','balcões de venda','💰']};
+const TRAVA_LIM='<span class="trava">Limite<br>cheio</span>';
+const limCat=t=>STATION[t]||(t==='balcao'?'balcao':ehMaq(t)?'venda':'');
+// bancadas: uma para cada receita que o jogador já tem (nunca menos que as 2 do começo)
+const nReceitas=(lv,ev)=>Object.keys(REC).filter(k=>REC[k].lv<=lv&&(ev||recOk(k))).length;
+const limDe=(c,lv=S.lv)=>c==='venda'?limMaq(lv):c==='balcao'?Math.max(2,nReceitas(lv)):LIM_COZ[c].filter(l=>l<=lv).length;
+const temLim=c=>S.objs.filter(o=>!o.pend&&limCat(o.t)===c).length;
+const proxLim=c=>{if(c==='balcao'){const L=Object.keys(REC).filter(k=>recOk(k)&&REC[k].lv>S.lv).map(k=>REC[k].lv);return L.length?Math.min(...L):0}return(c==='venda'?MAQ_LIM:LIM_COZ[c]).find(l=>l>S.lv)||0};
+function limCheio(t){const c=limCat(t);if(!c)return false;if(c==='venda')return maqCheio(t);const L=limDe(c);if(temLim(c)<L)return false;const p=proxLim(c),N=LIM_NM[c];
+ toast(c==='balcao'?`Cabe 1 bancada para cada receita: você já tem ${L}.${p?` A próxima receita chega no nível ${p}.`:''}`:L?`No nível ${S.lv} cabem ${L} ${L===1?N[0]:N[1]}.${p?` Mais um lugar no nível ${p}.`:''}`:`Libera no nível ${p}.`);return true}
+function limLoja(c){const n=temLim(c),L=limDe(c),p=proxLim(c);
+ return`<div class="limL"><b>${LIM_NM[c][2]} ${n} de ${L}</b><small>${c==='balcao'?'Cabe 1 bancada para cada receita sua.'+(p?` A próxima chega no nível ${p}.`:''):p?`Mais um lugar no nível ${p}. Para render mais agora, melhore os que você já tem.`:'Você já tem o limite máximo do jogo.'}</small></div>`}
+
+// quem passou do limite: sai do café e o valor pago volta inteiro. Ficam sempre os melhores
 function corrigirMaquinas(){
- const L=limMaq(),pago=o=>(o.t==='vitrine'&&!o.novo?260:DEF[o.t].p)+(o.sp||0);let fica=0,n=0,v=0;
- S.objs=S.objs.filter(o=>{if(!ehMaq(o.t))return true;if(o.pend)return false;if(++fica<=L)return true;n++;v+=pago(o);return false});
- S.inventory=(S.inventory||[]).filter(o=>{if(!o||!ehMaq(o.t))return true;if(++fica<=L)return true;n++;v+=pago(o);return false});
- if(!n)return;S.coins+=v;const a=S.maqBack||{n:0,v:0};S.maqBack={n:a.n+n,v:a.v+v};save()}
-function avisarMaquinas(){const a=S.maqBack;if(!a||!window.cvModal)return;
- cvModal('⚖️','Ajuste de equilíbrio',`Os balcões que vendem sozinhos agora têm limite por nível, para o jogo ficar justo para todos. No nível ${S.lv} cabem <b>${limMaq()}</b>.<br><br>Retiramos <b>${a.n}</b> do seu café e devolvemos <b>🪙 ${fmtN(a.v)} moedas</b>, o valor inteiro que você pagou.${MAQ_LIM[limMaq()]?`<br><br>O próximo libera no nível ${MAQ_LIM[limMaq()]}.`:''}`,'Entendi',()=>{delete S.maqBack;save()})}
+ const pago=o=>(o.t==='vitrine'&&!o.novo?260:DEF[o.t].p)+(o.sp||0)+(o.c&&REC[o.c.r]?REC[o.c.r].c*(o.c.x2?2:1):0),fora=new Map(),q={};
+ const ordem=(a,b)=>(b.dish?1:0)-(a.dish?1:0)||(b.lv||1)-(a.lv||1)||DEF[b.t].p-DEF[a.t].p||(b.c?1:0)-(a.c?1:0);
+ for(const c of['fogao','forno','gelo','balcao']){const L=c==='balcao'?Math.max(2,nReceitas(S.lv,1)):limDe(c);S.objs.filter(o=>!o.pend&&limCat(o.t)===c).sort(ordem).slice(L).forEach(o=>fora.set(o,c))}
+ {const L=limMaq();let fica=0;for(const o of S.objs)if(ehMaq(o.t)&&!o.pend&&++fica>L)fora.set(o,'venda');
+  S.inventory=(S.inventory||[]).filter(o=>{if(!o||!ehMaq(o.t)||++fica<=L)return true;fora.set(o,'venda');return false})}
+ S.objs=S.objs.filter(o=>!fora.has(o)&&!(o.pend&&ehMaq(o.t)));if(!fora.size)return;
+ let v=0;for(const[o,c]of fora){v+=pago(o);q[c]=(q[c]||0)+1;
+  // porções que estavam numa bancada retirada vão para outra com o mesmo prato
+  if(o.t==='balcao'&&o.dish&&o.serv>0){const b=S.objs.find(b=>b.t==='balcao'&&b.dish===o.dish);if(b)b.serv+=o.serv;else v+=Math.round(o.serv*REC[o.dish].p*.5)}}
+ S.coins+=v;const a=S.maqBack||{n:0,v:0};S.maqBack={n:a.n+fora.size,v:a.v+v,q:Object.fromEntries(Object.keys(LIM_NM).map(c=>[c,((a.q||{})[c]||0)+(q[c]||0)]).filter(x=>x[1]))};save()}
+function avisarMaquinas(){const a=S.maqBack;if(!a||!window.cvModal)return;const q=a.q||{venda:a.n};
+ cvModal('⚖️','Ajuste de equilíbrio',`Agora cada nível tem um limite de aparelhos, bancadas e balcões de venda, para o jogo ficar justo e divertido para todos.<br><br>Saíram do seu café: <b>${Object.keys(q).map(c=>q[c]+' '+LIM_NM[c][q[c]===1?0:1]).join(', ')}</b>. Ficaram os melhores.<br><br>Devolvemos <b>🪙 ${fmtN(a.v)} moedas</b>, o valor inteiro que você pagou, com as melhorias.`,'Entendi',()=>{delete S.maqBack;save()})}
 
 // ---------- desenho ----------
 function drawMaquina(o,c){const{x,y,t}=o,rv=o.r===1,faces=b=>rv?[b.C,b.B,b.D,b.C]:[b.D,b.C,b.C,b.B];
@@ -60,4 +81,4 @@ function drawMaquina(o,c){const{x,y,t}=o,rv=o.r===1,faces=b=>rv?[b.C,b.B,b.D,b.C
  maqLuz(o,c)}
 // luzinha: verde vendendo, amarela esperando estoque
 function maqLuz(o,c){if(!S||!S.objs.includes(o)||typeof VISITA!=='undefined'&&VISITA)return;const h=(DEF[o.t].h||40)+8,p=up(c,h),M=MAQ[o.t],k=Math.min(1,(o.vt||0)/M.t);E(p[0]+18,p[1]+6,6.2,6.2,'#fffaf3',1.2);ctx.beginPath();ctx.moveTo(p[0]+18,p[1]+6);ctx.arc(p[0]+18,p[1]+6,4.8,-Math.PI/2,-Math.PI/2+k*Math.PI*2);ctx.closePath();ctx.fillStyle=o.seca?'#ffb703':'#5aa847';ctx.fill()}
-addEventListener('load',()=>{try{const en={'💰 Vendem sozinhos':'💰 Sell by themselves','📥 Recebem os pratos':'📥 Hold the dishes','Ajuste de equilíbrio':'Balance update'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}});
+addEventListener('load',()=>{try{const en={'💰 Vendem sozinhos':'💰 Sell by themselves','📥 Recebem os pratos':'📥 Hold the dishes','Ajuste de equilíbrio':'Balance update',"Serviço rápido": "Fast service", "Mestre das entregas": "Delivery master", "Ondulado": "Wavy", "Chanel": "Bob", "Maria-chiquinha": "Pigtails", "Tranças": "Braids", "Black power": "Afro", "Topete": "Quiff", "Cabe 1 bancada para cada receita sua.": "One counter fits for each recipe you have.", "Você já tem o limite máximo do jogo.": "You already have the maximum in the game.", "Limite": "Limit", "cheio": "reached", "Agora cada nível tem um limite de aparelhos, bancadas e balcões de venda, para o jogo ficar justo e divertido para todos.": "Each level now has a limit of appliances, counters and vending counters, to keep the game fair and fun for everyone.", "Saíram do seu café:": "Removed from your café:", ". Ficaram os melhores.": ". The best ones stayed.", "Devolvemos": "We returned", ", o valor inteiro que você pagou, com as melhorias.": ", the full amount you paid, upgrades included."};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}});

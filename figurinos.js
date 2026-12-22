@@ -1,6 +1,6 @@
 const SKINS=['#fbe0cc','#f3c6a0','#d9a172','#a86f48','#6f4630'];
 const HAIRC=['#2b1d16','#6b3e26','#b5763a','#f1c75b','#d9542b','#ff8fc0','#8e6bd1','#9aa0a6'];
-const HSTY={curto:'Curto',longo:'Longo',coque:'Coque',rabo:'Rabo de cavalo',cacheado:'Cacheado',espetado:'Espetado'};
+const HSTY={curto:'Curto',longo:'Longo',coque:'Coque',rabo:'Rabo de cavalo',cacheado:'Cacheado',espetado:'Espetado',ondulado:'Ondulado',chanel:'Chanel',maria:'Maria-chiquinha',trancas:'Tranças',black:'Black power',topete:'Topete'};
 const OUTF={
  avental:{n:'Avental clássico',p:0,lv:1,top:'#fff0cf',bot:'#663845',ap:'#207569'},
  barista:{n:'Barista',p:0,lv:1,top:'#2b2b33',bot:'#4a5568',ap:'#bd633b',hat:'gorro'},
