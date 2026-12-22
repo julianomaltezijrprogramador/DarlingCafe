@@ -41,7 +41,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #c55880;outli
 .sh-h b{color:#693626!important;font:italic 700 23px/1.1 Georgia,serif!important;letter-spacing:-.3px;text-shadow:0 1px #fff}
 .sh-h button{background:#fff7e6!important;color:#7c3f34!important;border:2px solid #8f594a!important;box-shadow:0 2px 0 #a67860!important;border-radius:13px!important}
 .sh-b{background:transparent;scrollbar-color:#bf8b75 #fbe4d1}
-.sh-b>.chips,.sh-b>.eqs{background:#fff4e6!important;border-bottom:1px solid #edc8b3;box-shadow:0 4px 8px #5f302217!important}
+.sh-b>.chips:first-child,.sh-b>.eqs{background:#fff4e6!important;border-bottom:1px solid #edc8b3;box-shadow:0 4px 8px #5f302217!important}
 .chips button{background:linear-gradient(#ffe7d3,#f9d7c4)!important;border:2px solid #ad7c66!important;color:#7b4736!important;border-radius:13px!important;min-height:38px!important;font-size:13px;padding:0 13px!important}
 .chips button.on{background:linear-gradient(#ea96a2,#d96d86)!important;color:#fff!important;border-color:#9f465d!important;text-shadow:0 1px #873448;box-shadow:0 2px 0 #ad5971!important}
 .sh-b h4,.jorn-section{font-family:Georgia,serif;font-style:italic;font-weight:700;color:#794739!important;margin-top:15px}

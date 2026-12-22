@@ -1,7 +1,7 @@
 // Salão mais limpo: balão grande só quando o jogador precisa agir, menos textos voando e moedas juntas por mesa
 (()=>{
  const temGarcom=()=>ents.some(x=>x.k==='wt'||x.k==='w');
- const menos=()=>!!(S&&S.menosFx);
+ const menos=()=>LEVE;
  // a garçonete "marca" no máximo 5 clientes por vez (os que está levando + os próximos da vez); o resto continua com balão
  let mkT=-1,mk=new Set();
  function marcados(){
@@ -97,10 +97,10 @@
   if(sheet!=='config'||!S)return;
   const ref=document.querySelector('#shB [data-pmenu]');if(!ref||document.querySelector('#shB [data-menosfx]'))return;
   const row=document.createElement('div');row.className='row';
-  row.innerHTML=`<span class="e" style="font-size:28px;text-align:center">✨</span><div><div class="t">Menos efeitos</div><div class="s">${S.menosFx?'Ligado':'Desligado'} · Mostra menos balões, textos e partículas no salão. Ajuda em celular mais simples.</div></div><button class="btn ${S.menosFx?'b2':''}" data-menosfx>${S.menosFx?'Desligar':'Ligar'}</button>`;
+  row.innerHTML=`<span class="e" style="font-size:28px;text-align:center">🪶</span><div><div class="t">Modo Leve</div><div class="s">${LEVE?'Ligado':'Desligado'} · Para celular que trava ou esquenta. A imagem fica mais simples e gasta menos bateria.</div></div><button class="btn ${LEVE?'b2':''}" data-menosfx>${LEVE?'Desligar':'Ligar'}</button>`;
   ref.closest('.row').after(row);
-  row.querySelector('button').onclick=e=>{e.stopPropagation();S.menosFx=S.menosFx?0:1;save();sfx('pop');toast(S.menosFx?'✨ Menos efeitos ligado':'Efeitos normais');renderSheet()};
+  row.querySelector('button').onclick=e=>{e.stopPropagation();leveLigar(!LEVE);save();sfx('pop');toast(LEVE?'🪶 Modo Leve ligado':'Modo Leve desligado');renderSheet()};
  };
 
- try{const en={'Menos efeitos':'Fewer effects','✨ Menos efeitos ligado':'✨ Fewer effects on','Efeitos normais':'Normal effects','Mostra menos balões, textos e partículas no salão. Ajuda em celular mais simples.':'Shows fewer bubbles, texts and particles in the café. Helps on simpler phones.'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
+ try{const en={'Modo Leve':'Light mode','🪶 Modo Leve ligado':'🪶 Light mode on','Modo Leve desligado':'Light mode off','Para celular que trava ou esquenta. A imagem fica mais simples e gasta menos bateria.':'For phones that lag or get hot. Simpler image, less battery.','🪶 O jogo está lento? Ligue o Modo Leve nas Configurações':'🪶 Is the game slow? Turn on Light mode in Settings','Personagem':'Character','Corte':'Haircut','Cor':'Color','Acessórios':'Accessories'};for(const k in en)TRX.ex.set(k,en[k])}catch(e){}
 })();

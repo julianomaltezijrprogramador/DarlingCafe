@@ -13,7 +13,7 @@ function nightFx(){const n=LIT.n,du=LIT.dusk,dk=n*.42+WXD*.1,dkIn=n*.08;
  const big=()=>{const a=toWorld(-50,-50),c=toWorld(W+50,H+50);ctx.rect(a[0],a[1],c[0]-a[0],c[1]-a[1])};
  if(dk>.005){ctx.beginPath();big();cafe();ctx.fillStyle=`rgba(16,22,64,${dk})`;ctx.fill('evenodd');if(dkIn>.005){ctx.beginPath();cafe();ctx.fillStyle=`rgba(30,30,70,${dkIn})`;ctx.fill()}}
  if(du>.01){ctx.beginPath();big();cafe();ctx.fillStyle=`rgba(255,120,60,${.1*du})`;ctx.fill('evenodd');ctx.beginPath();cafe();ctx.fillStyle=`rgba(255,150,80,${.04*du})`;ctx.fill()}
- if(n<.05)return;ctx.save();ctx.globalCompositeOperation='lighter';
+ if(n<.05||LEVE)return;ctx.save();ctx.globalCompositeOperation='lighter';
  const glow=(x,y,r,col,a,sy=1)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,sy);const g=ctx.createRadialGradient(0,0,1,0,0,r);g.addColorStop(0,`rgba(${col},${a*n})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()};
  const m=(b+F)/2,cm=iso(m,m);glow(cm[0],cm[1],N()*HW*.95,'255,185,105',.1,.5);
  const lp=iso(F+1.25,.2);if(dlvOwn()){const mp=motoPoste();glow(mp[0]-11,mp[1]-84,42,'255,220,140',.36);glow(mp[0]-14,mp[1]+22,84,'255,210,130',.42,.5)}glow(lp[0],lp[1]-64,60,'255,220,140',.6);glow(lp[0],lp[1],55,'255,210,130',.4,.5);

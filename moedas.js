@@ -19,7 +19,7 @@
   }
   if(aoChegar)setTimeout(()=>{if(!iChegou){iChegou=1;aoChegar()}},2500);
  }
- const qtd=v=>Math.max(3,Math.min(9,3+Math.floor(Math.log10(Math.max(1,v))*1.5)));
+ const qtd=v=>LEVE?1:Math.max(3,Math.min(9,3+Math.floor(Math.log10(Math.max(1,v))*1.5)));
 
  // moedas da mesa: voam e o valor entra quando chegam
  function voar(d,auto){

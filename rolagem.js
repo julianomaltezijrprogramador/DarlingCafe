@@ -8,7 +8,7 @@
  B.addEventListener('scroll',()=>{iMexeu=Date.now()},true);
  // enquanto a pessoa está rolando ou com o dedo na tela, a atualização automática espera
  window.rolandoAgora=()=>Date.now()-iMexeu<(bDedo?4000:700);
- const vista=()=>[sheet,sheet==='loja'?shopCat:'',sheet==='melhor'?melTab:'',typeof nvAba!=='undefined'&&sheet==='nuvem'?nvAba:''].join('|');
+ const vista=()=>[sheet,sheet==='loja'?shopCat:'',sheet==='melhor'?melTab:'',sheet==='visual'?visAba:'',typeof nvAba!=='undefined'&&sheet==='nuvem'?nvAba:''].join('|');
  const rsOrig=renderSheet;
  renderSheet=function(){
   const mesma=ult.split('|')[0]===String(sheet),igual=ult===vista(),lados=mesma?[...B.querySelectorAll(SEL)].map(e=>[e.className.split(' ')[0],e.scrollLeft]):[],topo=B.scrollTop,cont={};
